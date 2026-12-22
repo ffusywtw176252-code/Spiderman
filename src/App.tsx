@@ -11,6 +11,7 @@ import { SettingsView } from './components/SettingsView.tsx';
 import { UserProfileModal } from './components/UserProfileModal.tsx';
 import { Avatar } from './components/Avatar.tsx';
 import { PWAInstallButton } from './components/PWAInstallButton.tsx';
+import { PWAUpdateBanner } from './components/PWAUpdateBanner.tsx';
 import type { AppTab } from './lib/types.ts';
 
 const AppShell: React.FC = () => {
@@ -243,6 +244,7 @@ const AppShell: React.FC = () => {
           }}
         />
       )}
+      <PWAUpdateBanner />
     </div>
   );
 };

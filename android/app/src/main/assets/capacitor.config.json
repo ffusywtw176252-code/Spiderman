@@ -1,0 +1,15 @@
+{
+	"appId": "com.spiderman.social",
+	"appName": "SPIDERMAN",
+	"webDir": "dist",
+	"backgroundColor": "#000000",
+	"server": {
+		"androidScheme": "https"
+	},
+	"android": {
+		"backgroundColor": "#000000",
+		"allowMixedContent": false,
+		"captureInput": true,
+		"webContentsDebuggingEnabled": false
+	}
+}

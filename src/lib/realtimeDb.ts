@@ -130,6 +130,27 @@ export async function getRealtimeUser(uid: string): Promise<RealtimeUserProfile 
   return snap.exists() ? (snap.val() as RealtimeUserProfile) : null;
 }
 
+export function subscribeRealtimeUser(
+  uid: string,
+  onUpdate: (user: RealtimeUserProfile | null) => void,
+): () => void {
+  const db = getRtdb();
+  if (!db || !uid) {
+    onUpdate(null);
+    return () => {};
+  }
+  const userRef = ref(db, `users/${uid}`);
+  return onValue(
+    userRef,
+    (snap) => {
+      onUpdate(snap.exists() ? (snap.val() as RealtimeUserProfile) : null);
+    },
+    () => {
+      // Keep last known value silently if a transient read error occurs
+    },
+  );
+}
+
 export async function searchRealtimeUsers(
   rawQuery: string,
   currentUid: string,

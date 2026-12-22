@@ -75,10 +75,10 @@ export const Avatar: React.FC<AvatarProps> = ({
         <img
           src={src}
           alt={name}
-          loading="lazy"
+          decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
-          className="w-full h-full object-cover"
+          className="w-full h-full object-cover rounded-full"
         />
       ) : (
         <span className="font-semibold text-neutral-300 select-none">{initials || '?'}</span>

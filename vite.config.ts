@@ -1,18 +1,66 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
+import fs from 'fs';
 import path from 'path';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+
+const pkgJson = JSON.parse(
+  fs.readFileSync(path.resolve(import.meta.dirname, 'package.json'), 'utf8'),
+) as { version?: string };
+
+const APP_VERSION = pkgJson.version || '1.0.0';
+const BUILD_TIME = new Date().toISOString();
+const APP_BUILD_ID = `${APP_VERSION}-${BUILD_TIME.replace(/[-:TZ.]/g, '').slice(0, 14)}`;
+
+function versionManifestPlugin(): Plugin {
+  const payload = JSON.stringify(
+    {
+      version: APP_VERSION,
+      buildId: APP_BUILD_ID,
+      builtAt: BUILD_TIME,
+    },
+    null,
+    2,
+  );
+
+  return {
+    name: 'spiderman-version-manifest',
+    generateBundle() {
+      this.emitFile({
+        type: 'asset',
+        fileName: 'version.json',
+        source: payload,
+      });
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        if (req.url?.split('?')[0].endsWith('/version.json')) {
+          res.setHeader('Content-Type', 'application/json');
+          res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate');
+          res.end(payload);
+          return;
+        }
+        next();
+      });
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
     base: './',
+    define: {
+      __APP_VERSION__: JSON.stringify(APP_VERSION),
+      __APP_BUILD_ID__: JSON.stringify(APP_BUILD_ID),
+    },
     plugins: [
       react(),
       tailwindcss(),
+      versionManifestPlugin(),
       VitePWA({
-        registerType: 'autoUpdate',
-        manifestFilename: 'manifest.json',
+        registerType: 'prompt',
+        manifestFilename: 'manifest.webmanifest',
         includeAssets: [
           'icon.svg',
           'apple-touch-icon.png',
@@ -24,7 +72,8 @@ export default defineConfig(() => {
           id: './',
           name: 'SPIDERMAN',
           short_name: 'SPIDERMAN',
-          description: 'Pure black, local-only social app for text and photo posts, local friends, and offline reading.',
+          description:
+            'Pure black social media app with Google Sign-In, posts, friends, and private messaging.',
           theme_color: '#000000',
           background_color: '#000000',
           display: 'standalone',
@@ -55,8 +104,16 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff,woff2}'],
+          globIgnores: ['**/version.json', '**/android-release.json', '**/*.apk'],
           navigateFallback: 'index.html',
+          navigateFallbackDenylist: [/\/version\.json$/, /\/android-release\.json$/, /\.apk$/i],
           cleanupOutdatedCaches: true,
+          runtimeCaching: [
+            {
+              urlPattern: /\/(version|android-release)\.json(\?.*)?$/i,
+              handler: 'NetworkOnly',
+            },
+          ],
         },
         devOptions: {
           enabled: true,

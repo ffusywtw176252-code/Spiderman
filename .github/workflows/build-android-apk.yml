@@ -1,0 +1,124 @@
+name: Build SPIDERMAN Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build web app & sync Capacitor Android project
+        run: |
+          npm run build
+          npx cap sync android
+
+      - name: Decode release keystore (if secrets are configured)
+        id: keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > android/app/release.keystore
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build APK with Gradle
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.signed == 'true' && 'release.keystore' || '' }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          mkdir -p out
+          cd android
+          chmod +x gradlew
+          if [ "${{ steps.keystore.outputs.signed }}" = "true" ]; then
+            ./gradlew assembleRelease
+            cp app/build/outputs/apk/release/app-release.apk "../out/SPIDERMAN-${VERSION}.apk"
+          else
+            ./gradlew assembleDebug
+            cp app/build/outputs/apk/debug/app-debug.apk "../out/SPIDERMAN-${VERSION}-debug.apk"
+          fi
+
+      - name: Generate android-release.json manifest
+        id: release_meta
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          VERSION_CODE=$(grep -E "versionCode [0-9]+" android/app/build.gradle | head -n1 | awk '{print $2}')
+          SIGNED="${{ steps.keystore.outputs.signed }}"
+          APK_FILE=$(ls out/*.apk | head -n1)
+          APK_NAME=$(basename "$APK_FILE")
+          SIZE_BYTES=$(stat -c%s "$APK_FILE")
+          SHA256=$(sha256sum "$APK_FILE" | awk '{print $1}')
+          RELEASED_AT=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+
+          if [ -n "${{ github.ref_name }}" ] && [[ "${{ github.ref }}" == refs/tags/* ]]; then
+            APK_URL="https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/${APK_NAME}"
+          else
+            APK_URL="./${APK_NAME}"
+          fi
+
+          cat > out/android-release.json <<EOF
+          {
+            "version": "${VERSION}",
+            "versionCode": ${VERSION_CODE},
+            "apkUrl": "${APK_URL}",
+            "sizeBytes": ${SIZE_BYTES},
+            "releasedAt": "${RELEASED_AT}",
+            "sha256": "${SHA256}",
+            "signed": ${SIGNED}
+          }
+          EOF
+          echo "apk_file=${APK_FILE}" >> "$GITHUB_OUTPUT"
+          cat out/android-release.json
+
+      - name: Upload APK and release manifest artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: spiderman-android-apk
+          path: |
+            out/*.apk
+            out/android-release.json
+
+      - name: Publish GitHub Release on version tags
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            out/*.apk
+            out/android-release.json
+          generate_release_notes: true

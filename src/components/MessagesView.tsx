@@ -45,6 +45,7 @@ import {
   subscribeConversationMessages,
   subscribeConversationMeta,
   subscribeFriends,
+  subscribeRealtimeUser,
 } from '../lib/realtimeDb.ts';
 import type {
   LocalConversationEntry,
@@ -257,6 +258,46 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
     return undefined;
   }, [useRealtime, authUser, ensureRtUsersLoaded, loadLocalDirectory]);
 
+  // Subscribe live to each friend's (and active peer's) Firebase RTDB user profile
+  // so profile photo, display name, and username updates appear automatically.
+  const subscribedUserIdsKey = useRealtime
+    ? Array.from(
+        new Set([
+          ...rtFriends.map((f) => f.friendUid),
+          ...(activePeer?.isRealtime ? [activePeer.id] : []),
+        ]),
+      )
+        .filter(Boolean)
+        .sort()
+        .join(',')
+    : '';
+
+  useEffect(() => {
+    if (!useRealtime || !subscribedUserIdsKey) return;
+    const uids = subscribedUserIdsKey.split(',').filter(Boolean);
+    const unsubs = uids.map((uid) =>
+      subscribeRealtimeUser(uid, (user) => {
+        if (!user?.uid) return;
+        setRtUsersById((prev) => {
+          const existing = prev[user.uid];
+          if (
+            existing &&
+            existing.photoURL === user.photoURL &&
+            existing.displayName === user.displayName &&
+            existing.username === user.username &&
+            existing.updatedAt === user.updatedAt
+          ) {
+            return prev;
+          }
+          return { ...prev, [user.uid]: user };
+        });
+      }),
+    );
+    return () => {
+      unsubs.forEach((fn) => fn());
+    };
+  }, [useRealtime, subscribedUserIdsKey]);
+
   // Subscribe to conversation preview metadata for each accepted friend
   useEffect(() => {
     if (!useRealtime || rtFriends.length === 0) return;
@@ -411,9 +452,9 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
   // Quiet background same-origin tab sync & IndexedDB refresh after retry/pending ingest
   useEffect(() => {
     return subscribeUpdates((topic) => {
-      if (topic === 'messages' || topic === 'friends') {
+      if (topic === 'messages' || topic === 'friends' || topic === 'profile') {
         if (!useRealtime) void loadLocalDirectory();
-        if (activeConvId) {
+        if (activeConvId && topic === 'messages') {
           void loadThreadFromLocal(activeConvId);
         }
       }
@@ -760,6 +801,35 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
     ? sortedRtFriends.length > 0
     : conversations.length > 0 || newLocalFriends.length > 0;
 
+  // Always derive the active chat header peer from the latest live user profile
+  // so photo, display name, and username updates reflect immediately without reopening.
+  const liveActivePeer: ActivePeerInfo | null = activePeer
+    ? activePeer.isRealtime
+      ? (() => {
+          const liveUser = rtUsersById[activePeer.id];
+          if (!liveUser) return activePeer;
+          return {
+            ...activePeer,
+            displayName: liveUser.displayName || activePeer.displayName,
+            username: liveUser.username || activePeer.username,
+            remoteUrl: liveUser.photoURL || null,
+          };
+        })()
+      : (() => {
+          const localPeer =
+            conversations.find((c) => c.peer.id === activePeer.id)?.peer ||
+            friends.find((f) => f.profile.id === activePeer.id)?.profile;
+          if (!localPeer) return activePeer;
+          return {
+            ...activePeer,
+            displayName: localPeer.displayName,
+            username: localPeer.username,
+            avatarMediaId: localPeer.avatarMediaId,
+            remoteUrl: localPeer.avatarRemoteUrl || null,
+          };
+        })()
+    : null;
+
   return (
     <div className="min-h-[calc(100dvh-7.25rem)] lg:h-dvh flex flex-col lg:grid lg:grid-cols-12">
       {/* Conversation List Pane */}
@@ -800,11 +870,16 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   key={fr.friendUid}
                   type="button"
                   onClick={() => void openRealtimeConversation(fr.friendUid)}
-                  className={`w-full p-4 flex items-center gap-3 text-left transition-colors ${
+                  className={`w-full px-4 py-3.5 flex items-center gap-3 text-left transition-colors ${
                     selected ? 'bg-neutral-900' : 'hover:bg-neutral-950'
                   }`}
                 >
-                  <Avatar remoteUrl={user?.photoURL || null} name={name} size="md" />
+                  <Avatar
+                    remoteUrl={user?.photoURL || null}
+                    name={name}
+                    size="md"
+                    className="shrink-0"
+                  />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-white truncate">{name}</span>
@@ -898,7 +973,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
           activeConvId ? 'flex' : 'hidden lg:flex'
         }`}
       >
-        {!activeConvId || !activePeer ? (
+        {!activeConvId || !liveActivePeer ? (
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-2">
             <MessageCircle className="w-7 h-7 text-neutral-700" />
             <p className="text-sm font-medium text-neutral-300">Select a conversation</p>
@@ -917,7 +992,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   setActivePeer(null);
                 }}
                 aria-label="Back to conversations"
-                className="lg:hidden p-2 text-neutral-400 hover:text-white rounded-lg"
+                className="lg:hidden p-2 -ml-1 text-neutral-400 hover:text-white rounded-lg shrink-0"
               >
                 <ArrowLeft className="w-5 h-5" />
               </button>
@@ -925,22 +1000,23 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  if (!activePeer.isRealtime) onOpenProfile?.(activePeer.id);
+                  if (!liveActivePeer.isRealtime) onOpenProfile?.(liveActivePeer.id);
                 }}
-                className="flex items-center gap-2.5 min-w-0 text-left"
+                className="flex items-center gap-2.5 min-w-0 flex-1 text-left"
               >
                 <Avatar
-                  mediaId={activePeer.avatarMediaId}
-                  remoteUrl={activePeer.remoteUrl}
-                  name={activePeer.displayName}
+                  mediaId={liveActivePeer.avatarMediaId}
+                  remoteUrl={liveActivePeer.remoteUrl}
+                  name={liveActivePeer.displayName}
                   size="sm"
+                  className="shrink-0"
                 />
-                <div className="min-w-0">
+                <div className="min-w-0 flex-1">
                   <div className="text-sm font-semibold text-white truncate">
-                    {activePeer.displayName}
+                    {liveActivePeer.displayName}
                   </div>
                   <div className="text-[11px] text-neutral-500 truncate">
-                    @{activePeer.username}
+                    @{liveActivePeer.username}
                   </div>
                 </div>
               </button>
@@ -955,7 +1031,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 </div>
               ) : messages.length === 0 ? (
                 <p className="py-10 text-center text-xs text-neutral-500">
-                  Say hello to {activePeer.displayName}.
+                  Say hello to {liveActivePeer.displayName}.
                 </p>
               ) : (
                 messages.map((msg) => {
