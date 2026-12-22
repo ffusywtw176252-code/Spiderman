@@ -1,98 +1,66 @@
-import React, { useEffect, useState } from 'react';
-import {
-  Check,
-  Edit3,
-  Heart,
-  MessageSquare,
-  Share2,
-  Trash2,
-  X,
-} from 'lucide-react';
+import React, { useState } from 'react';
+import { Heart, Loader2, MessageSquare, Pencil, Trash2 } from 'lucide-react';
 import { Avatar } from './Avatar.tsx';
 import { CachedImage } from './CachedImage.tsx';
 import {
   addComment,
-  checkIsPostLiked,
   deleteComment,
   deletePost,
-  fetchComments,
-  incrementPostShare,
+  listComments,
   togglePostLike,
   updatePost,
-} from '../lib/dataService.ts';
-import type { Post, PostComment, PublicProfile } from '../lib/types.ts';
-import { MAX_COMMENT_LEN, MAX_POST_CONTENT_LEN, sanitizeSafeUrl } from '../lib/validation.ts';
-import { extractErrorMessage, formatRelativeTime } from '../lib/utils.ts';
+} from '../lib/localDb.ts';
+import type { LocalComment, LocalPost, LocalProfile } from '../lib/types.ts';
+import { commentSchema, MAX_POST_CONTENT_LEN } from '../lib/validation.ts';
+import { extractErrorMessage, formatPostDate } from '../lib/utils.ts';
 
 interface PostCardProps {
-  post: Post;
-  currentProfile: PublicProfile;
-  onOpenProfile: (uid: string) => void;
-  onDeleted: (postId: string) => void;
-  onUpdated: (postId: string, content: string) => void;
+  post: LocalPost;
+  currentProfile: LocalProfile;
+  onOpenProfile?: (id: string) => void;
+  onPostUpdated: (post: LocalPost) => void;
+  onPostDeleted: (postId: string) => void;
 }
 
 export const PostCard: React.FC<PostCardProps> = ({
   post,
   currentProfile,
   onOpenProfile,
-  onDeleted,
-  onUpdated,
+  onPostUpdated,
+  onPostDeleted,
 }) => {
-  const isOwner = post.authorId === currentProfile.uid;
-  const [liked, setLiked] = useState(false);
-  const [likesCount, setLikesCount] = useState(post.likesCount);
-  const [commentsCount, setCommentsCount] = useState(post.commentsCount);
-  const [sharesCount, setSharesCount] = useState(post.sharesCount);
-  const [showComments, setShowComments] = useState(false);
-  const [comments, setComments] = useState<PostComment[]>([]);
-  const [loadingComments, setLoadingComments] = useState(false);
-  const [commentText, setCommentText] = useState('');
-  const [postingComment, setPostingComment] = useState(false);
+  const isOwner = post.authorId === currentProfile.id;
+
   const [editing, setEditing] = useState(false);
-  const [editContent, setEditContent] = useState(post.content);
+  const [editText, setEditText] = useState(post.content);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [savingEdit, setSavingEdit] = useState(false);
-  const [shareFeedback, setShareFeedback] = useState(false);
-  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
 
-  useEffect(() => {
-    setLikesCount(post.likesCount);
-    setCommentsCount(post.commentsCount);
-    setSharesCount(post.sharesCount);
-  }, [post.likesCount, post.commentsCount, post.sharesCount]);
+  const [showComments, setShowComments] = useState(false);
+  const [comments, setComments] = useState<LocalComment[]>([]);
+  const [loadingComments, setLoadingComments] = useState(false);
+  const [commentText, setCommentText] = useState('');
+  const [submittingComment, setSubmittingComment] = useState(false);
 
-  useEffect(() => {
-    let active = true;
-    void checkIsPostLiked(post.id, currentProfile.uid).then((isLiked) => {
-      if (active) setLiked(isLiked);
-    });
-    return () => {
-      active = false;
-    };
-  }, [post.id, currentProfile.uid]);
-
-  const handleLike = async () => {
+  const handleToggleLike = async () => {
     setActionError(null);
-    const prevLiked = liked;
-    setLiked(!prevLiked);
-    setLikesCount((c) => Math.max(0, c + (prevLiked ? -1 : 1)));
     try {
-      await togglePostLike(post, currentProfile, prevLiked);
+      const updated = await togglePostLike(post.id);
+      onPostUpdated(updated);
     } catch (err) {
-      setLiked(prevLiked);
-      setLikesCount((c) => Math.max(0, c + (prevLiked ? 1 : -1)));
       setActionError(extractErrorMessage(err));
     }
   };
 
   const handleToggleComments = async () => {
-    const next = !showComments;
-    setShowComments(next);
-    if (next && comments.length === 0) {
+    const nextOpen = !showComments;
+    setShowComments(nextOpen);
+    if (nextOpen) {
       setLoadingComments(true);
+      setActionError(null);
       try {
-        const list = await fetchComments(post.id);
+        const list = await listComments(post.id);
         setComments(list);
       } catch (err) {
         setActionError(extractErrorMessage(err));
@@ -104,60 +72,52 @@ export const PostCard: React.FC<PostCardProps> = ({
 
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
-    const trimmed = commentText.trim();
-    if (!trimmed) return;
-    setPostingComment(true);
+    const parsed = commentSchema.safeParse({ content: commentText });
+    if (!parsed.success) {
+      setActionError(parsed.error.issues[0]?.message || 'Invalid comment.');
+      return;
+    }
+
+    setSubmittingComment(true);
     setActionError(null);
     try {
-      const created = await addComment(post, currentProfile, trimmed);
-      setComments((prev) => [...prev, created]);
-      setCommentsCount((c) => c + 1);
+      const { comment, commentsCount } = await addComment({
+        postId: post.id,
+        author: currentProfile,
+        content: parsed.data.content,
+      });
+      setComments((prev) => [...prev, comment]);
       setCommentText('');
+      onPostUpdated({ ...post, commentsCount });
     } catch (err) {
       setActionError(extractErrorMessage(err));
     } finally {
-      setPostingComment(false);
+      setSubmittingComment(false);
     }
   };
 
   const handleDeleteComment = async (commentId: string) => {
+    setActionError(null);
     try {
-      await deleteComment(post.id, commentId);
+      const nextCount = await deleteComment(post.id, commentId);
       setComments((prev) => prev.filter((c) => c.id !== commentId));
-      setCommentsCount((c) => Math.max(0, c - 1));
-    } catch (err) {
-      setActionError(extractErrorMessage(err));
-    }
-  };
-
-  const handleShare = async () => {
-    const shareUrl = `${window.location.origin}/#/@${post.authorUsername}?post=${post.id}`;
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareUrl);
-      }
-      await incrementPostShare(post.id);
-      setSharesCount((c) => c + 1);
-      setShareFeedback(true);
-      window.setTimeout(() => setShareFeedback(false), 1800);
+      onPostUpdated({ ...post, commentsCount: nextCount });
     } catch (err) {
       setActionError(extractErrorMessage(err));
     }
   };
 
   const handleSaveEdit = async () => {
+    const trimmed = editText.trim();
+    if (!trimmed && !post.mediaId) {
+      setActionError('Post text cannot be empty when there is no photo.');
+      return;
+    }
     setSavingEdit(true);
     setActionError(null);
     try {
-      await updatePost(post.id, {
-        content: editContent,
-        mediaType: post.mediaType,
-        mediaUrl: post.mediaUrl,
-        videoProvider: post.videoProvider,
-        videoEmbedUrl: post.videoEmbedUrl,
-        visibility: post.visibility,
-      });
-      onUpdated(post.id, editContent.trim());
+      const updated = await updatePost(post.id, trimmed);
+      onPostUpdated(updated);
       setEditing(false);
     } catch (err) {
       setActionError(extractErrorMessage(err));
@@ -166,49 +126,41 @@ export const PostCard: React.FC<PostCardProps> = ({
     }
   };
 
-  const handleDelete = async () => {
+  const handleDeletePost = async () => {
     setActionError(null);
     try {
-      await deletePost(post);
-      onDeleted(post.id);
+      await deletePost(post.id);
+      onPostDeleted(post.id);
     } catch (err) {
       setActionError(extractErrorMessage(err));
     }
   };
 
-  const safeVideoEmbed = post.videoEmbedUrl ? sanitizeSafeUrl(post.videoEmbedUrl) : '';
-
   return (
-    <article className="border-b border-neutral-900 bg-black p-4 sm:p-5 space-y-3.5 animate-fade-in">
+    <article className="border-b border-neutral-900 px-4 py-4 sm:px-5 space-y-3 bg-black">
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <button
           type="button"
-          onClick={() => onOpenProfile(post.authorId)}
-          className="flex items-center gap-3 text-left min-w-0 group"
+          onClick={() => onOpenProfile?.(post.authorId)}
+          className="flex items-center gap-3 min-w-0 text-left group"
         >
-          <Avatar src={post.authorPhotoUrl} name={post.authorName} size="md" />
+          <Avatar
+            mediaId={post.authorAvatarMediaId}
+            remoteUrl={isOwner ? currentProfile.avatarRemoteUrl : null}
+            name={post.authorName}
+            size="md"
+          />
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-sm font-semibold text-white group-hover:underline truncate">
-                {post.authorName}
-              </span>
-              <span className="text-xs text-neutral-500 truncate">@{post.authorUsername}</span>
+            <div className="text-sm font-semibold text-white group-hover:underline truncate">
+              {post.authorName}
             </div>
-            <div className="flex items-center gap-1.5 text-xs text-neutral-500 tabular-nums">
-              <span>{formatRelativeTime(post.createdAt)}</span>
-              {post.visibility !== 'public' && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span>Private</span>
-                </>
-              )}
-              {post.isCachedOffline && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  <span className="text-amber-300">Cached offline</span>
-                </>
-              )}
+            <div className="text-xs text-neutral-500 flex items-center gap-1.5">
+              <span className="truncate">@{post.authorUsername}</span>
+              <span aria-hidden="true">·</span>
+              <time className="whitespace-nowrap shrink-0 tabular-nums">
+                {formatPostDate(post.createdAt)}
+              </time>
             </div>
           </div>
         </button>
@@ -218,17 +170,18 @@ export const PostCard: React.FC<PostCardProps> = ({
             <button
               type="button"
               onClick={() => {
-                setEditContent(post.content);
+                setEditText(post.content);
                 setEditing(true);
+                setConfirmDelete(false);
               }}
               aria-label="Edit post"
               className="p-2 text-neutral-500 hover:text-white rounded-lg hover:bg-neutral-900 transition-colors"
             >
-              <Edit3 className="w-4 h-4" />
+              <Pencil className="w-4 h-4" />
             </button>
             <button
               type="button"
-              onClick={() => void handleDelete()}
+              onClick={() => setConfirmDelete((v) => !v)}
               aria-label="Delete post"
               className="p-2 text-neutral-500 hover:text-rose-400 rounded-lg hover:bg-neutral-900 transition-colors"
             >
@@ -238,203 +191,179 @@ export const PostCard: React.FC<PostCardProps> = ({
         )}
       </div>
 
-      {/* Body or inline editor */}
-      {editing ? (
-        <div className="space-y-2.5 pl-0 sm:pl-[52px]">
-          <textarea
-            value={editContent}
-            onChange={(e) => setEditContent(e.target.value)}
-            maxLength={MAX_POST_CONTENT_LEN}
-            rows={3}
-            className="w-full bg-neutral-950 border border-neutral-800 rounded-lg p-3 text-sm text-white focus:outline-none focus:border-neutral-600"
-          />
-          <div className="flex items-center gap-2 justify-end">
+      {/* Inline Delete Confirmation */}
+      {confirmDelete && (
+        <div className="flex items-center justify-between gap-3 border border-rose-500/30 bg-rose-950/20 rounded-xl px-3.5 py-2.5 text-xs">
+          <span className="text-rose-200">Delete this post?</span>
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
-              onClick={() => setEditing(false)}
-              className="px-3 py-1.5 text-xs text-neutral-400 hover:text-white rounded-lg"
+              onClick={() => setConfirmDelete(false)}
+              className="px-3 py-1.5 rounded-lg border border-neutral-800 text-neutral-300 hover:bg-neutral-900"
             >
               Cancel
             </button>
             <button
               type="button"
-              disabled={savingEdit}
-              onClick={() => void handleSaveEdit()}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium bg-white text-black rounded-lg hover:bg-neutral-200 disabled:opacity-50"
+              onClick={() => void handleDeletePost()}
+              className="px-3 py-1.5 rounded-lg bg-rose-600 text-white font-semibold hover:bg-rose-500"
             >
-              <Check className="w-3.5 h-3.5" />
-              <span>{savingEdit ? 'Saving...' : 'Save'}</span>
+              Delete
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Body / Inline Editor */}
+      {editing ? (
+        <div className="space-y-2">
+          <textarea
+            value={editText}
+            onChange={(e) => setEditText(e.target.value.slice(0, MAX_POST_CONTENT_LEN))}
+            rows={3}
+            className="w-full rounded-xl bg-neutral-950 border border-neutral-800 px-3 py-2 text-sm text-white focus:outline-none focus:border-neutral-600 resize-none"
+          />
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setEditing(false)}
+              className="px-3 py-1.5 text-xs text-neutral-300 border border-neutral-800 rounded-lg hover:bg-neutral-900"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={() => void handleSaveEdit()}
+              disabled={savingEdit}
+              className="px-3.5 py-1.5 text-xs font-semibold bg-white text-black rounded-lg hover:bg-neutral-200 disabled:opacity-50"
+            >
+              {savingEdit ? 'Saving…' : 'Save'}
             </button>
           </div>
         </div>
       ) : (
         post.content && (
-          <p className="text-[15px] text-neutral-100 whitespace-pre-wrap leading-relaxed break-words sm:pl-[52px]">
+          <p className="text-[15px] text-neutral-100 whitespace-pre-wrap break-words leading-relaxed">
             {post.content}
           </p>
         )
       )}
 
-      {/* Media */}
-      {post.mediaType === 'image' && post.mediaUrl && (
-        <div className="sm:pl-[52px]">
-          <div className="rounded-xl overflow-hidden border border-neutral-900 bg-neutral-950">
-            <CachedImage
-              src={post.mediaUrl}
-              alt={`Photo shared by ${post.authorName}`}
-              onClick={() => setLightboxOpen(true)}
-              className="w-full max-h-[520px] object-cover cursor-zoom-in"
-              fallbackClassName="w-full h-56"
-            />
-          </div>
-        </div>
-      )}
-
-      {post.mediaType === 'video' && safeVideoEmbed && (
-        <div className="sm:pl-[52px]">
-          <div className="aspect-video w-full rounded-xl overflow-hidden border border-neutral-900 bg-black">
-            {post.videoProvider === 'mp4' ? (
-              <video
-                src={safeVideoEmbed}
-                controls
-                preload="metadata"
-                className="w-full h-full object-contain bg-black"
-              />
-            ) : (
-              <iframe
-                src={safeVideoEmbed}
-                title={`Video by ${post.authorName}`}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                loading="lazy"
-                className="w-full h-full border-0"
-              />
-            )}
-          </div>
+      {/* Uploaded Local Photo */}
+      {post.mediaId && (
+        <div className="rounded-xl overflow-hidden border border-neutral-900 bg-neutral-950">
+          <CachedImage
+            mediaId={post.mediaId}
+            alt={`Photo by ${post.authorName}`}
+            className="w-full max-h-[520px] object-cover"
+          />
         </div>
       )}
 
       {actionError && (
-        <p className="text-xs text-rose-400 sm:pl-[52px]">{actionError}</p>
+        <p role="alert" className="text-xs text-rose-300 bg-rose-950/30 border border-rose-500/30 rounded-lg px-3 py-2">
+          {actionError}
+        </p>
       )}
 
-      {/* Action Bar */}
-      <div className="flex items-center gap-6 pt-1 sm:pl-[52px] text-neutral-400">
+      {/* Action Bar: Like & Comment */}
+      <div className="flex items-center gap-4 pt-1">
         <button
           type="button"
-          onClick={() => void handleLike()}
-          className={`inline-flex items-center gap-1.5 min-h-[40px] text-xs font-medium transition-colors tabular-nums ${
-            liked ? 'text-rose-500' : 'hover:text-white'
+          onClick={() => void handleToggleLike()}
+          className={`min-h-[40px] inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+            post.isLiked
+              ? 'text-rose-400 bg-rose-950/25'
+              : 'text-neutral-400 hover:text-white hover:bg-neutral-900'
           }`}
         >
-          <Heart className={`w-4 h-4 ${liked ? 'fill-rose-500' : ''}`} />
-          <span>{likesCount}</span>
+          <Heart className={`w-4 h-4 ${post.isLiked ? 'fill-rose-400' : ''}`} />
+          <span className="tabular-nums">{post.likesCount}</span>
+          <span>{post.likesCount === 1 ? 'Like' : 'Likes'}</span>
         </button>
 
         <button
           type="button"
           onClick={() => void handleToggleComments()}
-          className="inline-flex items-center gap-1.5 min-h-[40px] text-xs font-medium hover:text-white transition-colors tabular-nums"
+          className={`min-h-[40px] inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+            showComments
+              ? 'text-white bg-neutral-900'
+              : 'text-neutral-400 hover:text-white hover:bg-neutral-900'
+          }`}
         >
           <MessageSquare className="w-4 h-4" />
-          <span>{commentsCount}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => void handleShare()}
-          className="inline-flex items-center gap-1.5 min-h-[40px] text-xs font-medium hover:text-white transition-colors tabular-nums"
-        >
-          {shareFeedback ? <Check className="w-4 h-4 text-emerald-400" /> : <Share2 className="w-4 h-4" />}
-          <span>{shareFeedback ? 'Copied' : sharesCount}</span>
+          <span className="tabular-nums">{post.commentsCount}</span>
+          <span>{post.commentsCount === 1 ? 'Comment' : 'Comments'}</span>
         </button>
       </div>
 
       {/* Comments Drawer */}
       {showComments && (
-        <div className="sm:pl-[52px] pt-3 border-t border-neutral-900 space-y-3">
-          <form onSubmit={(e) => void handleAddComment(e)} className="flex items-center gap-2">
-            <input
-              type="text"
-              value={commentText}
-              onChange={(e) => setCommentText(e.target.value)}
-              maxLength={MAX_COMMENT_LEN}
-              placeholder="Write a comment..."
-              className="flex-1 bg-neutral-950 border border-neutral-800 rounded-lg px-3 py-2 text-xs text-white placeholder-neutral-500 focus:outline-none focus:border-neutral-600"
-            />
-            <button
-              type="submit"
-              disabled={postingComment || !commentText.trim()}
-              className="px-3.5 py-2 text-xs font-medium bg-white text-black rounded-lg hover:bg-neutral-200 disabled:opacity-40 whitespace-nowrap shrink-0"
-            >
-              {postingComment ? 'Sending...' : 'Reply'}
-            </button>
-          </form>
-
+        <div className="pt-3 border-t border-neutral-900 space-y-3">
           {loadingComments ? (
-            <p className="text-xs text-neutral-500">Loading comments…</p>
+            <div className="flex items-center gap-2 text-xs text-neutral-500 py-2">
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              Loading comments…
+            </div>
           ) : comments.length === 0 ? (
-            <p className="text-xs text-neutral-500">No comments yet.</p>
+            <p className="text-xs text-neutral-500">No comments yet. Add the first note below.</p>
           ) : (
             <div className="space-y-3">
-              {comments.map((cmt) => (
-                <div key={cmt.id} className="flex items-start gap-2.5">
-                  <Avatar src={cmt.authorPhotoUrl} name={cmt.authorName} size="sm" />
-                  <div className="flex-1 min-w-0">
+              {comments.map((c) => (
+                <div key={c.id} className="flex items-start gap-2.5">
+                  <Avatar mediaId={c.authorAvatarMediaId} name={c.authorName} size="xs" />
+                  <div className="flex-1 min-w-0 bg-neutral-950 border border-neutral-900 rounded-xl px-3 py-2 space-y-1">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5 text-xs min-w-0">
-                        <button
-                          type="button"
-                          onClick={() => onOpenProfile(cmt.authorId)}
-                          className="font-semibold text-white hover:underline truncate"
-                        >
-                          {cmt.authorName}
-                        </button>
-                        <span className="text-neutral-500 tabular-nums">
-                          {formatRelativeTime(cmt.createdAt)}
+                      <span className="text-xs font-semibold text-white truncate">
+                        {c.authorName}
+                      </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-[11px] text-neutral-500 tabular-nums">
+                          {formatPostDate(c.createdAt)}
                         </span>
+                        {c.authorId === currentProfile.id && (
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteComment(c.id)}
+                            aria-label="Delete comment"
+                            className="text-neutral-600 hover:text-rose-400"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </button>
+                        )}
                       </div>
-                      {cmt.authorId === currentProfile.uid && (
-                        <button
-                          type="button"
-                          onClick={() => void handleDeleteComment(cmt.id)}
-                          aria-label="Delete comment"
-                          className="text-neutral-600 hover:text-rose-400 p-1"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
                     </div>
-                    <p className="text-xs text-neutral-300 mt-0.5 break-words">{cmt.content}</p>
+                    <p className="text-xs text-neutral-200 whitespace-pre-wrap break-words leading-relaxed">
+                      {c.content}
+                    </p>
                   </div>
                 </div>
               ))}
             </div>
           )}
-        </div>
-      )}
 
-      {/* Lightbox */}
-      {lightboxOpen && post.mediaUrl && (
-        <div
-          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-4"
-          onClick={() => setLightboxOpen(false)}
-        >
-          <button
-            type="button"
-            onClick={() => setLightboxOpen(false)}
-            aria-label="Close image preview"
-            className="absolute top-4 right-4 p-2.5 bg-neutral-900 text-white rounded-full border border-neutral-700"
-          >
-            <X className="w-5 h-5" />
-          </button>
-          <img
-            src={sanitizeSafeUrl(post.mediaUrl)}
-            alt={`Full size photo by ${post.authorName}`}
-            referrerPolicy="no-referrer"
-            onClick={(e) => e.stopPropagation()}
-            className="max-w-full max-h-[90vh] object-contain rounded-lg"
-          />
+          <form onSubmit={(e) => void handleAddComment(e)} className="flex items-center gap-2 pt-1">
+            <Avatar
+              mediaId={currentProfile.avatarMediaId}
+              remoteUrl={currentProfile.avatarRemoteUrl}
+              name={currentProfile.displayName}
+              size="xs"
+            />
+            <input
+              type="text"
+              value={commentText}
+              onChange={(e) => setCommentText(e.target.value)}
+              placeholder="Write a comment…"
+              className="flex-1 min-h-[40px] bg-neutral-950 border border-neutral-800 rounded-lg px-3 text-xs text-white placeholder:text-neutral-600 focus:outline-none focus:border-neutral-600"
+            />
+            <button
+              type="submit"
+              disabled={!commentText.trim() || submittingComment}
+              className="min-h-[40px] px-4 py-2 text-xs font-semibold bg-white text-black rounded-lg hover:bg-neutral-200 disabled:opacity-40 transition-colors shrink-0"
+            >
+              Send
+            </button>
+          </form>
         </div>
       )}
     </article>

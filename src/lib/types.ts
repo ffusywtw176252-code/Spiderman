@@ -1,172 +1,191 @@
-import type { Timestamp } from 'firebase/firestore';
+export type AppTab = 'home' | 'friend' | 'message' | 'settings';
+export type ProfileVisibility = 'public' | 'friends' | 'private';
+export type FriendshipStatus = 'pending_in' | 'pending_out' | 'accepted' | 'declined';
+export type MediaKind = 'post' | 'avatar' | 'cover' | 'message_photo' | 'message_audio';
+export type MessageType = 'text' | 'photo' | 'link' | 'voice';
 
-export type MediaType = 'none' | 'image' | 'video';
-export type VideoProvider = 'none' | 'youtube' | 'vimeo' | 'mp4';
-export type PostVisibility = 'public' | 'followers';
-export type MessageType = 'text' | 'image' | 'voice' | 'link' | 'file';
-export type TransferMode = 'none' | 'storage' | 'p2p';
-export type MessageStatus = 'sent' | 'delivered' | 'seen';
-export type FriendshipStatus = 'pending' | 'accepted' | 'declined';
-export type NotificationType =
-  | 'like'
-  | 'comment'
-  | 'follow'
-  | 'friend_request'
-  | 'friend_accept'
-  | 'message';
-
-export type SignalKind =
-  | 'offer'
-  | 'answer'
-  | 'ice'
-  | 'cancel'
-  | 'ready'
-  | 'file_meta';
-
-export interface PublicProfile {
+export interface AuthUserSession {
   uid: string;
-  username: string;
   displayName: string;
-  bio: string;
-  photoUrl: string;
-  coverUrl: string;
-  website: string;
-  location: string;
-  followersCount: number;
-  followingCount: number;
-  postsCount: number;
-  isOnline: boolean;
-  lastSeenAt: Timestamp | null;
-  createdAt: Timestamp | null;
-  updatedAt: Timestamp | null;
-}
-
-export interface PrivateUser {
-  uid: string;
   email: string;
+  photoURL: string;
   emailVerified: boolean;
-  notificationsEnabled: boolean;
-  createdAt: Timestamp | null;
-  updatedAt: Timestamp | null;
 }
 
-export interface Post {
+export interface LocalProfile {
+  id: string;
+  displayName: string;
+  username: string;
+  bio: string;
+  location: string;
+  avatarMediaId: string | null;
+  avatarRemoteUrl?: string;
+  coverMediaId: string | null;
+  isSelf: boolean;
+  isDemo: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface LocalSettings {
+  key: 'app_settings';
+  selfProfileId: string;
+  profileVisibility: ProfileVisibility;
+  allowFriendRequests: boolean;
+  showActivityStatus: boolean;
+  notificationsEnabled: boolean;
+  seeded: boolean;
+  updatedAt: number;
+}
+
+export interface LocalPost {
   id: string;
   authorId: string;
   authorName: string;
   authorUsername: string;
-  authorPhotoUrl: string;
+  authorAvatarMediaId: string | null;
   content: string;
-  mediaType: MediaType;
-  mediaUrl: string;
-  videoProvider: VideoProvider;
-  videoEmbedUrl: string;
-  visibility: PostVisibility;
+  mediaId: string | null;
+  isLiked: boolean;
   likesCount: number;
   commentsCount: number;
-  sharesCount: number;
-  createdAt: Timestamp | null;
-  updatedAt: Timestamp | null;
-  isCachedOffline?: boolean;
+  createdAt: number;
+  updatedAt: number;
 }
 
-export interface PostComment {
+export interface LocalComment {
   id: string;
   postId: string;
   authorId: string;
   authorName: string;
   authorUsername: string;
-  authorPhotoUrl: string;
+  authorAvatarMediaId: string | null;
   content: string;
-  createdAt: Timestamp | null;
-  updatedAt: Timestamp | null;
+  createdAt: number;
+  updatedAt: number;
 }
 
-export interface Follow {
-  followerId: string;
-  followingId: string;
-  createdAt: Timestamp | null;
-}
-
-export interface Friendship {
+export interface LocalFriendship {
   id: string;
-  requesterId: string;
-  recipientId: string;
-  memberIds: [string, string];
+  peerProfileId: string;
   status: FriendshipStatus;
-  createdAt: Timestamp | null;
-  updatedAt: Timestamp | null;
+  note: string;
+  createdAt: number;
+  updatedAt: number;
 }
 
-export interface Conversation {
+export interface LocalFriendEntry {
+  friendship: LocalFriendship;
+  profile: LocalProfile;
+}
+
+export interface LocalConversation {
   id: string;
-  memberIds: [string, string];
+  peerProfileId: string;
   lastMessageText: string;
-  lastMessageType: 'none' | MessageType;
-  lastMessageSenderId: string;
-  lastMessageAt: Timestamp | null;
-  createdAt: Timestamp | null;
-  updatedAt: Timestamp | null;
+  lastMessageType: MessageType;
+  lastMessageAt: number;
+  createdAt: number;
+  updatedAt: number;
 }
 
-export interface ChatMessage {
+export interface LocalConversationEntry {
+  conversation: LocalConversation;
+  peer: LocalProfile;
+}
+
+export type MessageDeliveryStatus = 'sending' | 'sent' | 'delivered' | 'read' | 'failed';
+
+export interface LocalMessage {
   id: string;
   conversationId: string;
   senderId: string;
+  recipientId?: string;
   type: MessageType;
   text: string;
-  mediaUrl: string;
-  mediaMime: string;
-  mediaSize: number;
-  mediaDuration: number;
-  fileName: string;
-  transferMode: TransferMode;
-  linkUrl: string;
-  linkTitle: string;
-  linkDomain: string;
-  status: MessageStatus;
-  createdAt: Timestamp | null;
-  isLocalCacheOnly?: boolean;
-  localObjectUrl?: string;
+  linkUrl: string | null;
+  linkHost: string | null;
+  linkTitle: string | null;
+  mediaId: string | null;
+  audioDurationSec: number | null;
+  deliveryStatus?: MessageDeliveryStatus;
+  errorReason?: string | null;
+  remoteSynced?: boolean;
+  deliveredAt?: number | null;
+  readAt?: number | null;
+  createdAt: number;
 }
 
-export interface WebRTCSignal {
+export interface LocalMediaRecord {
   id: string;
-  conversationId: string;
+  blob: Blob;
+  mimeType: string;
+  size: number;
+  kind: MediaKind;
+  createdAt: number;
+}
+
+export interface RealtimeUserProfile {
+  uid: string;
+  displayName: string;
+  username: string;
+  searchName: string;
+  bio: string;
+  photoURL: string;
+  updatedAt: number;
+}
+
+export interface RealtimeFriendRequest {
   fromUid: string;
   toUid: string;
-  transferId: string;
-  kind: SignalKind;
-  payload: string;
-  createdAt: Timestamp | null;
+  status: 'pending' | 'accepted' | 'rejected';
+  createdAt: number;
+  updatedAt: number;
 }
 
-export interface AppNotification {
-  id: string;
-  recipientId: string;
-  actorId: string;
-  actorName: string;
-  actorUsername: string;
-  actorPhotoUrl: string;
-  type: NotificationType;
-  targetId: string;
-  message: string;
-  isRead: boolean;
-  createdAt: Timestamp | null;
-}
-
-export interface P2PTransferState {
-  transferId: string;
+export interface RealtimeFriend {
+  friendUid: string;
+  since: number;
   conversationId: string;
-  direction: 'send' | 'receive';
-  fileName: string;
-  fileSize: number;
-  mimeType: string;
-  bytesTransferred: number;
-  progress: number;
-  status: 'connecting' | 'transferring' | 'completed' | 'fallback' | 'cancelled' | 'failed';
-  error?: string;
-  downloadUrl?: string;
 }
 
-export type AppTab = 'feed' | 'explore' | 'messages' | 'notifications' | 'profile';
+export interface RealtimeConversationMeta {
+  participants: Record<string, boolean>;
+  createdAt?: number;
+  lastMessageId?: string;
+  lastMessageText?: string;
+  lastMessageType?: MessageType;
+  lastMessageAt?: number;
+  lastSenderId?: string;
+}
+
+export interface RealtimeMessageRecord {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  recipientId: string;
+  type: MessageType;
+  text: string;
+  linkUrl: string | null;
+  linkHost: string | null;
+  linkTitle: string | null;
+  mimeType: string | null;
+  mediaSize: number | null;
+  mediaChunks: number | null;
+  audioDurationSec: number | null;
+  encKey: string | null;
+  encIv: string | null;
+  status: 'sent' | 'delivered' | 'read';
+  createdAt: number;
+  deliveredAt: number | null;
+  readAt: number | null;
+}
+
+export interface RealtimePendingInboxItem {
+  conversationId: string;
+  senderId: string;
+  msgId: string;
+  type: MessageType;
+  createdAt: number;
+  hasMedia: boolean;
+}

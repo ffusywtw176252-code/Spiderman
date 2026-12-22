@@ -19,15 +19,15 @@ export async function requestNotificationPermission(): Promise<NotificationPermi
 export function showBrowserNotification(title: string, body: string, tag?: string): void {
   if (!canUseBrowserNotifications()) return;
   if (Notification.permission !== 'granted') return;
-  if (typeof document !== 'undefined' && document.visibilityState === 'visible') return;
   try {
+    const iconPath = `${import.meta.env.BASE_URL}pwa-192x192.png`;
     new Notification(title, {
       body,
-      icon: '/pwa-192x192.png',
-      badge: '/pwa-192x192.png',
+      icon: iconPath,
+      badge: iconPath,
       tag,
     });
   } catch {
-    // Silent fallback inside restricted iframes
+    // Silent fallback inside restricted contexts
   }
 }

@@ -1,0 +1,88 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      ".read": "auth != null",
+      "$uid": {
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChildren(['uid', 'displayName', 'username', 'searchName', 'updatedAt']) && newData.child('uid').val() === $uid && newData.child('displayName').isString() && newData.child('displayName').val().length >= 1 && newData.child('displayName').val().length <= 60 && newData.child('username').isString() && newData.child('username').val().matches(/^[a-z0-9_]{3,30}$/) && newData.child('searchName').isString() && newData.child('searchName').val().length <= 60 && (!newData.child('bio').exists() || (newData.child('bio').isString() && newData.child('bio').val().length <= 320)) && (!newData.child('photoURL').exists() || (newData.child('photoURL').isString() && (newData.child('photoURL').val() === '' || newData.child('photoURL').val().matches(/^https:\\/\\/.+/) ))) && newData.child('updatedAt').isNumber()"
+      },
+      ".indexOn": ["username", "searchName"]
+    },
+    "usernames": {
+      ".read": "auth != null",
+      "$username": {
+        ".write": "auth != null && (!data.exists() || data.val() === auth.uid) && $username.matches(/^[a-z0-9_]{3,30}$/)",
+        ".validate": "!newData.exists() || newData.val() === auth.uid"
+      }
+    },
+    "friendRequests": {
+      "$toUid": {
+        ".read": "auth != null && auth.uid === $toUid",
+        "$fromUid": {
+          ".read": "auth != null && (auth.uid === $toUid || auth.uid === $fromUid)",
+          ".write": "auth != null && $toUid !== $fromUid && ((auth.uid === $fromUid && !root.child('friends/' + $fromUid + '/' + $toUid).exists() && (!data.exists() || data.child('status').val() === 'rejected' || data.child('status').val() === 'pending')) || (auth.uid === $toUid && data.exists()))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['fromUid', 'toUid', 'status', 'createdAt', 'updatedAt']) && newData.child('fromUid').val() === $fromUid && newData.child('toUid').val() === $toUid && (newData.child('status').val() === 'pending' || newData.child('status').val() === 'accepted' || newData.child('status').val() === 'rejected') && (auth.uid === $toUid || newData.child('status').val() === 'pending') && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())"
+        }
+      }
+    },
+    "sentFriendRequests": {
+      "$fromUid": {
+        ".read": "auth != null && auth.uid === $fromUid",
+        "$toUid": {
+          ".read": "auth != null && (auth.uid === $fromUid || auth.uid === $toUid)",
+          ".write": "auth != null && $fromUid !== $toUid && ((auth.uid === $fromUid && !root.child('friends/' + $fromUid + '/' + $toUid).exists() && (!data.exists() || data.child('status').val() === 'rejected' || data.child('status').val() === 'pending')) || (auth.uid === $toUid && root.child('friendRequests/' + $toUid + '/' + $fromUid).exists()))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['fromUid', 'toUid', 'status', 'createdAt', 'updatedAt']) && newData.child('fromUid').val() === $fromUid && newData.child('toUid').val() === $toUid && (newData.child('status').val() === 'pending' || newData.child('status').val() === 'accepted' || newData.child('status').val() === 'rejected') && (auth.uid === $toUid || newData.child('status').val() === 'pending') && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())"
+        }
+      }
+    },
+    "friends": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$friendUid": {
+          ".read": "auth != null && (auth.uid === $uid || auth.uid === $friendUid)",
+          ".write": "auth != null && $uid !== $friendUid && ((!newData.exists() && (auth.uid === $uid || auth.uid === $friendUid)) || (newData.exists() && (root.child('friendRequests/' + auth.uid + '/' + ($uid === auth.uid ? $friendUid : $uid) + '/status').val() === 'pending' || root.child('friendRequests/' + ($uid === auth.uid ? $friendUid : $uid) + '/' + auth.uid + '/status').val() === 'accepted')))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['friendUid', 'since', 'conversationId']) && newData.child('friendUid').val() === $friendUid && newData.child('since').isNumber() && newData.child('conversationId').isString())"
+        }
+      }
+    },
+    "conversations": {
+      "$convId": {
+        ".read": "auth != null && ($convId.beginsWith(auth.uid + '__') || $convId.endsWith('__' + auth.uid))",
+        "meta": {
+          ".write": "auth != null && ($convId.beginsWith(auth.uid + '__') || $convId.endsWith('__' + auth.uid))",
+          ".validate": "newData.hasChild('participants') && newData.child('participants/' + auth.uid).val() === true"
+        },
+        "messages": {
+          "$msgId": {
+            ".write": "auth != null && ($convId.beginsWith(auth.uid + '__') || $convId.endsWith('__' + auth.uid)) && ((!data.exists() && newData.child('senderId').val() === auth.uid && root.child('friends/' + auth.uid + '/' + newData.child('recipientId').val()).exists()) || (data.exists() && data.child('recipientId').val() === auth.uid) || (data.exists() && newData.exists() && data.child('senderId').val() === auth.uid && newData.child('status').val() === data.child('status').val()) || (!newData.exists() && data.child('senderId').val() === auth.uid))",
+            ".validate": "!newData.exists() || (newData.hasChildren(['id', 'conversationId', 'senderId', 'recipientId', 'type', 'status', 'createdAt']) && newData.child('id').val() === $msgId && newData.child('conversationId').val() === $convId && (!data.exists() || (newData.child('senderId').val() === data.child('senderId').val() && newData.child('recipientId').val() === data.child('recipientId').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.child('type').val() === data.child('type').val())) && (newData.child('type').val() === 'text' || newData.child('type').val() === 'photo' || newData.child('type').val() === 'link' || newData.child('type').val() === 'voice') && (newData.child('status').val() === 'sent' || newData.child('status').val() === 'delivered' || newData.child('status').val() === 'read') && (!newData.child('text').exists() || (newData.child('text').isString() && newData.child('text').val().length <= 2000)) && (!newData.child('linkUrl').exists() || newData.child('linkUrl').val() === null || (newData.child('linkUrl').isString() && newData.child('linkUrl').val().matches(/^https?:\\/\\/.+/))))"
+          },
+          ".indexOn": ["createdAt"]
+        },
+        "mediaPayloads": {
+          "$msgId": {
+            ".read": "auth != null && ($convId.beginsWith(auth.uid + '__') || $convId.endsWith('__' + auth.uid))",
+            ".write": "auth != null && ($convId.beginsWith(auth.uid + '__') || $convId.endsWith('__' + auth.uid))",
+            "chunks": {
+              "$chunkIndex": {
+                ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 262144)"
+              }
+            }
+          }
+        }
+      }
+    },
+    "inboxPending": {
+      "$recipientUid": {
+        ".read": "auth != null && auth.uid === $recipientUid",
+        "$msgId": {
+          ".read": "auth != null && (auth.uid === $recipientUid || data.child('senderId').val() === auth.uid)",
+          ".write": "auth != null && ((auth.uid === $recipientUid && !newData.exists()) || (newData.exists() && newData.child('senderId').val() === auth.uid && root.child('friends/' + auth.uid + '/' + $recipientUid).exists()))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['conversationId', 'senderId', 'msgId', 'type', 'createdAt']) && newData.child('msgId').val() === $msgId && newData.child('senderId').val() === auth.uid)"
+        }
+      }
+    }
+  }
+}

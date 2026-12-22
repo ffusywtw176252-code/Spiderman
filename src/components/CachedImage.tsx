@@ -1,76 +1,72 @@
 import React, { useEffect, useState } from 'react';
 import { ImageOff } from 'lucide-react';
-import { fetchAndCacheImage } from '../lib/indexedCache.ts';
-import { sanitizeSafeUrl } from '../lib/validation.ts';
-import { cn } from '../lib/utils.ts';
+import { getMediaObjectUrl } from '../lib/localDb.ts';
 
 interface CachedImageProps {
-  src: string;
+  mediaId?: string | null;
+  fallbackSrc?: string;
   alt: string;
   className?: string;
-  fallbackClassName?: string;
-  enableCache?: boolean;
-  onClick?: () => void;
+  loading?: 'lazy' | 'eager';
 }
 
 export const CachedImage: React.FC<CachedImageProps> = ({
-  src,
+  mediaId,
+  fallbackSrc,
   alt,
-  className,
-  fallbackClassName,
-  enableCache = true,
-  onClick,
+  className = '',
+  loading = 'lazy',
 }) => {
-  const safeSrc = src.startsWith('/src/') || src.startsWith('blob:') ? src : sanitizeSafeUrl(src);
-  const [resolvedSrc, setResolvedSrc] = useState<string>(safeSrc);
-  const [failed, setFailed] = useState(false);
+  const [resolvedSrc, setResolvedSrc] = useState<string | null>(fallbackSrc || null);
+  const [unavailable, setUnavailable] = useState(false);
 
   useEffect(() => {
-    setFailed(false);
-    if (!safeSrc) {
-      setResolvedSrc('');
-      return;
+    let active = true;
+    setUnavailable(false);
+
+    if (!mediaId) {
+      setResolvedSrc(fallbackSrc || null);
+      if (!fallbackSrc) setUnavailable(true);
+      return () => {
+        active = false;
+      };
     }
 
-    setResolvedSrc(safeSrc);
-
-    if (!enableCache || !safeSrc.startsWith('http')) {
-      return;
-    }
-
-    let cancelled = false;
-    let createdBlobUrl: string | null = null;
-
-    void fetchAndCacheImage(safeSrc).then((url) => {
-      if (cancelled) {
-        if (url.startsWith('blob:')) URL.revokeObjectURL(url);
-        return;
-      }
-      if (url.startsWith('blob:')) {
-        createdBlobUrl = url;
-      }
-      setResolvedSrc(url);
-    });
+    void getMediaObjectUrl(mediaId)
+      .then((url) => {
+        if (!active) return;
+        if (url) {
+          setResolvedSrc(url);
+          setUnavailable(false);
+        } else if (fallbackSrc) {
+          setResolvedSrc(fallbackSrc);
+        } else {
+          setResolvedSrc(null);
+          setUnavailable(true);
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        if (fallbackSrc) {
+          setResolvedSrc(fallbackSrc);
+        } else {
+          setResolvedSrc(null);
+          setUnavailable(true);
+        }
+      });
 
     return () => {
-      cancelled = true;
-      if (createdBlobUrl) {
-        URL.revokeObjectURL(createdBlobUrl);
-      }
+      active = false;
     };
-  }, [safeSrc, enableCache]);
+  }, [mediaId, fallbackSrc]);
 
-  if (!safeSrc || failed) {
+  if (unavailable || !resolvedSrc) {
     return (
       <div
-        className={cn(
-          'flex items-center justify-center bg-neutral-950 border border-neutral-900 text-neutral-600',
-          fallbackClassName || className,
-        )}
-        role="img"
-        aria-label={alt}
+        className={`flex flex-col items-center justify-center gap-1.5 bg-neutral-950 border border-neutral-900 text-neutral-500 text-xs p-4 text-center ${className}`}
       >
-        <ImageOff className="w-5 h-5" />
+        <ImageOff className="w-5 h-5 text-neutral-600" />
+        <span>Photo unavailable</span>
       </div>
     );
   }
@@ -79,17 +75,8 @@ export const CachedImage: React.FC<CachedImageProps> = ({
     <img
       src={resolvedSrc}
       alt={alt}
-      loading="lazy"
-      decoding="async"
-      referrerPolicy="no-referrer"
-      onClick={onClick}
-      onError={() => {
-        if (resolvedSrc !== safeSrc && safeSrc) {
-          setResolvedSrc(safeSrc);
-        } else {
-          setFailed(true);
-        }
-      }}
+      loading={loading}
+      onError={() => setUnavailable(true)}
       className={className}
     />
   );

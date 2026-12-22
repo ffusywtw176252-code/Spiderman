@@ -1,100 +1,43 @@
-# SPIDERMAN — Setup, Google OAuth & Free Deployment Guide
+# SPIDERMAN — Firebase Authentication & Deployment Notes
 
-This guide covers local installation, backend configuration, Google OAuth setup, free hosting on Cloudflare Pages, and realistic free-tier quotas/limitations.
+SPIDERMAN is connected to Firebase project **`gen-lang-client-0596830961`** for **Firebase Authentication (Google Sign-In) ONLY**.
 
-> **Important Note on Backend Modes:**
-> - **AI Studio Preview (Live Cloud Backend):** This running preview is connected to live Google Sign-In, Cloud Firestore real-time database, and Cloud Storage provisioned in AI Studio so every feature works immediately with zero manual setup.
-> - **Self-Hosted Supabase + Cloudflare Pages:** This repository also includes the complete PostgreSQL schema, Row Level Security policies, triggers, and Storage bucket definitions at `supabase/migrations/001_initial_schema.sql` and environment template `.env.example` for deploying on your own Supabase Free Plan + Cloudflare Pages.
+It does **not** use Firestore, Firebase Realtime Database, Firebase Storage, Supabase, or WebRTC.
 
 ---
 
-## 1. Prerequisites & Local Installation
+## 1. Verified Firebase Auth Status
 
-1. Node.js 20+ installed.
-2. Clone the repository and install dependencies:
-   ```bash
-   npm install
-   ```
-3. Copy `.env.example` to `.env`:
-   ```bash
-   cp .env.example .env
-   ```
-4. Start the local dev server:
-   ```bash
-   npm run dev
-   ```
-   Open `http://localhost:3000`.
+Checked directly against Firebase Identity Toolkit:
+- **API Key & Project:** Valid and mapped to project `gen-lang-client-0596830961` (`410752710917`).
+- **Google Sign-In Provider (`google.com`):** **Enabled** (returns a valid Google OAuth authorization URI).
+- **Currently Authorized Domains:**
+  - `gen-lang-client-0596830961.firebaseapp.com`
+  - `gen-lang-client-0596830961.web.app`
+  - `ais-dev-xlyv3sdipzw7tqkmxscnsz-103205790048.asia-southeast1.run.app`
+  - `ais-pre-xlyv3sdipzw7tqkmxscnsz-103205790048.asia-southeast1.run.app`
+  - `ais-mob-xlyv3sdipzw7tqkmxscnsz-103205790048.asia-southeast1.run.app`
 
----
-
-## 2. Supabase Free Plan Backend Setup
-
-1. Create a free account at [supabase.com](https://supabase.com) and create a new project.
-2. Open **SQL Editor** in your Supabase Dashboard.
-3. Paste the full contents of `supabase/migrations/001_initial_schema.sql` and click **Run**.
-4. Confirm in **Database -> Tables** that all tables exist with **RLS enabled**:
-   - `profiles`, `posts`, `post_likes`, `comments`, `friendships`, `follows`, `conversations`, `conversation_members`, `messages`, `notifications`, `webrtc_signals`.
-5. Copy your project's **Project URL** and **Publishable Anon Key** from **Project Settings -> API** into `.env`:
-   ```env
-   VITE_SUPABASE_URL="https://YOUR_PROJECT_REF.supabase.co"
-   VITE_SUPABASE_ANON_KEY="YOUR_ANON_KEY"
-   ```
-   **Security Warning:** Never expose `SUPABASE_SERVICE_ROLE_KEY` in frontend code or prefix it with `VITE_`.
+### Domains to Add If Needed
+If you run locally or host on GitHub Pages, add these in [Firebase Console](https://console.firebase.google.com/) → **gen-lang-client-0596830961** → **Authentication → Settings → Authorized domains**:
+- `localhost` (for `http://localhost:3000`)
+- `<your-username>.github.io` (for GitHub Pages deployment)
 
 ---
 
-## 3. Google OAuth Configuration
+## 2. How to Verify / Re-enable Google Sign-In in Firebase Console
 
-1. Go to [Google Cloud Console](https://console.cloud.google.com/) -> **APIs & Services -> Credentials**.
-2. Configure the **OAuth consent screen** (External, add your app name `SPIDERMAN` and support email).
-3. Create an **OAuth 2.0 Client ID** (Application type: **Web application**).
-4. Add Authorized JavaScript Origins:
-   - `http://localhost:3000`
-   - `https://YOUR_CLOUDFLARE_PAGES_DOMAIN.pages.dev`
-5. Add Authorized Redirect URIs:
-   - For Supabase: `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`
-6. Copy the **Client ID** and **Client Secret** into **Supabase Dashboard -> Authentication -> Providers -> Google** and enable Google Sign-In.
-7. Under **Supabase -> Authentication -> URL Configuration**, set:
-   - **Site URL:** `https://YOUR_CLOUDFLARE_PAGES_DOMAIN.pages.dev`
-   - **Redirect URLs:** `http://localhost:3000`, `https://YOUR_CLOUDFLARE_PAGES_DOMAIN.pages.dev`
+If you ever need to check or toggle Google Sign-In:
+1. Open [Firebase Console](https://console.firebase.google.com/) → select **`gen-lang-client-0596830961`**.
+2. Open **Build → Authentication → Sign-in method**.
+3. Tap **Google**, make sure **Enable** is switched on, confirm your support email, and tap **Save**.
 
 ---
 
-## 4. Free Deployment on Cloudflare Pages
+## 3. Architecture Summary
 
-1. Push your repository to GitHub (private or public).
-2. Log in to [Cloudflare Dashboard](https://dash.cloudflare.com/) -> **Workers & Pages -> Create -> Pages -> Connect to Git**.
-3. Select your repository and configure build settings:
-   - **Framework preset:** Vite
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-4. Add Environment Variables under **Settings -> Environment variables**:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_ANON_KEY`
-   - Optional WebRTC STUN/TURN vars if you use a custom TURN server.
-5. Click **Save and Deploy**. Cloudflare assigns a free `*.pages.dev` subdomain with HTTPS automatically.
-
----
-
-## 5. Free-Tier Quotas & Realistic Limitations
-
-Do not assume unlimited free usage. Key limits to plan around:
-
-### Supabase Free Plan
-- **Database size:** 500 MB PostgreSQL storage.
-- **File storage:** 1 GB total (keep images compressed client-side; this app automatically compresses uploaded images before sending).
-- **Bandwidth / Egress:** 5 GB / month cached/uncached egress.
-- **Monthly Active Users (MAU):** 50,000 MAU.
-- **Realtime connections:** 200 concurrent connections.
-- **Inactivity pause:** Free projects pause automatically after 7 days of zero activity and must be resumed from the dashboard.
-
-### Cloudflare Pages Free Plan
-- **Builds:** 500 builds / month.
-- **Bandwidth:** Unlimited static requests within fair-use policies.
-- **File limit:** 25 MB max per static asset.
-
-### WebRTC P2P File Sharing Limitations
-- Uses free public STUN servers (`stun:stun.l.google.com:19302`) to discover peer addresses.
-- Works directly peer-to-peer on most home Wi-Fi and mobile connections when both users are online.
-- Symmetric corporate/carrier NAT firewalls can block direct P2P connections; when that happens, the app automatically offers fallback cloud upload so transfers still complete.
-- Audio/video calling is intentionally excluded from this platform.
+- **Firebase Auth only:** Only `firebase/app` and `firebase/auth` are imported (`src/lib/firebaseConfig.ts` and `src/lib/firebaseAuth.ts`). No Firestore, Realtime Database, or Storage SDK modules are imported or used.
+- **Navigation:** **Home**, **Friend**, **Message**, **Settings** (responsive Android bottom bar on mobile).
+- **Messaging:** Text, photo, safe clickable link previews, and `MediaRecorder` voice messages with preview and play/pause. **Zero audio or video calls.**
+- **Local persistence & offline PWA:** Posts, uploaded photos, voice clips, friends, messages, and settings stay stored silently in IndexedDB with Service Worker / Cache API offline support (`manifest.json`, `sw.js`, icons, and `.github/workflows/deploy-pages.yml`). No cache or P2P technical indicators are displayed to users.
+- **Honest sync limitation:** Google Sign-In authenticates your account (name, email, photo, session persistence, logout). Without a shared database or peer transport, posts, friend requests, and messages remain on this browser and do not sync across devices.

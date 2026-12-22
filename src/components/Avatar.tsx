@@ -1,66 +1,87 @@
-import React, { useState } from 'react';
-import { sanitizeSafeUrl } from '../lib/validation.ts';
-import { cn } from '../lib/utils.ts';
+import React, { useEffect, useState } from 'react';
+import { getMediaObjectUrl } from '../lib/localDb.ts';
 
 interface AvatarProps {
-  src?: string;
+  mediaId?: string | null;
+  remoteUrl?: string | null;
+  previewSrc?: string | null;
   name: string;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
-  showPresence?: boolean;
-  isOnline?: boolean;
+  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
   className?: string;
 }
 
-const SIZE_MAP = {
-  sm: 'w-8 h-8 text-xs',
-  md: 'w-10 h-10 text-sm',
-  lg: 'w-12 h-12 text-base',
-  xl: 'w-24 h-24 text-2xl',
+const SIZE_CLASSES: Record<NonNullable<AvatarProps['size']>, string> = {
+  xs: 'w-7 h-7 text-[10px]',
+  sm: 'w-9 h-9 text-xs',
+  md: 'w-11 h-11 text-sm',
+  lg: 'w-14 h-14 text-base',
+  xl: 'w-20 h-20 text-xl',
 };
 
 export const Avatar: React.FC<AvatarProps> = ({
-  src,
+  mediaId,
+  remoteUrl,
+  previewSrc,
   name,
   size = 'md',
-  showPresence = false,
-  isOnline = false,
-  className,
+  className = '',
 }) => {
+  const [src, setSrc] = useState<string | null>(previewSrc || remoteUrl || null);
   const [failed, setFailed] = useState(false);
-  const safeUrl = src ? sanitizeSafeUrl(src) : '';
-  const initials = (name || 'S')
+
+  useEffect(() => {
+    let active = true;
+    setFailed(false);
+
+    if (previewSrc) {
+      setSrc(previewSrc);
+      return () => {
+        active = false;
+      };
+    }
+
+    if (!mediaId) {
+      setSrc(remoteUrl || null);
+      return () => {
+        active = false;
+      };
+    }
+
+    void getMediaObjectUrl(mediaId)
+      .then((url) => {
+        if (active) setSrc(url || remoteUrl || null);
+      })
+      .catch(() => {
+        if (active) setSrc(remoteUrl || null);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [mediaId, remoteUrl, previewSrc]);
+
+  const initials = (name || '?')
+    .trim()
     .split(/\s+/)
     .slice(0, 2)
-    .map((p) => p[0]?.toUpperCase() || '')
+    .map((part) => part[0]?.toUpperCase() || '')
     .join('');
 
   return (
-    <div className={cn('relative shrink-0', SIZE_MAP[size], className)}>
-      {safeUrl && !failed ? (
+    <div
+      className={`relative rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center overflow-hidden shrink-0 ${SIZE_CLASSES[size]} ${className}`}
+    >
+      {src && !failed ? (
         <img
-          src={safeUrl}
+          src={src}
           alt={name}
-          referrerPolicy="no-referrer"
           loading="lazy"
+          referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
-          className="w-full h-full rounded-full object-cover bg-neutral-900 border border-neutral-800"
+          className="w-full h-full object-cover"
         />
       ) : (
-        <div
-          aria-label={name}
-          className="w-full h-full rounded-full bg-neutral-900 border border-neutral-800 text-neutral-200 font-semibold flex items-center justify-center select-none"
-        >
-          {initials}
-        </div>
-      )}
-      {showPresence && (
-        <span
-          aria-label={isOnline ? 'Online' : 'Offline'}
-          className={cn(
-            'absolute bottom-0 right-0 block w-2.5 h-2.5 rounded-full ring-2 ring-black',
-            isOnline ? 'bg-emerald-500' : 'bg-neutral-600',
-          )}
-        />
+        <span className="font-semibold text-neutral-300 select-none">{initials || '?'}</span>
       )}
     </div>
   );
