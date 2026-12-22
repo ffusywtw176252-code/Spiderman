@@ -1,0 +1,6 @@
+{
+  "name": "SPIDERMAN",
+  "description": "Pure black social networking and private messaging platform with Google Sign-In, photo and video URL feeds, voice messages, WebRTC P2P file sharing, IndexedDB caching, and offline PWA support.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
