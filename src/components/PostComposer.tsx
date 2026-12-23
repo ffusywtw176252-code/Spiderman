@@ -408,6 +408,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({ profile, onPostCreat
       ) : (
         <div className="flex items-start gap-3">
           <Avatar
+            userId={authUser?.uid}
             mediaId={profile.avatarMediaId}
             remoteUrl={profile.avatarRemoteUrl}
             name={profile.displayName}

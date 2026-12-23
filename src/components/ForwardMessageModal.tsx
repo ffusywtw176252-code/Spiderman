@@ -190,7 +190,7 @@ export const ForwardMessageModal: React.FC<ForwardMessageModalProps> = ({
                       checked ? 'bg-neutral-900 border border-neutral-700' : 'hover:bg-neutral-900/60 border border-transparent'
                     }`}
                   >
-                    <Avatar remoteUrl={u?.photoURL || null} name={name} size="sm" />
+                    <Avatar userId={fr.friendUid} remoteUrl={u?.photoURL || null} name={name} size="sm" />
                     <div className="min-w-0 flex-1">
                       <div className="text-sm font-medium text-white truncate">{name}</div>
                       <div className="text-xs text-neutral-500 truncate">

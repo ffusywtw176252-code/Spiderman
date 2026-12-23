@@ -11674,7 +11674,7 @@ var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = require_react_jsx_runtime_production();
 })))();
 var APP_VERSION = "1.1.0";
-var APP_BUILD_ID = "1.1.0-20261223132331";
+var APP_BUILD_ID = "1.1.0-20261223151421";
 var PWAContext = import_react$1.createContext(null);
 function detectStandalone() {
 	if (typeof window === "undefined") return false;
@@ -12238,6 +12238,16 @@ var ChevronRight = createLucideIcon("chevron-right", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var ChevronUp = createLucideIcon("chevron-up", [["path", {
+	d: "m18 15-6-6-6 6",
+	key: "153udz"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var CircleAlert = createLucideIcon("circle-alert", [
 	["circle", {
 		cx: "12",
@@ -12521,16 +12531,6 @@ var Globe = createLucideIcon("globe", [
 		key: "9i4pu4"
 	}]
 ]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var Heart = createLucideIcon("heart", [["path", {
-	d: "M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5",
-	key: "mvr1a0"
-}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -13063,6 +13063,46 @@ var Settings = createLucideIcon("settings", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Share2 = createLucideIcon("share-2", [
+	["circle", {
+		cx: "18",
+		cy: "5",
+		r: "3",
+		key: "gq8acd"
+	}],
+	["circle", {
+		cx: "6",
+		cy: "12",
+		r: "3",
+		key: "w7nqdw"
+	}],
+	["circle", {
+		cx: "18",
+		cy: "19",
+		r: "3",
+		key: "1xt0gg"
+	}],
+	["line", {
+		x1: "8.59",
+		x2: "15.42",
+		y1: "13.51",
+		y2: "17.49",
+		key: "47mynk"
+	}],
+	["line", {
+		x1: "15.41",
+		x2: "8.59",
+		y1: "6.51",
+		y2: "10.49",
+		key: "1n3mei"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Share = createLucideIcon("share", [
 	["path", {
 		d: "M12 2v13",
@@ -13151,6 +13191,19 @@ var Square = createLucideIcon("square", [["rect", {
 	y: "3",
 	rx: "2",
 	key: "afitv7"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var ThumbsUp = createLucideIcon("thumbs-up", [["path", {
+	d: "M7 10v12",
+	key: "1qc93n"
+}], ["path", {
+	d: "M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z",
+	key: "emmmcr"
 }]]);
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -42250,8 +42303,10 @@ var realtimeDb_exports = /* @__PURE__ */ __exportAll({
 	publishRealtimePost: () => publishRealtimePost,
 	rejectRealtimeFriendRequest: () => rejectRealtimeFriendRequest,
 	removeRealtimeFriend: () => removeRealtimeFriend,
+	removeRealtimePostReaction: () => removeRealtimePostReaction,
 	searchRealtimeUsers: () => searchRealtimeUsers,
 	sendRealtimeFriendRequest: () => sendRealtimeFriendRequest,
+	setRealtimePostReaction: () => setRealtimePostReaction,
 	subscribeAuthorizedAuthorPosts: () => subscribeAuthorizedAuthorPosts,
 	subscribeAuthorizedFeedPosts: () => subscribeAuthorizedFeedPosts,
 	subscribeConnectionState: () => subscribeConnectionState,
@@ -42262,6 +42317,7 @@ var realtimeDb_exports = /* @__PURE__ */ __exportAll({
 	subscribeIncomingRequests: () => subscribeIncomingRequests,
 	subscribePendingInbox: () => subscribePendingInbox,
 	subscribePostComments: () => subscribePostComments,
+	subscribePostReactions: () => subscribePostReactions,
 	subscribeRealtimeUser: () => subscribeRealtimeUser,
 	subscribeSentRequests: () => subscribeSentRequests,
 	updateRealtimePost: () => updateRealtimePost,
@@ -42746,6 +42802,42 @@ async function deleteRealtimePostComment(postAuthorId, postId, commentId) {
 	if (!db) throw new Error("Database is not configured.");
 	await remove(ref$2(db, `postComments/${postAuthorId}/${postId}/${commentId}`));
 }
+function subscribePostReactions(postAuthorId, postId, onUpdate, onError) {
+	const db = getRtdb$1();
+	if (!db || !postAuthorId || !postId) {
+		onUpdate([]);
+		return () => {};
+	}
+	return onValue(ref$2(db, `postReactions/${postAuthorId}/${postId}`), (snap) => {
+		if (!snap.exists()) {
+			onUpdate([]);
+			return;
+		}
+		const raw = snap.val();
+		onUpdate(Object.values(raw || {}).filter((r) => Boolean(r && r.uid && r.type)).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)));
+	}, (err) => onError?.(err));
+}
+async function setRealtimePostReaction(params) {
+	const db = getRtdb$1();
+	if (!db) throw new Error("Database is not configured.");
+	const now = Date.now();
+	const record = {
+		uid: params.uid,
+		type: params.type,
+		displayName: params.displayName.trim().slice(0, 60) || "Member",
+		username: params.username.trim().toLowerCase().slice(0, 40) || "member",
+		photoURL: safeHttpsPhoto$1(params.photoURL || ""),
+		createdAt: params.existingCreatedAt || now,
+		updatedAt: now
+	};
+	await set(ref$2(db, `postReactions/${params.postAuthorId}/${params.postId}/${params.uid}`), record);
+	return record;
+}
+async function removeRealtimePostReaction(postAuthorId, postId, uid) {
+	const db = getRtdb$1();
+	if (!db) throw new Error("Database is not configured.");
+	await remove(ref$2(db, `postReactions/${postAuthorId}/${postId}/${uid}`));
+}
 function getPostPaths(params) {
 	if (params.storageBucket === "legacy") return {
 		postPath: `posts/${params.id}`,
@@ -42904,6 +42996,7 @@ async function deleteRealtimePost(params) {
 		[mediaBasePath]: null
 	});
 	await remove(ref$2(db, `postComments/${params.authorId}/${params.postId}`)).catch(() => {});
+	await remove(ref$2(db, `postReactions/${params.authorId}/${params.postId}`)).catch(() => {});
 }
 /**
 * Subscribes strictly to the posts the viewer is authorized to read in Firebase RTDB:
@@ -47075,6 +47168,411 @@ var CachedImage = ({ mediaId, fallbackSrc, alt, className = "", loading = "lazy"
 		className
 	});
 };
+// src/lib/reactions.ts
+var REACTIONS = [
+	{
+		type: "like",
+		emoji: "👍",
+		label: "Like",
+		textClass: "text-sky-400",
+		bgClass: "bg-sky-500/15"
+	},
+	{
+		type: "love",
+		emoji: "❤️",
+		label: "Love",
+		textClass: "text-rose-400",
+		bgClass: "bg-rose-500/15"
+	},
+	{
+		type: "care",
+		emoji: "🥰",
+		label: "Care",
+		textClass: "text-amber-300",
+		bgClass: "bg-amber-500/15"
+	},
+	{
+		type: "haha",
+		emoji: "😆",
+		label: "Haha",
+		textClass: "text-amber-300",
+		bgClass: "bg-amber-500/15"
+	},
+	{
+		type: "wow",
+		emoji: "😮",
+		label: "Wow",
+		textClass: "text-amber-300",
+		bgClass: "bg-amber-500/15"
+	},
+	{
+		type: "sad",
+		emoji: "😢",
+		label: "Sad",
+		textClass: "text-amber-300",
+		bgClass: "bg-amber-500/15"
+	},
+	{
+		type: "angry",
+		emoji: "😡",
+		label: "Angry",
+		textClass: "text-orange-400",
+		bgClass: "bg-orange-500/15"
+	}
+];
+var REACTION_BY_TYPE = REACTIONS.reduce((acc, item) => {
+	acc[item.type] = item;
+	return acc;
+}, {});
+function summarizeReactions(records) {
+	const counts = /* @__PURE__ */ new Map();
+	for (const r of records) {
+		if (!r || !REACTION_BY_TYPE[r.type]) continue;
+		counts.set(r.type, (counts.get(r.type) || 0) + 1);
+	}
+	const breakdown = REACTIONS.filter((m) => (counts.get(m.type) || 0) > 0).map((meta) => ({
+		meta,
+		count: counts.get(meta.type) || 0
+	})).sort((a, b) => b.count - a.count);
+	return {
+		total: records.filter((r) => Boolean(r && REACTION_BY_TYPE[r.type])).length,
+		breakdown,
+		top: breakdown.slice(0, 3)
+	};
+}
+function buildPostShareUrl(postId) {
+	if (typeof window === "undefined") return `/?post=${encodeURIComponent(postId)}`;
+	return `${`${window.location.origin}${window.location.pathname}`}?post=${encodeURIComponent(postId)}`;
+}
+function buildPostShareText(params) {
+	const snippet = (params.title || params.description || params.content || "").trim().slice(0, 140);
+	if (snippet) return `${params.authorName} on SPIDERMAN: "${snippet}"`;
+	return `Check out this post by ${params.authorName} on SPIDERMAN`;
+}
+async function copyTextSafely(text) {
+	try {
+		if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+			await navigator.clipboard.writeText(text);
+			return true;
+		}
+	} catch {}
+	try {
+		const el = document.createElement("textarea");
+		el.value = text;
+		el.setAttribute("readonly", "true");
+		el.style.position = "fixed";
+		el.style.opacity = "0";
+		el.style.left = "-9999px";
+		document.body.appendChild(el);
+		el.select();
+		const ok = document.execCommand("copy");
+		document.body.removeChild(el);
+		return ok;
+	} catch {
+		return false;
+	}
+}
+// src/components/ReactionButton.tsx
+var ReactionButton = ({ selectedReaction, disabled = false, onSelectReaction, onQuickToggle }) => {
+	const [open, setOpen] = import_react$1.useState(false);
+	const [hoveredType, setHoveredType] = import_react$1.useState(null);
+	const containerRef = import_react$1.useRef(null);
+	const hoverOpenTimerRef = import_react$1.useRef(null);
+	const hoverCloseTimerRef = import_react$1.useRef(null);
+	const longPressTimerRef = import_react$1.useRef(null);
+	const longPressFiredRef = import_react$1.useRef(false);
+	const clearTimers = () => {
+		if (hoverOpenTimerRef.current !== null) {
+			window.clearTimeout(hoverOpenTimerRef.current);
+			hoverOpenTimerRef.current = null;
+		}
+		if (hoverCloseTimerRef.current !== null) {
+			window.clearTimeout(hoverCloseTimerRef.current);
+			hoverCloseTimerRef.current = null;
+		}
+		if (longPressTimerRef.current !== null) {
+			window.clearTimeout(longPressTimerRef.current);
+			longPressTimerRef.current = null;
+		}
+	};
+	import_react$1.useEffect(() => {
+		return () => clearTimers();
+	}, []);
+	import_react$1.useEffect(() => {
+		if (!open) return void 0;
+		const handleOutside = (e) => {
+			if (containerRef.current && !containerRef.current.contains(e.target)) {
+				setOpen(false);
+				setHoveredType(null);
+			}
+		};
+		const handleKey = (e) => {
+			if (e.key === "Escape") {
+				setOpen(false);
+				setHoveredType(null);
+			}
+		};
+		document.addEventListener("mousedown", handleOutside);
+		document.addEventListener("touchstart", handleOutside, { passive: true });
+		window.addEventListener("keydown", handleKey);
+		return () => {
+			document.removeEventListener("mousedown", handleOutside);
+			document.removeEventListener("touchstart", handleOutside);
+			window.removeEventListener("keydown", handleKey);
+		};
+	}, [open]);
+	const handleMouseEnter = () => {
+		if (disabled) return;
+		if (hoverCloseTimerRef.current !== null) {
+			window.clearTimeout(hoverCloseTimerRef.current);
+			hoverCloseTimerRef.current = null;
+		}
+		if (!open) hoverOpenTimerRef.current = window.setTimeout(() => {
+			setOpen(true);
+		}, 180);
+	};
+	const handleMouseLeave = () => {
+		if (hoverOpenTimerRef.current !== null) {
+			window.clearTimeout(hoverOpenTimerRef.current);
+			hoverOpenTimerRef.current = null;
+		}
+		hoverCloseTimerRef.current = window.setTimeout(() => {
+			setOpen(false);
+			setHoveredType(null);
+		}, 260);
+	};
+	const handleTouchStart = () => {
+		if (disabled) return;
+		longPressFiredRef.current = false;
+		if (longPressTimerRef.current !== null) window.clearTimeout(longPressTimerRef.current);
+		longPressTimerRef.current = window.setTimeout(() => {
+			longPressFiredRef.current = true;
+			setOpen(true);
+			if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") try {
+				navigator.vibrate(15);
+			} catch {}
+		}, 350);
+	};
+	const handleTouchMove = () => {
+		if (longPressTimerRef.current !== null) {
+			window.clearTimeout(longPressTimerRef.current);
+			longPressTimerRef.current = null;
+		}
+	};
+	const handleTouchEnd = () => {
+		if (longPressTimerRef.current !== null) {
+			window.clearTimeout(longPressTimerRef.current);
+			longPressTimerRef.current = null;
+		}
+	};
+	const handleMainClick = () => {
+		if (disabled) return;
+		if (longPressFiredRef.current) {
+			longPressFiredRef.current = false;
+			return;
+		}
+		if (open) {
+			setOpen(false);
+			setHoveredType(null);
+			return;
+		}
+		onQuickToggle();
+	};
+	const handlePick = (type) => {
+		setOpen(false);
+		setHoveredType(null);
+		onSelectReaction(type);
+	};
+	const activeMeta = selectedReaction ? REACTION_BY_TYPE[selectedReaction] : null;
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		ref: containerRef,
+		className: "relative inline-flex items-center",
+		onMouseEnter: handleMouseEnter,
+		onMouseLeave: handleMouseLeave,
+		children: [open && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+			role: "toolbar",
+			"aria-label": "Choose a reaction",
+			className: "animate-reaction-tray absolute bottom-full left-0 mb-2 z-40 flex items-center gap-0.5 sm:gap-1 px-2 py-1.5 rounded-full bg-neutral-900 border border-neutral-700/90 shadow-[0_10px_30px_rgba(0,0,0,0.85)] max-w-[calc(100vw-2rem)]",
+			children: REACTIONS.map((reaction, idx) => {
+				const isSelected = selectedReaction === reaction.type;
+				const isHovered = hoveredType === reaction.type;
+				return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					"aria-label": reaction.label,
+					"aria-pressed": isSelected,
+					onMouseEnter: () => setHoveredType(reaction.type),
+					onMouseLeave: () => setHoveredType(null),
+					onFocus: () => setHoveredType(reaction.type),
+					onBlur: () => setHoveredType(null),
+					onClick: (e) => {
+						e.stopPropagation();
+						handlePick(reaction.type);
+					},
+					style: { animationDelay: `${idx * 24}ms` },
+					className: `animate-reaction-emoji relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-transform duration-150 ease-out select-none shrink-0 ${isHovered ? "scale-125 -translate-y-1.5 z-10" : "hover:scale-125 hover:-translate-y-1.5"} ${isSelected ? "bg-neutral-800 ring-2 ring-white/70" : ""}`,
+					children: [isHovered && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "pointer-events-none absolute -top-7 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-black border border-neutral-700 text-[10px] font-semibold text-white whitespace-nowrap shadow-md",
+						children: reaction.label
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "text-[22px] sm:text-[24px] leading-none",
+						children: reaction.emoji
+					})]
+				}, reaction.type);
+			})
+		}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "inline-flex items-center rounded-lg overflow-hidden",
+			children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+				type: "button",
+				disabled,
+				onClick: handleMainClick,
+				onTouchStart: handleTouchStart,
+				onTouchMove: handleTouchMove,
+				onTouchEnd: handleTouchEnd,
+				onTouchCancel: handleTouchEnd,
+				onContextMenu: (e) => {
+					if (!disabled) {
+						e.preventDefault();
+						setOpen(true);
+					}
+				},
+				"aria-pressed": Boolean(activeMeta),
+				className: `min-h-[40px] inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap select-none disabled:opacity-50 ${activeMeta ? `${activeMeta.textClass} ${activeMeta.bgClass} rounded-l-lg` : "text-neutral-400 hover:text-white hover:bg-neutral-900 rounded-l-lg"}`,
+				children: activeMeta ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+					className: "text-[15px] leading-none",
+					children: activeMeta.emoji
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+					className: "font-semibold",
+					children: activeMeta.label
+				})] }) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(ThumbsUp, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Like" })] })
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+				type: "button",
+				disabled,
+				onClick: (e) => {
+					e.stopPropagation();
+					setOpen((v) => !v);
+				},
+				"aria-label": "Choose reaction",
+				"aria-expanded": open,
+				className: `min-h-[40px] px-1.5 py-1.5 transition-colors rounded-r-lg disabled:opacity-50 ${activeMeta ? `${activeMeta.textClass} ${activeMeta.bgClass} hover:brightness-110` : "text-neutral-500 hover:text-white hover:bg-neutral-900"}`,
+				children: /* @__PURE__ */ import_jsx_runtime.jsx(ChevronUp, { className: `w-3.5 h-3.5 transition-transform duration-150 ${open ? "rotate-180" : ""}` })
+			})]
+		})]
+	});
+};
+// src/components/ReactionsModal.tsx
+var ReactionsModal = ({ open, reactions, onClose, onOpenProfile }) => {
+	const [filter, setFilter] = import_react$1.useState("all");
+	import_react$1.useEffect(() => {
+		if (!open) return void 0;
+		setFilter("all");
+		const onKey = (e) => {
+			if (e.key === "Escape") onClose();
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [open, onClose]);
+	const { total, breakdown } = import_react$1.useMemo(() => summarizeReactions(reactions), [reactions]);
+	const filteredList = import_react$1.useMemo(() => {
+		return [...filter === "all" ? reactions : reactions.filter((r) => r.type === filter)].sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+	}, [reactions, filter]);
+	if (!open) return null;
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "fixed inset-0 z-[75] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-xs p-0 sm:p-4",
+		onClick: onClose,
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": "Post reactions",
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "w-full sm:max-w-md max-h-[82dvh] bg-neutral-950 border border-neutral-800 rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden",
+			onClick: (e) => e.stopPropagation(),
+			children: [
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "px-4 py-3 border-b border-neutral-900 flex items-center justify-between gap-2 shrink-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+						className: "text-sm font-semibold text-white",
+						children: "Reactions"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onClose,
+						"aria-label": "Close",
+						className: "p-1.5 rounded-lg text-neutral-500 hover:text-white hover:bg-neutral-900",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-4 h-4" })
+					})]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "px-3 py-2 border-b border-neutral-900 flex items-center gap-1.5 overflow-x-auto shrink-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => setFilter("all"),
+						className: `min-h-[34px] px-3 rounded-full text-xs font-medium whitespace-nowrap shrink-0 transition-colors ${filter === "all" ? "bg-white text-black" : "bg-neutral-900 text-neutral-300 hover:bg-neutral-800"}`,
+						children: ["All ", /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "tabular-nums ml-0.5",
+							children: total
+						})]
+					}), breakdown.map(({ meta, count }) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => setFilter(meta.type),
+						className: `min-h-[34px] px-2.5 rounded-full text-xs font-medium inline-flex items-center gap-1 whitespace-nowrap shrink-0 transition-colors ${filter === meta.type ? "bg-white text-black" : "bg-neutral-900 text-neutral-300 hover:bg-neutral-800"}`,
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "text-sm leading-none",
+							children: meta.emoji
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "tabular-nums",
+							children: count
+						})]
+					}, meta.type))]
+				}),
+				/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "flex-1 overflow-y-auto p-3 space-y-1.5 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
+					children: filteredList.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "py-10 text-center text-xs text-neutral-500",
+						children: "No reactions yet."
+					}) : filteredList.map((r) => {
+						const meta = REACTION_BY_TYPE[r.type] || REACTION_BY_TYPE.like;
+						return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "button",
+							onClick: () => {
+								if (onOpenProfile) {
+									onOpenProfile(r.uid);
+									onClose();
+								}
+							},
+							className: "w-full px-2.5 py-2.5 rounded-xl flex items-center gap-3 text-left hover:bg-neutral-900 transition-colors",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "relative shrink-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+										remoteUrl: r.photoURL || null,
+										name: r.displayName,
+										size: "sm"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										"aria-label": meta.label,
+										className: "absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-black border border-neutral-800 flex items-center justify-center text-[11px] leading-none",
+										children: meta.emoji
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "min-w-0 flex-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-sm font-medium text-white truncate",
+										children: r.displayName
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-xs text-neutral-500 truncate",
+										children: ["@", r.username]
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: `text-xs font-medium shrink-0 ${meta.textClass}`,
+									children: meta.label
+								})
+							]
+						}, r.uid);
+					})
+				})
+			]
+		})
+	});
+};
 // src/components/ReportModal.tsx
 var REPORT_REASONS = [
 	"Spam or scam",
@@ -47206,6 +47704,664 @@ var ReportModal = ({ reporterUid, targetType, targetId, targetLabel, onClose }) 
 		})
 	});
 };
+// src/lib/messageSync.ts
+var messageSync_exports = /* @__PURE__ */ __exportAll({
+	dispatchOutgoingMessage: () => dispatchOutgoingMessage,
+	flushPendingOutgoingQueue: () => flushPendingOutgoingQueue,
+	ingestRealtimeMessage: () => ingestRealtimeMessage,
+	processPendingInboxItem: () => processPendingInboxItem,
+	retryOutgoingMessageById: () => retryOutgoingMessageById,
+	sendRealtimeChatMessage: () => sendRealtimeChatMessage
+});
+var activeIngestIds = /* @__PURE__ */ new Set();
+var activeSendIds = /* @__PURE__ */ new Set();
+function createUniqueMessageId() {
+	if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return `msg_${crypto.randomUUID().replace(/-/g, "")}`;
+	return generateId("msg");
+}
+function summarizeMessage(msg) {
+	if (msg.deletedForEveryone) return "This message was deleted";
+	if (msg.type === "photo") return msg.text || "Photo";
+	if (msg.type === "voice") return "Voice message";
+	if (msg.type === "link") return msg.linkHost || msg.text;
+	return msg.text;
+}
+async function dispatchOutgoingMessage(msg) {
+	if (!msg.recipientId) return msg;
+	if (activeSendIds.has(msg.id)) return msg;
+	activeSendIds.add(msg.id);
+	try {
+		await updateMessageDelivery(msg.id, {
+			deliveryStatus: "sending",
+			errorReason: null
+		});
+		let encKey = null;
+		let encIv = null;
+		let mediaChunks = null;
+		let mediaSize = null;
+		let mimeType = null;
+		if (msg.type === "photo" || msg.type === "voice") {
+			if (!msg.mediaId) throw new Error("Selected media could not be found.");
+			const stored = await getRawMediaBlob(msg.mediaId);
+			if (!stored?.blob) throw new Error("Selected media is unavailable on this device.");
+			if (msg.type === "voice" && stored.blob.size > 1572864) throw new Error("This voice message is too large to send for offline delivery (limit: 1.5 MB). Please record a shorter clip.");
+			const payload = await encryptAndChunkBlob(stored.blob);
+			await uploadEncryptedMediaChunks(msg.conversationId, msg.id, payload.chunks);
+			encKey = payload.keyBase64;
+			encIv = payload.ivBase64;
+			mediaChunks = payload.chunks.length;
+			mediaSize = payload.originalSize;
+			mimeType = payload.mimeType;
+		}
+		await publishRealtimeMessage({
+			id: msg.id,
+			conversationId: msg.conversationId,
+			senderId: msg.senderId,
+			recipientId: msg.recipientId,
+			type: msg.type,
+			text: msg.text,
+			linkUrl: msg.linkUrl,
+			linkHost: msg.linkHost,
+			linkTitle: msg.linkTitle,
+			mimeType,
+			mediaSize,
+			mediaChunks,
+			audioDurationSec: msg.audioDurationSec,
+			encKey,
+			encIv,
+			status: "sent",
+			createdAt: msg.createdAt,
+			deliveredAt: null,
+			readAt: null,
+			...msg.forwarded ? { forwarded: true } : {},
+			...msg.forwardedFrom ? { forwardedFrom: msg.forwardedFrom } : {}
+		});
+		return await updateMessageDelivery(msg.id, {
+			deliveryStatus: "sent",
+			remoteSynced: true,
+			errorReason: null
+		}) || {
+			...msg,
+			deliveryStatus: "sent",
+			remoteSynced: true,
+			errorReason: null
+		};
+	} catch (err) {
+		const reason = friendlyRealtimeError(err);
+		return await updateMessageDelivery(msg.id, {
+			deliveryStatus: "failed",
+			remoteSynced: false,
+			errorReason: reason
+		}) || {
+			...msg,
+			deliveryStatus: "failed",
+			remoteSynced: false,
+			errorReason: reason
+		};
+	} finally {
+		activeSendIds.delete(msg.id);
+	}
+}
+async function sendRealtimeChatMessage(params) {
+	const msgId = createUniqueMessageId();
+	let finalText = (params.text || "").trim();
+	let finalType = params.type;
+	let linkUrl = null;
+	let linkHost = null;
+	let linkTitle = null;
+	let mediaId = null;
+	if (params.type === "photo") {
+		if (!params.photoFile) throw new Error("Choose a photo to send.");
+		const compressed = await compressPhotoForRelay(params.photoFile);
+		mediaId = `media_${msgId}`;
+		await saveDeterministicMediaBlob(mediaId, compressed, "message_photo");
+	} else if (params.type === "voice") {
+		if (!params.audioBlob || params.audioBlob.size === 0) throw new Error("Record a voice message first.");
+		if (params.audioBlob.size > 1572864) throw new Error("This voice message is too large to send for offline delivery (limit: 1.5 MB). Please record a shorter clip.");
+		mediaId = `media_${msgId}`;
+		await saveDeterministicMediaBlob(mediaId, params.audioBlob, "message_audio");
+	} else if (params.type === "link") {
+		const safe = sanitizeSafeHttpUrl$1(params.linkRaw || finalText);
+		if (!safe) throw new Error("Enter a valid website link (http:// or https://).");
+		linkUrl = safe;
+		const preview = buildLinkPreview(safe);
+		linkHost = preview.host;
+		linkTitle = preview.title;
+		if (!finalText) finalText = safe;
+	} else {
+		const detected = extractFirstSafeUrl(finalText);
+		if (detected) {
+			linkUrl = detected;
+			const preview = buildLinkPreview(detected);
+			linkHost = preview.host;
+			linkTitle = preview.title;
+			finalType = "link";
+		}
+		if (!finalText) throw new Error("Type a message before sending.");
+	}
+	const now = Date.now();
+	const localMsg = {
+		id: msgId,
+		conversationId: params.conversationId,
+		senderId: params.senderId,
+		recipientId: params.recipientId,
+		type: finalType,
+		text: finalText,
+		linkUrl,
+		linkHost,
+		linkTitle,
+		mediaId,
+		audioDurationSec: finalType === "voice" && typeof params.audioDurationSec === "number" ? Math.max(1, Math.round(params.audioDurationSec)) : null,
+		deliveryStatus: "sending",
+		errorReason: null,
+		remoteSynced: false,
+		deliveredAt: null,
+		readAt: null,
+		forwarded: Boolean(params.forwarded),
+		forwardedFrom: params.forwardedFrom || null,
+		createdAt: now
+	};
+	await upsertSyncedMessage(localMsg);
+	await upsertConversationSummary({
+		id: params.conversationId,
+		peerProfileId: params.recipientId,
+		lastMessageText: summarizeMessage(localMsg),
+		lastMessageType: finalType,
+		lastMessageAt: now
+	});
+	broadcastUpdate("messages");
+	return dispatchOutgoingMessage(localMsg);
+}
+async function retryOutgoingMessageById(msgId) {
+	const existing = await getMessageById(msgId);
+	if (!existing || existing.remoteSynced) return existing;
+	return dispatchOutgoingMessage(existing);
+}
+async function flushPendingOutgoingQueue(myUid) {
+	const queued = await listUnsyncedOutgoingMessages(myUid);
+	for (const msg of queued) {
+		if ((msg.errorReason || "").toLowerCase().includes("too large")) continue;
+		await dispatchOutgoingMessage(msg);
+	}
+}
+async function ingestRealtimeMessage(record, myUid, fromPendingInbox = false) {
+	if (!record?.id || activeIngestIds.has(record.id)) return null;
+	activeIngestIds.add(record.id);
+	try {
+		const isRecipient = record.recipientId === myUid;
+		const existing = await getMessageById(record.id);
+		if (record.deletedForEveryone) {
+			const wiped = await upsertSyncedMessage({
+				id: record.id,
+				conversationId: record.conversationId,
+				senderId: record.senderId,
+				recipientId: record.recipientId,
+				type: record.type,
+				text: "",
+				linkUrl: null,
+				linkHost: null,
+				linkTitle: null,
+				mediaId: null,
+				audioDurationSec: null,
+				deliveryStatus: record.status,
+				errorReason: null,
+				remoteSynced: true,
+				deliveredAt: record.deliveredAt ?? null,
+				readAt: record.readAt ?? null,
+				deletedForEveryone: true,
+				deletedAt: record.deletedAt ?? Date.now(),
+				deletedBy: record.deletedBy ?? record.senderId,
+				createdAt: record.createdAt
+			});
+			await upsertConversationSummary({
+				id: record.conversationId,
+				peerProfileId: isRecipient ? record.senderId : record.recipientId,
+				lastMessageText: "This message was deleted",
+				lastMessageType: record.type,
+				lastMessageAt: record.createdAt
+			});
+			broadcastUpdate("messages");
+			return wiped;
+		}
+		const hasMedia = record.type === "photo" || record.type === "voice";
+		const deterministicMediaId = hasMedia ? `media_${record.id}` : null;
+		let resolvedMediaId = existing?.mediaId || null;
+		let mediaErrorReason = null;
+		if (hasMedia && deterministicMediaId) {
+			const localLookupId = resolvedMediaId || deterministicMediaId;
+			if (await getRawMediaBlob(localLookupId)) resolvedMediaId = localLookupId;
+			else try {
+				const blob = await downloadAndDecryptMessageMedia(record);
+				if (!blob || blob.size === 0) throw new Error("Received media was empty.");
+				await saveDeterministicMediaBlob(deterministicMediaId, blob, record.type === "voice" ? "message_audio" : "message_photo");
+				resolvedMediaId = deterministicMediaId;
+			} catch (err) {
+				if (err instanceof MediaPayloadMissingError && record.status !== "sent") mediaErrorReason = "Media is no longer available on this device.";
+				else if (isRecipient) throw err;
+				else mediaErrorReason = "Media is no longer available on this device.";
+			}
+		}
+		const saved = await upsertSyncedMessage({
+			id: record.id,
+			conversationId: record.conversationId,
+			senderId: record.senderId,
+			recipientId: record.recipientId,
+			type: record.type,
+			text: record.text || "",
+			linkUrl: record.linkUrl || null,
+			linkHost: record.linkHost || null,
+			linkTitle: record.linkTitle || null,
+			mediaId: resolvedMediaId,
+			audioDurationSec: record.audioDurationSec ?? null,
+			deliveryStatus: record.status,
+			errorReason: mediaErrorReason,
+			remoteSynced: true,
+			deliveredAt: record.deliveredAt ?? null,
+			readAt: record.readAt ?? null,
+			forwarded: Boolean(record.forwarded),
+			forwardedFrom: record.forwardedFrom || null,
+			createdAt: record.createdAt
+		});
+		await upsertConversationSummary({
+			id: record.conversationId,
+			peerProfileId: isRecipient ? record.senderId : record.recipientId,
+			lastMessageText: summarizeMessage(saved),
+			lastMessageType: saved.type,
+			lastMessageAt: saved.createdAt
+		});
+		if (isRecipient && (record.status === "sent" || fromPendingInbox)) await acknowledgeMessageDelivered({
+			convId: record.conversationId,
+			msgId: record.id,
+			myUid,
+			currentStatus: record.status,
+			cleanupMediaPayload: hasMedia
+		});
+		broadcastUpdate("messages");
+		return saved;
+	} finally {
+		activeIngestIds.delete(record.id);
+	}
+}
+async function processPendingInboxItem(convId, msgId, myUid) {
+	const record = await getRealtimeMessage(convId, msgId);
+	if (!record) return;
+	await ingestRealtimeMessage(record, myUid, true);
+}
+// src/components/SharePostModal.tsx
+var SharePostModal = ({ open, post, currentProfile, authUid, authPhotoURL, onClose, onSharedToFriends }) => {
+	const [mode, setMode] = import_react$1.useState("menu");
+	const [statusMessage, setStatusMessage] = import_react$1.useState(null);
+	const [errorMessage, setErrorMessage] = import_react$1.useState(null);
+	const [sharingFriends, setSharingFriends] = import_react$1.useState(false);
+	const [friends, setFriends] = import_react$1.useState([]);
+	const [usersById, setUsersById] = import_react$1.useState({});
+	const [loadingFriends, setLoadingFriends] = import_react$1.useState(false);
+	const [search, setSearch] = import_react$1.useState("");
+	const [selectedUids, setSelectedUids] = import_react$1.useState([]);
+	const [sendingMsg, setSendingMsg] = import_react$1.useState(false);
+	const shareUrl = buildPostShareUrl(post.id);
+	const shareText = buildPostShareText({
+		authorName: post.authorName,
+		title: post.title,
+		description: post.description,
+		content: post.content
+	});
+	const combinedShare = `${shareText}\n${shareUrl}`;
+	const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(combinedShare)}`;
+	const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}&quote=${encodeURIComponent(shareText)}`;
+	const messengerUrl = `https://www.messenger.com/t/?link=${encodeURIComponent(shareUrl)}`;
+	import_react$1.useEffect(() => {
+		if (!open) return void 0;
+		setMode("menu");
+		setStatusMessage(null);
+		setErrorMessage(null);
+		setSelectedUids([]);
+		setSearch("");
+		const onKey = (e) => {
+			if (e.key === "Escape") onClose();
+		};
+		window.addEventListener("keydown", onKey);
+		return () => window.removeEventListener("keydown", onKey);
+	}, [open, onClose]);
+	import_react$1.useEffect(() => {
+		if (!open || mode !== "messages" || !authUid || !isRealtimeDbConfigured()) return void 0;
+		setLoadingFriends(true);
+		return subscribeFriends(authUid, (list) => {
+			setFriends(list);
+			setLoadingFriends(false);
+			Promise.all(list.map(async (fr) => {
+				try {
+					return await getRealtimeUser(fr.friendUid);
+				} catch {
+					return null;
+				}
+			})).then((users) => {
+				const map = {};
+				for (const u of users) if (u?.uid) map[u.uid] = u;
+				setUsersById(map);
+			});
+		}, () => {
+			setLoadingFriends(false);
+			setErrorMessage("Could not load friends list.");
+		});
+	}, [
+		open,
+		mode,
+		authUid
+	]);
+	if (!open) return null;
+	const handleCopyLink = async () => {
+		setErrorMessage(null);
+		if (await copyTextSafely(shareUrl)) setStatusMessage("Link copied to clipboard.");
+		else setErrorMessage("Could not copy link automatically.");
+	};
+	const handleShareToSpidermanFriends = async () => {
+		if (!authUid || !isRealtimeDbConfigured()) {
+			setErrorMessage("Please sign in to share posts with your Spiderman friends.");
+			return;
+		}
+		setSharingFriends(true);
+		setErrorMessage(null);
+		setStatusMessage(null);
+		try {
+			const now = Date.now();
+			const postId = generateId("post");
+			const snippet = (post.description || post.content || "").trim();
+			const newContent = [
+				`Shared a post from @${post.authorUsername}`,
+				post.title ? `"${post.title}"` : "",
+				snippet ? snippet.slice(0, 300) : "",
+				shareUrl
+			].filter(Boolean).join("\n\n").slice(0, 2400);
+			const rtRecord = {
+				id: postId,
+				authorId: authUid,
+				authorName: currentProfile.displayName,
+				authorUsername: currentProfile.username,
+				authorPhotoURL: currentProfile.avatarRemoteUrl || authPhotoURL || "",
+				title: post.title ? `Shared: ${post.title}`.slice(0, 120) : "",
+				description: newContent,
+				content: newContent,
+				hasPhoto: false,
+				mimeType: null,
+				mediaSize: null,
+				mediaChunks: null,
+				privacy: "friends",
+				storageBucket: "friends",
+				createdAt: now,
+				updatedAt: now
+			};
+			await publishRealtimePost(rtRecord);
+			onSharedToFriends?.({
+				id: postId,
+				authorId: authUid,
+				authorName: currentProfile.displayName,
+				authorUsername: currentProfile.username,
+				authorAvatarMediaId: currentProfile.avatarMediaId,
+				authorPhotoURL: currentProfile.avatarRemoteUrl || authPhotoURL || null,
+				title: rtRecord.title,
+				description: rtRecord.description,
+				content: rtRecord.content,
+				mediaId: null,
+				privacy: "friends",
+				storageBucket: "friends",
+				remoteSynced: true,
+				isLiked: false,
+				likesCount: 0,
+				commentsCount: 0,
+				createdAt: now,
+				updatedAt: now
+			});
+			setStatusMessage("Shared to your Spiderman friends.");
+		} catch (err) {
+			setErrorMessage(err instanceof Error ? err.message : "Could not share post.");
+		} finally {
+			setSharingFriends(false);
+		}
+	};
+	const handleSendToMessages = async () => {
+		if (!authUid || selectedUids.length === 0) return;
+		setSendingMsg(true);
+		setErrorMessage(null);
+		setStatusMessage(null);
+		try {
+			for (const friendUid of selectedUids) await sendRealtimeChatMessage({
+				conversationId: getConversationId(authUid, friendUid),
+				senderId: authUid,
+				recipientId: friendUid,
+				type: "link",
+				linkRaw: shareUrl,
+				text: `${shareText}\n${shareUrl}`
+			});
+			const count = selectedUids.length;
+			setSelectedUids([]);
+			setMode("menu");
+			setStatusMessage(count === 1 ? "Sent post link in Messages." : `Sent post link to ${count} friends.`);
+		} catch (err) {
+			setErrorMessage(err instanceof Error ? err.message : "Could not send message.");
+		} finally {
+			setSendingMsg(false);
+		}
+	};
+	const handleNativeShare = async () => {
+		setErrorMessage(null);
+		if (typeof navigator !== "undefined" && typeof navigator.share === "function") try {
+			await navigator.share({
+				title: post.title || `Post by ${post.authorName}`,
+				text: shareText,
+				url: shareUrl
+			});
+			setStatusMessage("Post shared.");
+			return;
+		} catch (err) {
+			if (err instanceof Error && err.name === "AbortError") return;
+		}
+		await handleCopyLink();
+	};
+	const filteredFriends = friends.filter((f) => {
+		const q = search.trim().toLowerCase();
+		if (!q) return true;
+		const u = usersById[f.friendUid];
+		return u?.displayName?.toLowerCase().includes(q) || u?.username?.toLowerCase().includes(q);
+	});
+	const toggleFriend = (uid) => {
+		setSelectedUids((prev) => prev.includes(uid) ? prev.filter((id) => id !== uid) : [...prev, uid]);
+	};
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: "fixed inset-0 z-[75] flex items-end sm:items-center justify-center bg-black/80 backdrop-blur-xs p-0 sm:p-4",
+		onClick: onClose,
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": "Share post",
+		children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "w-full sm:max-w-md max-h-[86dvh] bg-neutral-950 border border-neutral-800 rounded-t-2xl sm:rounded-2xl flex flex-col overflow-hidden",
+			onClick: (e) => e.stopPropagation(),
+			children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "px-4 py-3.5 border-b border-neutral-900 flex items-center justify-between gap-2 shrink-0",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-2 min-w-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-4 h-4 text-neutral-300 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+						className: "text-sm font-semibold text-white truncate",
+						children: mode === "messages" ? "Send in Spiderman Messages" : "Share Post"
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: onClose,
+					"aria-label": "Close",
+					className: "p-1.5 rounded-lg text-neutral-500 hover:text-white hover:bg-neutral-900",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-4 h-4" })
+				})]
+			}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex-1 overflow-y-auto p-4 space-y-3 pb-[max(1rem,env(safe-area-inset-bottom))]",
+				children: [
+					statusMessage && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						role: "status",
+						className: "flex items-center gap-2 text-xs text-emerald-300 bg-emerald-950/30 border border-emerald-500/30 rounded-xl px-3 py-2.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: statusMessage })]
+					}),
+					errorMessage && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						role: "alert",
+						className: "text-xs text-rose-300 bg-rose-950/30 border border-rose-500/30 rounded-xl px-3 py-2.5",
+						children: errorMessage
+					}),
+					mode === "menu" ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl border border-neutral-900 bg-black px-3 py-2.5 space-y-1",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "text-xs font-semibold text-white truncate",
+							children: post.authorName
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs text-neutral-400 line-clamp-2 break-words",
+							children: post.title || post.description || post.content || "Photo post"
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-1.5",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => void handleCopyLink(),
+								className: "w-full min-h-[46px] px-3.5 rounded-xl bg-black border border-neutral-900 hover:border-neutral-700 hover:bg-neutral-900 flex items-center gap-3 text-left text-sm text-white transition-colors",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Copy, { className: "w-4 h-4 text-neutral-300 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "flex-1",
+									children: "Copy Link"
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								disabled: sharingFriends,
+								onClick: () => void handleShareToSpidermanFriends(),
+								className: "w-full min-h-[46px] px-3.5 rounded-xl bg-black border border-neutral-900 hover:border-neutral-700 hover:bg-neutral-900 flex items-center gap-3 text-left text-sm text-white transition-colors disabled:opacity-50",
+								children: [sharingFriends ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 text-neutral-300 animate-spin shrink-0" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "w-4 h-4 text-neutral-300 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "flex-1",
+									children: "Share to Spiderman Friends"
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => {
+									if (!authUid) {
+										setErrorMessage("Please sign in to send posts in Spiderman Messages.");
+										return;
+									}
+									setErrorMessage(null);
+									setMode("messages");
+								},
+								className: "w-full min-h-[46px] px-3.5 rounded-xl bg-black border border-neutral-900 hover:border-neutral-700 hover:bg-neutral-900 flex items-center gap-3 text-left text-sm text-white transition-colors",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(MessageCircle, { className: "w-4 h-4 text-neutral-300 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "flex-1",
+									children: "Share to Spiderman Messages"
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "pt-1.5 grid grid-cols-3 gap-2",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+										href: whatsappUrl,
+										target: "_blank",
+										rel: "noopener noreferrer",
+										onClick: () => setStatusMessage("Opening WhatsApp…"),
+										className: "min-h-[60px] px-2 py-2.5 rounded-xl bg-black border border-neutral-900 hover:border-neutral-700 hover:bg-neutral-900 flex flex-col items-center justify-center gap-1 text-center text-xs text-neutral-200 transition-colors",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-4 h-4 text-emerald-400" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "WhatsApp" })]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+										href: facebookUrl,
+										target: "_blank",
+										rel: "noopener noreferrer",
+										onClick: () => setStatusMessage("Opening Facebook…"),
+										className: "min-h-[60px] px-2 py-2.5 rounded-xl bg-black border border-neutral-900 hover:border-neutral-700 hover:bg-neutral-900 flex flex-col items-center justify-center gap-1 text-center text-xs text-neutral-200 transition-colors",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-4 h-4 text-sky-400" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Facebook" })]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("a", {
+										href: messengerUrl,
+										target: "_blank",
+										rel: "noopener noreferrer",
+										onClick: () => setStatusMessage("Opening Messenger…"),
+										className: "min-h-[60px] px-2 py-2.5 rounded-xl bg-black border border-neutral-900 hover:border-neutral-700 hover:bg-neutral-900 flex flex-col items-center justify-center gap-1 text-center text-xs text-neutral-200 transition-colors",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx(ExternalLink, { className: "w-4 h-4 text-indigo-400" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Messenger" })]
+									})
+								]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => void handleNativeShare(),
+								className: "w-full min-h-[46px] px-3.5 rounded-xl bg-white text-black font-semibold hover:bg-neutral-200 flex items-center justify-center gap-2 text-xs transition-colors mt-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "More / Android Share Sheet" })]
+							})
+						]
+					})] }) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-3",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "relative",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Search, { className: "w-4 h-4 text-neutral-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+									type: "text",
+									value: search,
+									onChange: (e) => setSearch(e.target.value),
+									placeholder: "Search accepted friends…",
+									className: "w-full min-h-[40px] pl-9 pr-3 rounded-xl bg-black border border-neutral-800 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-neutral-600"
+								})]
+							}),
+							loadingFriends ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "py-10 flex items-center justify-center gap-2 text-xs text-neutral-500",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin" }), "Loading friends…"]
+							}) : filteredFriends.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "py-8 text-center text-xs text-neutral-500",
+								children: "No accepted friends found."
+							}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "max-h-60 overflow-y-auto space-y-1",
+								children: filteredFriends.map((fr) => {
+									const u = usersById[fr.friendUid];
+									const name = u?.displayName || "Member";
+									const checked = selectedUids.includes(fr.friendUid);
+									return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => toggleFriend(fr.friendUid),
+										className: `w-full px-2.5 py-2.5 rounded-xl flex items-center gap-3 text-left transition-colors ${checked ? "bg-neutral-900 border border-neutral-700" : "hover:bg-neutral-900/60 border border-transparent"}`,
+										children: [
+											/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+												remoteUrl: u?.photoURL || null,
+												name,
+												size: "sm"
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "min-w-0 flex-1",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+													className: "text-sm font-medium text-white truncate",
+													children: name
+												}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "text-xs text-neutral-500 truncate",
+													children: ["@", u?.username || fr.friendUid.slice(0, 8)]
+												})]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: `w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${checked ? "bg-white border-white text-black" : "border-neutral-700"}`,
+												children: checked && /* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3 h-3" })
+											})
+										]
+									}, fr.friendUid);
+								})
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-center gap-2 pt-2 border-t border-neutral-900",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => setMode("menu"),
+									className: "min-h-[40px] px-4 rounded-xl border border-neutral-800 text-xs text-neutral-300 hover:bg-neutral-900",
+									children: "Back"
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									disabled: selectedUids.length === 0 || sendingMsg,
+									onClick: () => void handleSendToMessages(),
+									className: "flex-1 min-h-[40px] px-4 rounded-xl bg-white text-black text-xs font-semibold inline-flex items-center justify-center gap-2 hover:bg-neutral-200 disabled:opacity-40",
+									children: [sendingMsg ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Send, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Send", selectedUids.length > 0 ? ` (${selectedUids.length})` : ""] })]
+								})]
+							})
+						]
+					})
+				]
+			})]
+		})
+	});
+};
 // src/components/UserBadges.tsx
 var UserBadges = ({ badge, showLabels = false, compact = false }) => {
 	if (!badge) return null;
@@ -47246,6 +48402,7 @@ var PostCard = ({ post, currentProfile, onOpenProfile, onPostUpdated, onPostDele
 	const { getBadge } = usePlatform();
 	const viewerId = authUser?.uid || currentProfile.id;
 	const useRealtimeComments = Boolean(authUser && isRealtimeDbConfigured() && post.remoteSynced);
+	const useRealtimeReactions = Boolean(isRealtimeDbConfigured() && post.remoteSynced);
 	const isOwner = authUser ? post.authorId === authUser.uid || !post.remoteSynced && post.authorId === currentProfile.id : post.authorId === currentProfile.id;
 	const postPrivacy = resolvePostPrivacy(post);
 	const privacyLabel = getPostPrivacyLabel(postPrivacy);
@@ -47263,6 +48420,31 @@ var PostCard = ({ post, currentProfile, onOpenProfile, onPostUpdated, onPostDele
 	const [commentText, setCommentText] = import_react$1.useState("");
 	const [submittingComment, setSubmittingComment] = import_react$1.useState(false);
 	const [showReportModal, setShowReportModal] = import_react$1.useState(false);
+	const [rtReactions, setRtReactions] = import_react$1.useState([]);
+	const [localReaction, setLocalReaction] = import_react$1.useState(post.isLiked ? "like" : null);
+	const [reacting, setReacting] = import_react$1.useState(false);
+	const [showReactionsModal, setShowReactionsModal] = import_react$1.useState(false);
+	const [showShareModal, setShowShareModal] = import_react$1.useState(false);
+	import_react$1.useEffect(() => {
+		if (!useRealtimeReactions) {
+			setRtReactions([]);
+			return;
+		}
+		return subscribePostReactions(post.authorId, post.id, (list) => setRtReactions(list), () => {});
+	}, [
+		useRealtimeReactions,
+		post.authorId,
+		post.id
+	]);
+	import_react$1.useEffect(() => {
+		if (useRealtimeReactions) return;
+		if (!post.isLiked) setLocalReaction(null);
+		else if (!localReaction) setLocalReaction("like");
+	}, [useRealtimeReactions, post.isLiked]);
+	const myRealtimeReaction = import_react$1.useMemo(() => authUser ? rtReactions.find((r) => r.uid === authUser.uid) || null : null, [authUser, rtReactions]);
+	const reactionSummary = import_react$1.useMemo(() => summarizeReactions(rtReactions), [rtReactions]);
+	const selectedReaction = useRealtimeReactions ? myRealtimeReaction?.type || null : localReaction;
+	const totalReactionsCount = useRealtimeReactions ? reactionSummary.total : post.likesCount;
 	import_react$1.useEffect(() => {
 		if (!showComments || !useRealtimeComments) return void 0;
 		setLoadingComments(true);
@@ -47283,10 +48465,77 @@ var PostCard = ({ post, currentProfile, onOpenProfile, onPostUpdated, onPostDele
 		post.authorId,
 		post.id
 	]);
-	const handleToggleLike = async () => {
+	const handleSelectReaction = async (type) => {
+		setActionError(null);
+		if (useRealtimeReactions) {
+			if (!authUser) {
+				setActionError("Please sign in to react to posts.");
+				return;
+			}
+			setReacting(true);
+			try {
+				if (myRealtimeReaction?.type === type) await removeRealtimePostReaction(post.authorId, post.id, authUser.uid);
+				else await setRealtimePostReaction({
+					postAuthorId: post.authorId,
+					postId: post.id,
+					uid: authUser.uid,
+					type,
+					displayName: currentProfile.displayName,
+					username: currentProfile.username,
+					photoURL: currentProfile.avatarRemoteUrl || authUser.photoURL || "",
+					existingCreatedAt: myRealtimeReaction?.createdAt ?? null
+				});
+			} catch (err) {
+				setActionError(friendlyRealtimeError(err));
+			} finally {
+				setReacting(false);
+			}
+			return;
+		}
+		try {
+			if (localReaction === type && post.isLiked) {
+				setLocalReaction(null);
+				onPostUpdated(await togglePostLike(post.id));
+			} else {
+				setLocalReaction(type);
+				if (!post.isLiked) onPostUpdated(await togglePostLike(post.id));
+			}
+		} catch (err) {
+			setActionError(extractErrorMessage(err));
+		}
+	};
+	const handleQuickToggleReaction = async () => {
+		if (useRealtimeReactions) {
+			if (!authUser) {
+				setActionError("Please sign in to react to posts.");
+				return;
+			}
+			setActionError(null);
+			setReacting(true);
+			try {
+				if (myRealtimeReaction) await removeRealtimePostReaction(post.authorId, post.id, authUser.uid);
+				else await setRealtimePostReaction({
+					postAuthorId: post.authorId,
+					postId: post.id,
+					uid: authUser.uid,
+					type: "like",
+					displayName: currentProfile.displayName,
+					username: currentProfile.username,
+					photoURL: currentProfile.avatarRemoteUrl || authUser.photoURL || "",
+					existingCreatedAt: null
+				});
+			} catch (err) {
+				setActionError(friendlyRealtimeError(err));
+			} finally {
+				setReacting(false);
+			}
+			return;
+		}
 		setActionError(null);
 		try {
-			onPostUpdated(await togglePostLike(post.id));
+			const updated = await togglePostLike(post.id);
+			setLocalReaction(updated.isLiked ? "like" : null);
+			onPostUpdated(updated);
 		} catch (err) {
 			setActionError(extractErrorMessage(err));
 		}
@@ -47583,33 +48832,93 @@ var PostCard = ({ post, currentProfile, onOpenProfile, onPostUpdated, onPostDele
 				className: "text-xs text-rose-300 bg-rose-950/30 border border-rose-500/30 rounded-lg px-3 py-2",
 				children: actionError
 			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex items-center gap-4 pt-1",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+			totalReactionsCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex items-center justify-between gap-2 pt-0.5",
+				children: [useRealtimeReactions ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 					type: "button",
-					onClick: () => void handleToggleLike(),
-					className: `min-h-[40px] inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${post.isLiked ? "text-rose-400 bg-rose-950/25" : "text-neutral-400 hover:text-white hover:bg-neutral-900"}`,
+					onClick: () => setShowReactionsModal(true),
+					className: "inline-flex items-center gap-2 text-xs text-neutral-400 hover:text-white transition-colors min-w-0 group",
 					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx(Heart, { className: `w-4 h-4 ${post.isLiked ? "fill-rose-400" : ""}` }),
 						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "tabular-nums",
-							children: post.likesCount
+							className: "inline-flex items-center -space-x-1.5 shrink-0",
+							children: reactionSummary.top.map(({ meta }) => /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								"aria-hidden": "true",
+								className: "w-5 h-5 rounded-full bg-neutral-900 border border-black flex items-center justify-center text-[11px] leading-none",
+								children: meta.emoji
+							}, meta.type))
 						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: post.likesCount === 1 ? "Like" : "Likes" })
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "tabular-nums font-medium text-neutral-300 group-hover:underline shrink-0",
+							children: reactionSummary.total
+						}),
+						reactionSummary.breakdown.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "hidden sm:inline-flex items-center gap-1.5 text-[11px] text-neutral-500 truncate",
+							children: reactionSummary.breakdown.slice(0, 3).map(({ meta, count }, i) => /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "inline-flex items-center gap-0.5 tabular-nums",
+								children: [
+									i > 0 && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										"aria-hidden": "true",
+										children: "·"
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: meta.emoji }),
+									/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: count })
+								]
+							}, meta.type))
+						})
 					]
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+				}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "inline-flex items-center gap-1.5 text-xs text-neutral-400",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "w-5 h-5 rounded-full bg-neutral-900 border border-black flex items-center justify-center text-[11px] leading-none",
+						children: REACTION_BY_TYPE[localReaction || "like"].emoji
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "tabular-nums text-neutral-300",
+						children: totalReactionsCount
+					})]
+				}), post.commentsCount > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 					type: "button",
 					onClick: () => void handleToggleComments(),
-					className: `min-h-[40px] inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${showComments ? "text-white bg-neutral-900" : "text-neutral-400 hover:text-white hover:bg-neutral-900"}`,
+					className: "text-xs text-neutral-500 hover:text-neutral-300 tabular-nums whitespace-nowrap shrink-0",
 					children: [
-						/* @__PURE__ */ import_jsx_runtime.jsx(MessageSquare, { className: "w-4 h-4" }),
-						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: "tabular-nums",
-							children: post.commentsCount
-						}),
-						/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: post.commentsCount === 1 ? "Comment" : "Comments" })
+						post.commentsCount,
+						" ",
+						post.commentsCount === 1 ? "comment" : "comments"
 					]
 				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex items-center justify-between gap-1 sm:gap-2 pt-1.5 border-t border-neutral-900/80",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx(ReactionButton, {
+						selectedReaction,
+						totalCount: totalReactionsCount,
+						disabled: reacting,
+						onSelectReaction: (type) => void handleSelectReaction(type),
+						onQuickToggle: () => void handleQuickToggleReaction()
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => void handleToggleComments(),
+						className: `min-h-[40px] inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${showComments ? "text-white bg-neutral-900" : "text-neutral-400 hover:text-white hover:bg-neutral-900"}`,
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx(MessageSquare, { className: "w-4 h-4 shrink-0" }),
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "tabular-nums",
+								children: post.commentsCount
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "hidden xs:inline sm:inline",
+								children: post.commentsCount === 1 ? "Comment" : "Comments"
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => setShowShareModal(true),
+						className: "min-h-[40px] inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-400 hover:text-white hover:bg-neutral-900 transition-colors whitespace-nowrap",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Share2, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Share" })]
+					})
+				]
 			}),
 			showComments && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "pt-3 border-t border-neutral-900 space-y-3",
@@ -47698,6 +49007,20 @@ var PostCard = ({ post, currentProfile, onOpenProfile, onPostUpdated, onPostDele
 						})
 					]
 				})]
+			}),
+			showReactionsModal && /* @__PURE__ */ import_jsx_runtime.jsx(ReactionsModal, {
+				open: showReactionsModal,
+				reactions: rtReactions,
+				onClose: () => setShowReactionsModal(false),
+				onOpenProfile
+			}),
+			showShareModal && /* @__PURE__ */ import_jsx_runtime.jsx(SharePostModal, {
+				open: showShareModal,
+				post,
+				currentProfile,
+				authUid: authUser?.uid || null,
+				authPhotoURL: authUser?.photoURL || null,
+				onClose: () => setShowShareModal(false)
 			}),
 			showReportModal && authUser && /* @__PURE__ */ import_jsx_runtime.jsx(ReportModal, {
 				reporterUid: authUser.uid,
@@ -51501,289 +52824,6 @@ var GroupCreateModal = ({ open, creatorUid, friends, usersById, onClose, onCreat
 		})
 	});
 };
-// src/lib/messageSync.ts
-var messageSync_exports = /* @__PURE__ */ __exportAll({
-	dispatchOutgoingMessage: () => dispatchOutgoingMessage,
-	flushPendingOutgoingQueue: () => flushPendingOutgoingQueue,
-	ingestRealtimeMessage: () => ingestRealtimeMessage,
-	processPendingInboxItem: () => processPendingInboxItem,
-	retryOutgoingMessageById: () => retryOutgoingMessageById,
-	sendRealtimeChatMessage: () => sendRealtimeChatMessage
-});
-var activeIngestIds = /* @__PURE__ */ new Set();
-var activeSendIds = /* @__PURE__ */ new Set();
-function createUniqueMessageId() {
-	if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return `msg_${crypto.randomUUID().replace(/-/g, "")}`;
-	return generateId("msg");
-}
-function summarizeMessage(msg) {
-	if (msg.deletedForEveryone) return "This message was deleted";
-	if (msg.type === "photo") return msg.text || "Photo";
-	if (msg.type === "voice") return "Voice message";
-	if (msg.type === "link") return msg.linkHost || msg.text;
-	return msg.text;
-}
-async function dispatchOutgoingMessage(msg) {
-	if (!msg.recipientId) return msg;
-	if (activeSendIds.has(msg.id)) return msg;
-	activeSendIds.add(msg.id);
-	try {
-		await updateMessageDelivery(msg.id, {
-			deliveryStatus: "sending",
-			errorReason: null
-		});
-		let encKey = null;
-		let encIv = null;
-		let mediaChunks = null;
-		let mediaSize = null;
-		let mimeType = null;
-		if (msg.type === "photo" || msg.type === "voice") {
-			if (!msg.mediaId) throw new Error("Selected media could not be found.");
-			const stored = await getRawMediaBlob(msg.mediaId);
-			if (!stored?.blob) throw new Error("Selected media is unavailable on this device.");
-			if (msg.type === "voice" && stored.blob.size > 1572864) throw new Error("This voice message is too large to send for offline delivery (limit: 1.5 MB). Please record a shorter clip.");
-			const payload = await encryptAndChunkBlob(stored.blob);
-			await uploadEncryptedMediaChunks(msg.conversationId, msg.id, payload.chunks);
-			encKey = payload.keyBase64;
-			encIv = payload.ivBase64;
-			mediaChunks = payload.chunks.length;
-			mediaSize = payload.originalSize;
-			mimeType = payload.mimeType;
-		}
-		await publishRealtimeMessage({
-			id: msg.id,
-			conversationId: msg.conversationId,
-			senderId: msg.senderId,
-			recipientId: msg.recipientId,
-			type: msg.type,
-			text: msg.text,
-			linkUrl: msg.linkUrl,
-			linkHost: msg.linkHost,
-			linkTitle: msg.linkTitle,
-			mimeType,
-			mediaSize,
-			mediaChunks,
-			audioDurationSec: msg.audioDurationSec,
-			encKey,
-			encIv,
-			status: "sent",
-			createdAt: msg.createdAt,
-			deliveredAt: null,
-			readAt: null,
-			...msg.forwarded ? { forwarded: true } : {},
-			...msg.forwardedFrom ? { forwardedFrom: msg.forwardedFrom } : {}
-		});
-		return await updateMessageDelivery(msg.id, {
-			deliveryStatus: "sent",
-			remoteSynced: true,
-			errorReason: null
-		}) || {
-			...msg,
-			deliveryStatus: "sent",
-			remoteSynced: true,
-			errorReason: null
-		};
-	} catch (err) {
-		const reason = friendlyRealtimeError(err);
-		return await updateMessageDelivery(msg.id, {
-			deliveryStatus: "failed",
-			remoteSynced: false,
-			errorReason: reason
-		}) || {
-			...msg,
-			deliveryStatus: "failed",
-			remoteSynced: false,
-			errorReason: reason
-		};
-	} finally {
-		activeSendIds.delete(msg.id);
-	}
-}
-async function sendRealtimeChatMessage(params) {
-	const msgId = createUniqueMessageId();
-	let finalText = (params.text || "").trim();
-	let finalType = params.type;
-	let linkUrl = null;
-	let linkHost = null;
-	let linkTitle = null;
-	let mediaId = null;
-	if (params.type === "photo") {
-		if (!params.photoFile) throw new Error("Choose a photo to send.");
-		const compressed = await compressPhotoForRelay(params.photoFile);
-		mediaId = `media_${msgId}`;
-		await saveDeterministicMediaBlob(mediaId, compressed, "message_photo");
-	} else if (params.type === "voice") {
-		if (!params.audioBlob || params.audioBlob.size === 0) throw new Error("Record a voice message first.");
-		if (params.audioBlob.size > 1572864) throw new Error("This voice message is too large to send for offline delivery (limit: 1.5 MB). Please record a shorter clip.");
-		mediaId = `media_${msgId}`;
-		await saveDeterministicMediaBlob(mediaId, params.audioBlob, "message_audio");
-	} else if (params.type === "link") {
-		const safe = sanitizeSafeHttpUrl$1(params.linkRaw || finalText);
-		if (!safe) throw new Error("Enter a valid website link (http:// or https://).");
-		linkUrl = safe;
-		const preview = buildLinkPreview(safe);
-		linkHost = preview.host;
-		linkTitle = preview.title;
-		if (!finalText) finalText = safe;
-	} else {
-		const detected = extractFirstSafeUrl(finalText);
-		if (detected) {
-			linkUrl = detected;
-			const preview = buildLinkPreview(detected);
-			linkHost = preview.host;
-			linkTitle = preview.title;
-			finalType = "link";
-		}
-		if (!finalText) throw new Error("Type a message before sending.");
-	}
-	const now = Date.now();
-	const localMsg = {
-		id: msgId,
-		conversationId: params.conversationId,
-		senderId: params.senderId,
-		recipientId: params.recipientId,
-		type: finalType,
-		text: finalText,
-		linkUrl,
-		linkHost,
-		linkTitle,
-		mediaId,
-		audioDurationSec: finalType === "voice" && typeof params.audioDurationSec === "number" ? Math.max(1, Math.round(params.audioDurationSec)) : null,
-		deliveryStatus: "sending",
-		errorReason: null,
-		remoteSynced: false,
-		deliveredAt: null,
-		readAt: null,
-		forwarded: Boolean(params.forwarded),
-		forwardedFrom: params.forwardedFrom || null,
-		createdAt: now
-	};
-	await upsertSyncedMessage(localMsg);
-	await upsertConversationSummary({
-		id: params.conversationId,
-		peerProfileId: params.recipientId,
-		lastMessageText: summarizeMessage(localMsg),
-		lastMessageType: finalType,
-		lastMessageAt: now
-	});
-	broadcastUpdate("messages");
-	return dispatchOutgoingMessage(localMsg);
-}
-async function retryOutgoingMessageById(msgId) {
-	const existing = await getMessageById(msgId);
-	if (!existing || existing.remoteSynced) return existing;
-	return dispatchOutgoingMessage(existing);
-}
-async function flushPendingOutgoingQueue(myUid) {
-	const queued = await listUnsyncedOutgoingMessages(myUid);
-	for (const msg of queued) {
-		if ((msg.errorReason || "").toLowerCase().includes("too large")) continue;
-		await dispatchOutgoingMessage(msg);
-	}
-}
-async function ingestRealtimeMessage(record, myUid, fromPendingInbox = false) {
-	if (!record?.id || activeIngestIds.has(record.id)) return null;
-	activeIngestIds.add(record.id);
-	try {
-		const isRecipient = record.recipientId === myUid;
-		const existing = await getMessageById(record.id);
-		if (record.deletedForEveryone) {
-			const wiped = await upsertSyncedMessage({
-				id: record.id,
-				conversationId: record.conversationId,
-				senderId: record.senderId,
-				recipientId: record.recipientId,
-				type: record.type,
-				text: "",
-				linkUrl: null,
-				linkHost: null,
-				linkTitle: null,
-				mediaId: null,
-				audioDurationSec: null,
-				deliveryStatus: record.status,
-				errorReason: null,
-				remoteSynced: true,
-				deliveredAt: record.deliveredAt ?? null,
-				readAt: record.readAt ?? null,
-				deletedForEveryone: true,
-				deletedAt: record.deletedAt ?? Date.now(),
-				deletedBy: record.deletedBy ?? record.senderId,
-				createdAt: record.createdAt
-			});
-			await upsertConversationSummary({
-				id: record.conversationId,
-				peerProfileId: isRecipient ? record.senderId : record.recipientId,
-				lastMessageText: "This message was deleted",
-				lastMessageType: record.type,
-				lastMessageAt: record.createdAt
-			});
-			broadcastUpdate("messages");
-			return wiped;
-		}
-		const hasMedia = record.type === "photo" || record.type === "voice";
-		const deterministicMediaId = hasMedia ? `media_${record.id}` : null;
-		let resolvedMediaId = existing?.mediaId || null;
-		let mediaErrorReason = null;
-		if (hasMedia && deterministicMediaId) {
-			const localLookupId = resolvedMediaId || deterministicMediaId;
-			if (await getRawMediaBlob(localLookupId)) resolvedMediaId = localLookupId;
-			else try {
-				const blob = await downloadAndDecryptMessageMedia(record);
-				if (!blob || blob.size === 0) throw new Error("Received media was empty.");
-				await saveDeterministicMediaBlob(deterministicMediaId, blob, record.type === "voice" ? "message_audio" : "message_photo");
-				resolvedMediaId = deterministicMediaId;
-			} catch (err) {
-				if (err instanceof MediaPayloadMissingError && record.status !== "sent") mediaErrorReason = "Media is no longer available on this device.";
-				else if (isRecipient) throw err;
-				else mediaErrorReason = "Media is no longer available on this device.";
-			}
-		}
-		const saved = await upsertSyncedMessage({
-			id: record.id,
-			conversationId: record.conversationId,
-			senderId: record.senderId,
-			recipientId: record.recipientId,
-			type: record.type,
-			text: record.text || "",
-			linkUrl: record.linkUrl || null,
-			linkHost: record.linkHost || null,
-			linkTitle: record.linkTitle || null,
-			mediaId: resolvedMediaId,
-			audioDurationSec: record.audioDurationSec ?? null,
-			deliveryStatus: record.status,
-			errorReason: mediaErrorReason,
-			remoteSynced: true,
-			deliveredAt: record.deliveredAt ?? null,
-			readAt: record.readAt ?? null,
-			forwarded: Boolean(record.forwarded),
-			forwardedFrom: record.forwardedFrom || null,
-			createdAt: record.createdAt
-		});
-		await upsertConversationSummary({
-			id: record.conversationId,
-			peerProfileId: isRecipient ? record.senderId : record.recipientId,
-			lastMessageText: summarizeMessage(saved),
-			lastMessageType: saved.type,
-			lastMessageAt: saved.createdAt
-		});
-		if (isRecipient && (record.status === "sent" || fromPendingInbox)) await acknowledgeMessageDelivered({
-			convId: record.conversationId,
-			msgId: record.id,
-			myUid,
-			currentStatus: record.status,
-			cleanupMediaPayload: hasMedia
-		});
-		broadcastUpdate("messages");
-		return saved;
-	} finally {
-		activeIngestIds.delete(record.id);
-	}
-}
-async function processPendingInboxItem(convId, msgId, myUid) {
-	const record = await getRealtimeMessage(convId, msgId);
-	if (!record) return;
-	await ingestRealtimeMessage(record, myUid, true);
-}
 // src/components/MessagesView.tsx
 var DELIVERY_RANK = {
 	failed: 0,

@@ -1,14 +1,19 @@
-import React, { useEffect, useState } from 'react';
-import { Flag, Globe, Heart, Loader2, Lock, MessageSquare, Pencil, Trash2, Users } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Flag, Globe, Loader2, Lock, MessageSquare, Pencil, Share2, Trash2, Users } from 'lucide-react';
 import { Avatar } from './Avatar.tsx';
 import { CachedImage } from './CachedImage.tsx';
 import { PostMusicPlayer } from './PostMusicPlayer.tsx';
+import { ReactionButton } from './ReactionButton.tsx';
+import { ReactionsModal } from './ReactionsModal.tsx';
 import { ReportModal } from './ReportModal.tsx';
+import { SharePostModal } from './SharePostModal.tsx';
 import { UserBadges } from './UserBadges.tsx';
 import { useLocalApp } from '../contexts/LocalAppContext.tsx';
 import { usePlatform } from '../contexts/PlatformContext.tsx';
+import { useLiveUser } from '../contexts/UserDirectoryContext.tsx';
 import { deletePostAudioFile } from '../lib/firebaseStorage.ts';
 import { getPostPrivacyLabel, resolvePostPrivacy } from '../lib/postPrivacy.ts';
+import { REACTION_BY_TYPE, summarizeReactions } from '../lib/reactions.ts';
 import {
   addComment,
   deleteComment,
@@ -23,10 +28,20 @@ import {
   friendlyRealtimeError,
   isRealtimeDbConfigured,
   publishPostComment,
+  removeRealtimePostReaction,
+  setRealtimePostReaction,
   subscribePostComments,
+  subscribePostReactions,
   updateRealtimePost,
 } from '../lib/realtimeDb.ts';
-import type { LocalComment, LocalPost, LocalProfile, RealtimeCommentRecord } from '../lib/types.ts';
+import type {
+  LocalComment,
+  LocalPost,
+  LocalProfile,
+  ReactionType,
+  RealtimeCommentRecord,
+  RealtimeReactionRecord,
+} from '../lib/types.ts';
 import {
   commentSchema,
   MAX_POST_CONTENT_LEN,
@@ -42,6 +57,11 @@ interface PostCardProps {
   onPostDeleted: (postId: string) => void;
 }
 
+const LiveAuthorName: React.FC<{ uid: string; fallback: string }> = ({ uid, fallback }) => {
+  const { user } = useLiveUser(uid);
+  return <>{user?.displayName || fallback}</>;
+};
+
 export const PostCard: React.FC<PostCardProps> = ({
   post,
   currentProfile,
@@ -51,11 +71,15 @@ export const PostCard: React.FC<PostCardProps> = ({
 }) => {
   const { authUser } = useLocalApp();
   const { getBadge } = usePlatform();
+  const { user: liveAuthor } = useLiveUser(post.authorId);
   const viewerId = authUser?.uid || currentProfile.id;
   const useRealtimeComments = Boolean(authUser && isRealtimeDbConfigured() && post.remoteSynced);
+  const useRealtimeReactions = Boolean(isRealtimeDbConfigured() && post.remoteSynced);
   const isOwner = authUser
     ? post.authorId === authUser.uid || (!post.remoteSynced && post.authorId === currentProfile.id)
     : post.authorId === currentProfile.id;
+  const authorDisplayName = liveAuthor?.displayName || post.authorName;
+  const authorDisplayUsername = liveAuthor?.username || post.authorUsername;
   const postPrivacy = resolvePostPrivacy(post);
   const privacyLabel = getPostPrivacyLabel(postPrivacy);
   const privacyIcon =
@@ -82,6 +106,53 @@ export const PostCard: React.FC<PostCardProps> = ({
   const [submittingComment, setSubmittingComment] = useState(false);
   const [showReportModal, setShowReportModal] = useState(false);
 
+  // Reactions & Share state
+  const [rtReactions, setRtReactions] = useState<RealtimeReactionRecord[]>([]);
+  const [localReaction, setLocalReaction] = useState<ReactionType | null>(
+    post.isLiked ? 'like' : null,
+  );
+  const [reacting, setReacting] = useState(false);
+  const [showReactionsModal, setShowReactionsModal] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
+
+  // Sync live Firebase reactions for synced posts (public posts readable even when signed out)
+  useEffect(() => {
+    if (!useRealtimeReactions) {
+      setRtReactions([]);
+      return undefined;
+    }
+    const unsub = subscribePostReactions(
+      post.authorId,
+      post.id,
+      (list) => setRtReactions(list),
+      () => {
+        // Silently ignore read restrictions on non-readable buckets
+      },
+    );
+    return unsub;
+  }, [useRealtimeReactions, post.authorId, post.id]);
+
+  // Keep local fallback reaction aligned with post.isLiked when not using RTDB
+  useEffect(() => {
+    if (useRealtimeReactions) return;
+    if (!post.isLiked) {
+      setLocalReaction(null);
+    } else if (!localReaction) {
+      setLocalReaction('like');
+    }
+  }, [useRealtimeReactions, post.isLiked]);
+
+  const myRealtimeReaction = useMemo(
+    () => (authUser ? rtReactions.find((r) => r.uid === authUser.uid) || null : null),
+    [authUser, rtReactions],
+  );
+
+  const reactionSummary = useMemo(() => summarizeReactions(rtReactions), [rtReactions]);
+  const selectedReaction: ReactionType | null = useRealtimeReactions
+    ? myRealtimeReaction?.type || null
+    : localReaction;
+  const totalReactionsCount = useRealtimeReactions ? reactionSummary.total : post.likesCount;
+
   // Sync live Firebase comments whenever the comments drawer is open on a synced post
   useEffect(() => {
     if (!showComments || !useRealtimeComments) return undefined;
@@ -104,10 +175,90 @@ export const PostCard: React.FC<PostCardProps> = ({
     return unsub;
   }, [showComments, useRealtimeComments, post.authorId, post.id]);
 
-  const handleToggleLike = async () => {
+  const handleSelectReaction = async (type: ReactionType) => {
+    setActionError(null);
+    if (useRealtimeReactions) {
+      if (!authUser) {
+        setActionError('Please sign in to react to posts.');
+        return;
+      }
+      setReacting(true);
+      try {
+        if (myRealtimeReaction?.type === type) {
+          await removeRealtimePostReaction(post.authorId, post.id, authUser.uid);
+        } else {
+          await setRealtimePostReaction({
+            postAuthorId: post.authorId,
+            postId: post.id,
+            uid: authUser.uid,
+            type,
+            displayName: currentProfile.displayName,
+            username: currentProfile.username,
+            photoURL: currentProfile.avatarRemoteUrl || authUser.photoURL || '',
+            existingCreatedAt: myRealtimeReaction?.createdAt ?? null,
+          });
+        }
+      } catch (err) {
+        setActionError(friendlyRealtimeError(err));
+      } finally {
+        setReacting(false);
+      }
+      return;
+    }
+
+    // Local-only fallback when offline / unsynced post
+    try {
+      if (localReaction === type && post.isLiked) {
+        setLocalReaction(null);
+        const updated = await togglePostLike(post.id);
+        onPostUpdated(updated);
+      } else {
+        setLocalReaction(type);
+        if (!post.isLiked) {
+          const updated = await togglePostLike(post.id);
+          onPostUpdated(updated);
+        }
+      }
+    } catch (err) {
+      setActionError(extractErrorMessage(err));
+    }
+  };
+
+  const handleQuickToggleReaction = async () => {
+    if (useRealtimeReactions) {
+      if (!authUser) {
+        setActionError('Please sign in to react to posts.');
+        return;
+      }
+      setActionError(null);
+      setReacting(true);
+      try {
+        if (myRealtimeReaction) {
+          await removeRealtimePostReaction(post.authorId, post.id, authUser.uid);
+        } else {
+          await setRealtimePostReaction({
+            postAuthorId: post.authorId,
+            postId: post.id,
+            uid: authUser.uid,
+            type: 'like',
+            displayName: currentProfile.displayName,
+            username: currentProfile.username,
+            photoURL: currentProfile.avatarRemoteUrl || authUser.photoURL || '',
+            existingCreatedAt: null,
+          });
+        }
+      } catch (err) {
+        setActionError(friendlyRealtimeError(err));
+      } finally {
+        setReacting(false);
+      }
+      return;
+    }
+
     setActionError(null);
     try {
       const updated = await togglePostLike(post.id);
+      setLocalReaction(updated.isLiked ? 'like' : null);
       onPostUpdated(updated);
     } catch (err) {
       setActionError(extractErrorMessage(err));
@@ -256,18 +407,19 @@ export const PostCard: React.FC<PostCardProps> = ({
           className="flex items-center gap-3 min-w-0 text-left group"
         >
           <Avatar
+            userId={post.authorId}
             mediaId={post.authorAvatarMediaId}
             remoteUrl={isOwner ? currentProfile.avatarRemoteUrl || post.authorPhotoURL : post.authorPhotoURL || null}
-            name={post.authorName}
+            name={authorDisplayName}
             size="md"
           />
           <div className="min-w-0">
             <div className="text-sm font-semibold text-white group-hover:underline flex items-center gap-1 min-w-0">
-              <span className="truncate">{post.authorName}</span>
+              <span className="truncate">{authorDisplayName}</span>
               <UserBadges badge={getBadge(post.authorId)} compact />
             </div>
             <div className="text-xs text-neutral-500 flex items-center gap-1.5 flex-wrap">
-              <span className="truncate">@{post.authorUsername}</span>
+              <span className="truncate">@{authorDisplayUsername}</span>
               <span aria-hidden="true">·</span>
               <time className="whitespace-nowrap shrink-0 tabular-nums">
                 {formatPostDate(post.createdAt)}
@@ -425,34 +577,95 @@ export const PostCard: React.FC<PostCardProps> = ({
         </p>
       )}
 
-      {/* Action Bar: Like & Comment */}
-      <div className="flex items-center gap-4 pt-1">
-        <button
-          type="button"
-          onClick={() => void handleToggleLike()}
-          className={`min-h-[40px] inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
-            post.isLiked
-              ? 'text-rose-400 bg-rose-950/25'
-              : 'text-neutral-400 hover:text-white hover:bg-neutral-900'
-          }`}
-        >
-          <Heart className={`w-4 h-4 ${post.isLiked ? 'fill-rose-400' : ''}`} />
-          <span className="tabular-nums">{post.likesCount}</span>
-          <span>{post.likesCount === 1 ? 'Like' : 'Likes'}</span>
-        </button>
+      {/* Reaction Summary Row (clickable to inspect who reacted) */}
+      {totalReactionsCount > 0 && (
+        <div className="flex items-center justify-between gap-2 pt-0.5">
+          {useRealtimeReactions ? (
+            <button
+              type="button"
+              onClick={() => setShowReactionsModal(true)}
+              className="inline-flex items-center gap-2 text-xs text-neutral-400 hover:text-white transition-colors min-w-0 group"
+            >
+              <span className="inline-flex items-center -space-x-1.5 shrink-0">
+                {reactionSummary.top.map(({ meta }) => (
+                  <span
+                    key={meta.type}
+                    aria-hidden="true"
+                    className="w-5 h-5 rounded-full bg-neutral-900 border border-black flex items-center justify-center text-[11px] leading-none"
+                  >
+                    {meta.emoji}
+                  </span>
+                ))}
+              </span>
+              <span className="tabular-nums font-medium text-neutral-300 group-hover:underline shrink-0">
+                {reactionSummary.total}
+              </span>
+              {reactionSummary.breakdown.length > 0 && (
+                <span className="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-neutral-500 truncate">
+                  {reactionSummary.breakdown.slice(0, 3).map(({ meta, count }, i) => (
+                    <span key={meta.type} className="inline-flex items-center gap-0.5 tabular-nums">
+                      {i > 0 && <span aria-hidden="true">·</span>}
+                      <span>{meta.emoji}</span>
+                      <span>{count}</span>
+                    </span>
+                  ))}
+                </span>
+              )}
+            </button>
+          ) : (
+            <div className="inline-flex items-center gap-1.5 text-xs text-neutral-400">
+              <span className="w-5 h-5 rounded-full bg-neutral-900 border border-black flex items-center justify-center text-[11px] leading-none">
+                {REACTION_BY_TYPE[localReaction || 'like'].emoji}
+              </span>
+              <span className="tabular-nums text-neutral-300">{totalReactionsCount}</span>
+            </div>
+          )}
+
+          {post.commentsCount > 0 && (
+            <button
+              type="button"
+              onClick={() => void handleToggleComments()}
+              className="text-xs text-neutral-500 hover:text-neutral-300 tabular-nums whitespace-nowrap shrink-0"
+            >
+              {post.commentsCount} {post.commentsCount === 1 ? 'comment' : 'comments'}
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Action Bar: Reactions, Comment & Share */}
+      <div className="flex items-center justify-between gap-1 sm:gap-2 pt-1.5 border-t border-neutral-900/80">
+        <ReactionButton
+          selectedReaction={selectedReaction}
+          totalCount={totalReactionsCount}
+          disabled={reacting}
+          onSelectReaction={(type) => void handleSelectReaction(type)}
+          onQuickToggle={() => void handleQuickToggleReaction()}
+        />
 
         <button
           type="button"
           onClick={() => void handleToggleComments()}
-          className={`min-h-[40px] inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
+          className={`min-h-[40px] inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium transition-colors whitespace-nowrap ${
             showComments
               ? 'text-white bg-neutral-900'
               : 'text-neutral-400 hover:text-white hover:bg-neutral-900'
           }`}
         >
-          <MessageSquare className="w-4 h-4" />
+          <MessageSquare className="w-4 h-4 shrink-0" />
           <span className="tabular-nums">{post.commentsCount}</span>
-          <span>{post.commentsCount === 1 ? 'Comment' : 'Comments'}</span>
+          <span className="hidden xs:inline sm:inline">
+            {post.commentsCount === 1 ? 'Comment' : 'Comments'}
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setShowShareModal(true)}
+          className="min-h-[40px] inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-medium text-neutral-400 hover:text-white hover:bg-neutral-900 transition-colors whitespace-nowrap"
+        >
+          <Share2 className="w-4 h-4 shrink-0" />
+          <span>Share</span>
         </button>
       </div>
 
@@ -491,17 +704,29 @@ export const PostCard: React.FC<PostCardProps> = ({
                 const isCommentOwner = c.authorId === viewerId;
                 return (
                   <div key={c.id} className="flex items-start gap-2.5">
-                    <Avatar
-                      mediaId={c.authorAvatarMediaId}
-                      remoteUrl={c.authorPhotoURL}
-                      name={c.authorName}
-                      size="xs"
-                    />
+                    <button
+                      type="button"
+                      onClick={() => onOpenProfile?.(c.authorId)}
+                      className="shrink-0 rounded-full focus:outline-none focus:ring-1 focus:ring-neutral-600"
+                      aria-label={`View ${c.authorName}'s profile`}
+                    >
+                      <Avatar
+                        userId={c.authorId}
+                        mediaId={c.authorAvatarMediaId}
+                        remoteUrl={c.authorPhotoURL}
+                        name={c.authorName}
+                        size="xs"
+                      />
+                    </button>
                     <div className="flex-1 min-w-0 bg-neutral-950 border border-neutral-900 rounded-xl px-3 py-2 space-y-1">
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-white truncate">
-                          {c.authorName}
-                        </span>
+                        <button
+                          type="button"
+                          onClick={() => onOpenProfile?.(c.authorId)}
+                          className="text-xs font-semibold text-white truncate hover:underline text-left"
+                        >
+                          <LiveAuthorName uid={c.authorId} fallback={c.authorName} />
+                        </button>
                         <div className="flex items-center gap-2 shrink-0">
                           <span className="text-[11px] text-neutral-500 tabular-nums">
                             {formatPostDate(c.createdAt)}
@@ -530,6 +755,7 @@ export const PostCard: React.FC<PostCardProps> = ({
 
           <form onSubmit={(e) => void handleAddComment(e)} className="flex items-center gap-2 pt-1">
             <Avatar
+              userId={authUser?.uid || currentProfile.id}
               mediaId={currentProfile.avatarMediaId}
               remoteUrl={currentProfile.avatarRemoteUrl}
               name={currentProfile.displayName}
@@ -551,6 +777,24 @@ export const PostCard: React.FC<PostCardProps> = ({
             </button>
           </form>
         </div>
+      )}
+      {showReactionsModal && (
+        <ReactionsModal
+          open={showReactionsModal}
+          reactions={rtReactions}
+          onClose={() => setShowReactionsModal(false)}
+          onOpenProfile={onOpenProfile}
+        />
+      )}
+      {showShareModal && (
+        <SharePostModal
+          open={showShareModal}
+          post={post}
+          currentProfile={currentProfile}
+          authUid={authUser?.uid || null}
+          authPhotoURL={authUser?.photoURL || null}
+          onClose={() => setShowShareModal(false)}
+        />
       )}
       {showReportModal && authUser && (
         <ReportModal

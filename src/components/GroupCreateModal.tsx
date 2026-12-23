@@ -270,7 +270,7 @@ export const GroupCreateModal: React.FC<GroupCreateModalProps> = ({
                         checked ? 'bg-neutral-900' : 'hover:bg-neutral-950'
                       }`}
                     >
-                      <Avatar remoteUrl={u?.photoURL || null} name={displayName} size="xs" />
+                      <Avatar userId={fr.friendUid} remoteUrl={u?.photoURL || null} name={displayName} size="xs" />
                       <div className="min-w-0 flex-1">
                         <div className="text-xs font-medium text-white truncate">{displayName}</div>
                         <div className="text-[11px] text-neutral-500 truncate">

@@ -198,11 +198,33 @@ export interface RealtimeUserProfile {
   searchName: string;
   email?: string;
   bio: string;
+  location?: string;
   photoURL: string;
+  hasAvatar?: boolean;
+  avatarVersion?: number;
+  hasCover?: boolean;
+  coverVersion?: number;
+  profileVisibility?: ProfileVisibility;
+  allowFriendRequests?: boolean;
   postPrivacy?: PostPrivacy;
   profileTheme?: ProfileThemeId;
   createdAt?: number;
   updatedAt: number;
+}
+
+export interface RealtimeUserProfileDetails {
+  bio?: string;
+  location?: string;
+  updatedAt: number;
+}
+
+export interface RealtimeUserMediaRecord {
+  mimeType: string;
+  size: number;
+  chunkCount: number;
+  version: number;
+  updatedAt: number;
+  chunks?: Record<string, string> | string[];
 }
 
 export interface RealtimeFriendRequest {
@@ -441,6 +463,18 @@ export interface RealtimeCommentRecord {
   authorUsername: string;
   authorPhotoURL: string;
   content: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type ReactionType = 'like' | 'love' | 'care' | 'haha' | 'wow' | 'sad' | 'angry';
+
+export interface RealtimeReactionRecord {
+  uid: string;
+  type: ReactionType;
+  displayName: string;
+  username: string;
+  photoURL: string;
   createdAt: number;
   updatedAt: number;
 }

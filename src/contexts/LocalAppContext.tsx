@@ -189,6 +189,7 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           username: profile.username || authUser.email.split('@')[0] || 'member',
           email: authUser.email || '',
           bio: profile.bio || '',
+          location: profile.location || '',
           photoURL: authUser.photoURL || profile.avatarRemoteUrl || '',
         });
       })
@@ -198,21 +199,33 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return () => {
       cancelled = true;
     };
-  }, [authUser, profile?.displayName, profile?.username, profile?.bio, profile?.avatarRemoteUrl]);
+  }, [authUser, profile?.displayName, profile?.username, profile?.bio, profile?.location, profile?.avatarRemoteUrl]);
 
-  // Hydrate the user's saved default Post Privacy from Realtime Database across devices.
+  // Hydrate the user's saved Privacy settings from Realtime Database across devices.
   // Never mutates any existing post's saved privacy.
   useEffect(() => {
     if (!authUser?.uid || !dbReady) return;
     let cancelled = false;
     void import('../lib/realtimeDb.ts')
-      .then(async ({ isRealtimeDbConfigured, fetchRealtimeUserPostPrivacy }) => {
+      .then(async ({ isRealtimeDbConfigured, fetchRealtimeUserPrivacySettings }) => {
         if (cancelled || !isRealtimeDbConfigured()) return;
-        const remotePrivacy = await fetchRealtimeUserPostPrivacy(authUser.uid);
-        if (cancelled || !remotePrivacy) return;
-        const current = settings?.postPrivacy;
-        if (current === remotePrivacy) return;
-        const updated = await updateSettings({ postPrivacy: remotePrivacy });
+        const remote = await fetchRealtimeUserPrivacySettings(authUser.uid);
+        if (cancelled) return;
+        const patch: Record<string, unknown> = {};
+        if (remote.postPrivacy && settings?.postPrivacy !== remote.postPrivacy) {
+          patch.postPrivacy = remote.postPrivacy;
+        }
+        if (remote.profileVisibility && settings?.profileVisibility !== remote.profileVisibility) {
+          patch.profileVisibility = remote.profileVisibility;
+        }
+        if (
+          typeof remote.allowFriendRequests === 'boolean' &&
+          settings?.allowFriendRequests !== remote.allowFriendRequests
+        ) {
+          patch.allowFriendRequests = remote.allowFriendRequests;
+        }
+        if (Object.keys(patch).length === 0) return;
+        const updated = await updateSettings(patch);
         if (!cancelled) {
           setSettings(updated);
         }

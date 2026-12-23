@@ -39,7 +39,8 @@ import { UserBadges } from './UserBadges.tsx';
 import { useLocalApp } from '../contexts/LocalAppContext.tsx';
 import { usePlatform } from '../contexts/PlatformContext.tsx';
 import { usePWA } from '../contexts/PWAContext.tsx';
-import { saveMediaBlob } from '../lib/localDb.ts';
+import { useLiveUser, useUserDirectory } from '../contexts/UserDirectoryContext.tsx';
+import { getMediaObjectUrl, saveMediaBlob } from '../lib/localDb.ts';
 import { fetchMusicStatus, getProviderDisplayName } from '../lib/musicApi.ts';
 import { markNotificationRead } from '../lib/platformDb.ts';
 import {
@@ -47,7 +48,16 @@ import {
   getPostPrivacyLabel,
   resolveDefaultPostPrivacy,
 } from '../lib/postPrivacy.ts';
-import { isRealtimeDbConfigured, updateRealtimeUserPostPrivacy } from '../lib/realtimeDb.ts';
+import {
+  isRealtimeDbConfigured,
+  removeUserAvatar,
+  removeUserCover,
+  updateRealtimeUserAllowFriendRequests,
+  updateRealtimeUserPostPrivacy,
+  updateRealtimeUserProfileVisibility,
+  uploadUserAvatar,
+  uploadUserCover,
+} from '../lib/realtimeDb.ts';
 import type { MusicConfigStatus, PostPrivacy, ProfileVisibility } from '../lib/types.ts';
 import {
   MAX_BIO_LEN,
@@ -78,6 +88,8 @@ type SettingsSection =
   | 'super_admin';
 
 interface SettingsViewProps {
+  initialSection?: string | null;
+  onConsumedInitialSection?: () => void;
   onOpenProfile?: (id: string) => void;
   onGoHome?: () => void;
 }
@@ -96,7 +108,12 @@ const SECTION_TITLES: Record<
   music_api: 'Music API Settings',
 };
 
-export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenProfile, onGoHome }) => {
+export const SettingsView: React.FC<SettingsViewProps> = ({
+  initialSection,
+  onConsumedInitialSection,
+  onOpenProfile,
+  onGoHome,
+}) => {
   const {
     profile,
     settings,
@@ -135,8 +152,32 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenProfile, onGoH
   } = usePWA();
 
   const { isSuperAdmin, getBadge, notifications, unreadNotifCount } = usePlatform();
+  const { setLocalAvatarOverride } = useUserDirectory();
+  const { user: liveSelfUser } = useLiveUser(authUser?.uid);
   const [activeSection, setActiveSection] = useState<SettingsSection>('menu');
   const [musicStatus, setMusicStatus] = useState<MusicConfigStatus | null>(null);
+
+  useEffect(() => {
+    if (!initialSection) return;
+    const allowed: SettingsSection[] = [
+      'menu',
+      'profile_edit',
+      'account',
+      'privacy',
+      'notifications',
+      'change_password',
+      'profile_photo',
+      'cover_photo',
+      'my_posts',
+      'premium',
+      'music_api',
+      'super_admin',
+    ];
+    if (allowed.includes(initialSection as SettingsSection)) {
+      setActiveSection(initialSection as SettingsSection);
+    }
+    onConsumedInitialSection?.();
+  }, [initialSection, onConsumedInitialSection]);
 
   useEffect(() => {
     let cancelled = false;
@@ -405,11 +446,26 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenProfile, onGoH
     setAvatarNotice(null);
     try {
       const nextAvatarId = await saveMediaBlob(avatarFile, 'avatar');
+      let remoteVersion: number | undefined;
+      if (authUser && isRealtimeDbConfigured()) {
+        const uploaded = await uploadUserAvatar(authUser.uid, avatarFile);
+        remoteVersion = uploaded.version;
+      }
       await saveProfile({ avatarMediaId: nextAvatarId });
+      if (authUser) {
+        const localUrl = await getMediaObjectUrl(nextAvatarId).catch(() => null);
+        if (localUrl) {
+          setLocalAvatarOverride(authUser.uid, localUrl, remoteVersion);
+        }
+      }
       if (avatarPreview) URL.revokeObjectURL(avatarPreview);
       setAvatarFile(null);
       setAvatarPreview('');
-      setAvatarNotice('Profile photo updated.');
+      setAvatarNotice(
+        authUser
+          ? 'Profile photo updated across your account.'
+          : 'Profile photo updated.',
+      );
     } catch (err) {
       setAvatarError(extractErrorMessage(err));
     } finally {
@@ -426,13 +482,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenProfile, onGoH
       setAvatarPreview('');
       return;
     }
-    if (!profile.avatarMediaId) return;
+    const hasStoredAvatar = Boolean(
+      profile.avatarMediaId || profile.avatarRemoteUrl || liveSelfUser?.hasAvatar,
+    );
+    if (!hasStoredAvatar) return;
     setRemovingAvatar(true);
     try {
-      await saveProfile({ avatarMediaId: null });
-      setAvatarNotice(
-        profile.avatarRemoteUrl ? 'Custom profile photo removed.' : 'Profile photo removed.',
-      );
+      if (authUser && isRealtimeDbConfigured()) {
+        await removeUserAvatar(authUser.uid);
+        setLocalAvatarOverride(authUser.uid, null, Date.now());
+      }
+      await saveProfile({ avatarMediaId: null, avatarRemoteUrl: null });
+      setAvatarNotice('Profile photo removed.');
     } catch (err) {
       setAvatarError(extractErrorMessage(err));
     } finally {
@@ -447,11 +508,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenProfile, onGoH
     setCoverNotice(null);
     try {
       const nextCoverId = await saveMediaBlob(coverFile, 'cover');
+      if (authUser && isRealtimeDbConfigured()) {
+        await uploadUserCover(authUser.uid, coverFile);
+      }
       await saveProfile({ coverMediaId: nextCoverId });
       if (coverPreview) URL.revokeObjectURL(coverPreview);
       setCoverFile(null);
       setCoverPreview('');
-      setCoverNotice('Cover photo updated.');
+      setCoverNotice(
+        authUser ? 'Cover photo updated across your account.' : 'Cover photo updated.',
+      );
     } catch (err) {
       setCoverError(extractErrorMessage(err));
     } finally {
@@ -468,9 +534,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenProfile, onGoH
       setCoverPreview('');
       return;
     }
-    if (!profile.coverMediaId) return;
+    if (!profile.coverMediaId && !liveSelfUser?.hasCover) return;
     setRemovingCover(true);
     try {
+      if (authUser && isRealtimeDbConfigured()) {
+        await removeUserCover(authUser.uid);
+      }
       await saveProfile({ coverMediaId: null });
       setCoverNotice('Cover photo removed.');
     } catch (err) {
@@ -485,6 +554,19 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenProfile, onGoH
     message = 'Settings saved.',
   ) => {
     await saveSettings(partial);
+    if (authUser && isRealtimeDbConfigured()) {
+      if (partial.profileVisibility) {
+        await updateRealtimeUserProfileVisibility(authUser.uid, partial.profileVisibility).catch(
+          () => {},
+        );
+      }
+      if (typeof partial.allowFriendRequests === 'boolean') {
+        await updateRealtimeUserAllowFriendRequests(
+          authUser.uid,
+          partial.allowFriendRequests,
+        ).catch(() => {});
+      }
+    }
     setToggleNotice(message);
   };
 
@@ -770,6 +852,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenProfile, onGoH
             {/* Compact Profile Summary */}
             <div className="border border-neutral-900 rounded-xl bg-neutral-950 p-4 flex items-center gap-3.5 min-w-0">
               <Avatar
+                userId={authUser?.uid}
                 mediaId={profile.avatarMediaId}
                 remoteUrl={profile.avatarRemoteUrl}
                 name={profile.displayName}
@@ -787,6 +870,15 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenProfile, onGoH
                   </div>
                 )}
               </div>
+              {onOpenProfile && (
+                <button
+                  type="button"
+                  onClick={() => onOpenProfile(authUser?.uid || profile.id)}
+                  className="min-h-[36px] px-3 py-1.5 rounded-lg border border-neutral-800 bg-black text-xs font-medium text-neutral-200 hover:bg-neutral-900 hover:text-white transition-colors shrink-0"
+                >
+                  View Profile
+                </button>
+              )}
             </div>
 
             {/* Clean Click-to-Open Options List */}
@@ -1019,6 +1111,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenProfile, onGoH
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                       <div className="flex items-center gap-3 min-w-0">
                         <Avatar
+                          userId={authUser.uid}
                           mediaId={profile.avatarMediaId}
                           remoteUrl={authUser.photoURL || profile.avatarRemoteUrl || null}
                           name={authUser.displayName}
@@ -1935,6 +2028,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenProfile, onGoH
             <section className="border border-neutral-900 rounded-xl bg-neutral-950 p-5 sm:p-6 space-y-5 flex flex-col items-center text-center">
               <div className="relative">
                 <Avatar
+                  userId={authUser?.uid}
                   mediaId={profile.avatarMediaId}
                   remoteUrl={profile.avatarRemoteUrl}
                   previewSrc={avatarPreview || null}
@@ -1954,8 +2048,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenProfile, onGoH
               <div className="space-y-1">
                 <div className="text-sm font-semibold text-white">{profile.displayName}</div>
                 <p className="text-xs text-neutral-500 max-w-xs">
-                  Upload a JPEG, PNG, WebP, or GIF image up to 10 MB. Custom photos stay saved on
-                  this device.
+                  Upload a JPEG, PNG, WebP, or GIF image up to 10 MB. Your photo updates automatically
+                  everywhere across your account.
                 </p>
               </div>
 
@@ -2004,7 +2098,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenProfile, onGoH
                   </button>
                 )}
 
-                {(avatarPreview || profile.avatarMediaId) && (
+                {(avatarPreview || profile.avatarMediaId || profile.avatarRemoteUrl || liveSelfUser?.hasAvatar) && (
                   <button
                     type="button"
                     disabled={removingAvatar || savingAvatar}
@@ -2057,8 +2151,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenProfile, onGoH
 
               <div className="p-4 sm:p-5 space-y-4">
                 <p className="text-xs text-neutral-500">
-                  Upload a JPEG, PNG, WebP, or GIF cover image up to 10 MB. It is saved locally on
-                  this device.
+                  Upload a JPEG, PNG, WebP, or GIF cover image up to 10 MB. It syncs automatically
+                  with your account profile according to your profile visibility setting.
                 </p>
 
                 {coverError && (
@@ -2106,7 +2200,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onOpenProfile, onGoH
                     </button>
                   )}
 
-                  {(coverPreview || profile.coverMediaId) && (
+                  {(coverPreview || profile.coverMediaId || liveSelfUser?.hasCover) && (
                     <button
                       type="button"
                       disabled={removingCover || savingCover}

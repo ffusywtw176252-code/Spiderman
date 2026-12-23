@@ -12,12 +12,14 @@ import {
 } from 'firebase/database';
 import { firebaseConfig } from './firebaseConfig.ts';
 import { getSharedRtdb } from './firebaseRtdb.ts';
-import { base64ChunksToBlob, decryptChunkedBlob } from './mediaCrypto.ts';
+import { base64ChunksToBlob, blobToBase64Chunks, decryptChunkedBlob, MAX_RTDB_PHOTO_BYTES } from './mediaCrypto.ts';
 import { sanitizeMusicAttachmentForRtdb } from './musicApi.ts';
 import { resolvePostPrivacy } from './postPrivacy.ts';
 import type {
   PostPrivacy,
   PostStorageBucket,
+  ProfileVisibility,
+  ReactionType,
   RealtimeCommentRecord,
   RealtimeConversationMeta,
   RealtimeFriend,
@@ -25,7 +27,10 @@ import type {
   RealtimeMessageRecord,
   RealtimePendingInboxItem,
   RealtimePostRecord,
+  RealtimeReactionRecord,
+  RealtimeUserMediaRecord,
   RealtimeUserProfile,
+  RealtimeUserProfileDetails,
 } from './types.ts';
 
 export class MediaPayloadMissingError extends Error {
@@ -101,6 +106,7 @@ export async function upsertRealtimeUserProfile(params: {
   username: string;
   email?: string;
   bio: string;
+  location?: string;
   photoURL?: string;
   createdAt?: number;
   strictUsername?: boolean;
@@ -131,20 +137,43 @@ export async function upsertRealtimeUserProfile(params: {
 
   const now = Date.now();
   const safeEmail = (params.email ?? existing?.email ?? '').trim().toLowerCase().slice(0, 160);
+  const nextBio = (params.bio !== undefined ? params.bio : existing?.bio || '').trim().slice(0, 320);
+  const nextLocation = (params.location !== undefined ? params.location : existing?.location || '')
+    .trim()
+    .slice(0, 80);
+
   const record: RealtimeUserProfile = {
     uid: params.uid,
     displayName: safeDisplayName,
     username: finalUsername,
     searchName: safeDisplayName.toLowerCase(),
     ...(safeEmail ? { email: safeEmail } : {}),
-    bio: (params.bio || existing?.bio || '').trim().slice(0, 320),
+    bio: nextBio,
+    ...(nextLocation ? { location: nextLocation } : {}),
     photoURL: safeHttpsPhoto(params.photoURL ?? existing?.photoURL ?? ''),
+    ...(existing?.hasAvatar !== undefined ? { hasAvatar: existing.hasAvatar } : {}),
+    ...(existing?.avatarVersion !== undefined ? { avatarVersion: existing.avatarVersion } : {}),
+    ...(existing?.hasCover !== undefined ? { hasCover: existing.hasCover } : {}),
+    ...(existing?.coverVersion !== undefined ? { coverVersion: existing.coverVersion } : {}),
+    ...(existing?.profileVisibility ? { profileVisibility: existing.profileVisibility } : {}),
+    ...(existing?.allowFriendRequests !== undefined
+      ? { allowFriendRequests: existing.allowFriendRequests }
+      : {}),
+    ...(existing?.postPrivacy ? { postPrivacy: existing.postPrivacy } : {}),
+    ...(existing?.profileTheme ? { profileTheme: existing.profileTheme } : {}),
     createdAt: existing?.createdAt ?? params.createdAt ?? now,
+    updatedAt: now,
+  };
+
+  const detailsRecord: RealtimeUserProfileDetails = {
+    bio: nextBio,
+    location: nextLocation,
     updatedAt: now,
   };
 
   const updates: Record<string, unknown> = {
     [`users/${params.uid}`]: record,
+    [`userProfileDetails/${params.uid}`]: detailsRecord,
     [`usernames/${finalUsername}`]: params.uid,
   };
   if (existing?.username && existing.username !== finalUsername) {
@@ -301,10 +330,11 @@ export async function sendRealtimeFriendRequest(fromUid: string, toUid: string):
     throw new Error('Cannot send a friend request to yourself.');
   }
 
-  const [existingFriendSnap, existingOutSnap, existingInSnap] = await Promise.all([
+  const [existingFriendSnap, existingOutSnap, existingInSnap, allowReqSnap] = await Promise.all([
     get(ref(db, `friends/${fromUid}/${toUid}`)),
     get(ref(db, `sentFriendRequests/${fromUid}/${toUid}`)),
     get(ref(db, `friendRequests/${fromUid}/${toUid}`)),
+    get(ref(db, `users/${toUid}/allowFriendRequests`)).catch(() => null),
   ]);
 
   if (existingFriendSnap.exists()) {
@@ -315,6 +345,9 @@ export async function sendRealtimeFriendRequest(fromUid: string, toUid: string):
   }
   if (existingInSnap.exists() && existingInSnap.val()?.status === 'pending') {
     throw new Error('This person already sent you a friend request.');
+  }
+  if (allowReqSnap && allowReqSnap.exists() && allowReqSnap.val() === false) {
+    throw new Error('This user is not accepting friend requests right now.');
   }
 
   const now = Date.now();
@@ -829,6 +862,75 @@ export async function deleteRealtimePostComment(
 }
 
 // ---------------------------------------------------------------------------
+// Post Reactions (7 Reactions, One Per User Per Post, Owner-Only Writes)
+// ---------------------------------------------------------------------------
+
+export function subscribePostReactions(
+  postAuthorId: string,
+  postId: string,
+  onUpdate: (reactions: RealtimeReactionRecord[]) => void,
+  onError?: (err: unknown) => void,
+): () => void {
+  const db = getRtdb();
+  if (!db || !postAuthorId || !postId) {
+    onUpdate([]);
+    return () => {};
+  }
+  const reactionsRef = ref(db, `postReactions/${postAuthorId}/${postId}`);
+  return onValue(
+    reactionsRef,
+    (snap) => {
+      if (!snap.exists()) {
+        onUpdate([]);
+        return;
+      }
+      const raw = snap.val() as Record<string, RealtimeReactionRecord>;
+      const list = Object.values(raw || {})
+        .filter((r) => Boolean(r && r.uid && r.type))
+        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+      onUpdate(list);
+    },
+    (err) => onError?.(err),
+  );
+}
+
+export async function setRealtimePostReaction(params: {
+  postAuthorId: string;
+  postId: string;
+  uid: string;
+  type: ReactionType;
+  displayName: string;
+  username: string;
+  photoURL?: string | null;
+  existingCreatedAt?: number | null;
+}): Promise<RealtimeReactionRecord> {
+  const db = getRtdb();
+  if (!db) throw new Error('Database is not configured.');
+  const now = Date.now();
+  const record: RealtimeReactionRecord = {
+    uid: params.uid,
+    type: params.type,
+    displayName: params.displayName.trim().slice(0, 60) || 'Member',
+    username: params.username.trim().toLowerCase().slice(0, 40) || 'member',
+    photoURL: safeHttpsPhoto(params.photoURL || ''),
+    createdAt: params.existingCreatedAt || now,
+    updatedAt: now,
+  };
+  await set(ref(db, `postReactions/${params.postAuthorId}/${params.postId}/${params.uid}`), record);
+  return record;
+}
+
+export async function removeRealtimePostReaction(
+  postAuthorId: string,
+  postId: string,
+  uid: string,
+): Promise<void> {
+  const db = getRtdb();
+  if (!db) throw new Error('Database is not configured.');
+  await remove(ref(db, `postReactions/${postAuthorId}/${postId}/${uid}`));
+}
+
+// ---------------------------------------------------------------------------
 // Home Feed Posts (Privacy-Enforced Buckets: public / friends / only_me / legacy)
 // ---------------------------------------------------------------------------
 
@@ -1069,8 +1171,9 @@ export async function deleteRealtimePost(params: {
     [postPath]: null,
     [mediaBasePath]: null,
   });
-  // Clean up comments AFTER the post node is removed so RTDB rules verify post absence
+  // Clean up comments and reactions AFTER the post node is removed so RTDB rules verify post absence
   await remove(ref(db, `postComments/${params.authorId}/${params.postId}`)).catch(() => {});
+  await remove(ref(db, `postReactions/${params.authorId}/${params.postId}`)).catch(() => {});
 }
 
 /**
@@ -1451,3 +1554,322 @@ export async function isRealtimeFriend(myUid: string, otherUid: string): Promise
     return false;
   }
 }
+
+// ---------------------------------------------------------------------------
+// User Profile Photos, Cover Photos, Visibility & Mutual Friends
+// ---------------------------------------------------------------------------
+
+async function compressProfileImage(
+  file: File,
+  maxDim: number,
+  targetBytes: number,
+): Promise<Blob> {
+  if (file.type === 'image/gif') {
+    if (file.size <= Math.min(targetBytes, MAX_RTDB_PHOTO_BYTES)) return file;
+    throw new Error('This GIF is too large. Please choose a smaller image (under 1 MB).');
+  }
+
+  const presets: Array<{ dim: number; quality: number; type: 'image/webp' | 'image/jpeg' }> = [
+    { dim: maxDim, quality: 0.82, type: 'image/webp' },
+    { dim: Math.round(maxDim * 0.8), quality: 0.74, type: 'image/webp' },
+    { dim: Math.round(maxDim * 0.65), quality: 0.68, type: 'image/jpeg' },
+    { dim: Math.round(maxDim * 0.5), quality: 0.6, type: 'image/jpeg' },
+  ];
+
+  const bitmapUrl = URL.createObjectURL(file);
+  let bestBlob: Blob | null = null;
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('Could not read the selected image.'));
+      el.src = bitmapUrl;
+    });
+
+    for (const preset of presets) {
+      let width = img.naturalWidth || img.width;
+      let height = img.naturalHeight || img.height;
+      if (width > height && width > preset.dim) {
+        height = Math.max(1, Math.round((height * preset.dim) / width));
+        width = preset.dim;
+      } else if (height >= width && height > preset.dim) {
+        width = Math.max(1, Math.round((width * preset.dim) / height));
+        height = preset.dim;
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) continue;
+      ctx.drawImage(img, 0, 0, width, height);
+
+      const candidate = await new Promise<Blob | null>((resolve) => {
+        canvas.toBlob((b) => resolve(b), preset.type, preset.quality);
+      });
+
+      if (candidate && candidate.size > 0) {
+        if (!bestBlob || candidate.size < bestBlob.size) {
+          bestBlob = candidate;
+        }
+        if (candidate.size <= targetBytes) {
+          return candidate;
+        }
+      }
+    }
+  } finally {
+    URL.revokeObjectURL(bitmapUrl);
+  }
+
+  const finalBlob = bestBlob || file;
+  if (finalBlob.size > MAX_RTDB_PHOTO_BYTES) {
+    throw new Error('This image is too large to upload. Please choose a smaller photo.');
+  }
+  return finalBlob;
+}
+
+export async function uploadUserAvatar(
+  uid: string,
+  file: File,
+): Promise<{ version: number; mimeType: string; size: number }> {
+  const db = getRtdb();
+  if (!db) throw new Error('Database is not configured.');
+  if (!uid) throw new Error('You must be signed in to upload a profile photo.');
+
+  const compressed = await compressProfileImage(file, 480, 260_000);
+  const { chunks, originalSize, mimeType } = await blobToBase64Chunks(compressed);
+  if (chunks.length > 10) {
+    throw new Error('Profile photo is too large. Please choose a smaller image.');
+  }
+
+  const now = Date.now();
+  const chunksMap: Record<string, string> = {};
+  chunks.forEach((chunk, index) => {
+    chunksMap[String(index)] = chunk;
+  });
+
+  const mediaRecord: RealtimeUserMediaRecord & { chunks: Record<string, string> } = {
+    mimeType:
+      mimeType === 'image/jpeg' || mimeType === 'image/png' || mimeType === 'image/gif'
+        ? mimeType
+        : 'image/webp',
+    size: originalSize,
+    chunkCount: chunks.length,
+    version: now,
+    updatedAt: now,
+    chunks: chunksMap,
+  };
+
+  await update(ref(db), {
+    [`userAvatars/${uid}`]: mediaRecord,
+    [`users/${uid}/hasAvatar`]: true,
+    [`users/${uid}/avatarVersion`]: now,
+    [`users/${uid}/updatedAt`]: now,
+  });
+
+  return { version: now, mimeType: mediaRecord.mimeType, size: originalSize };
+}
+
+export async function removeUserAvatar(uid: string): Promise<void> {
+  const db = getRtdb();
+  if (!db || !uid) return;
+  const now = Date.now();
+  await update(ref(db), {
+    [`userAvatars/${uid}`]: null,
+    [`users/${uid}/hasAvatar`]: false,
+    [`users/${uid}/avatarVersion`]: now,
+    [`users/${uid}/photoURL`]: '',
+    [`users/${uid}/updatedAt`]: now,
+  });
+}
+
+export async function downloadUserAvatarBlob(
+  uid: string,
+): Promise<{ blob: Blob; version: number } | null> {
+  const db = getRtdb();
+  if (!db || !uid) return null;
+  try {
+    const snap = await get(ref(db, `userAvatars/${uid}`));
+    if (!snap.exists()) return null;
+    const data = snap.val() as RealtimeUserMediaRecord & { chunks?: Record<string, string> | string[] };
+    const count = Number(data?.chunkCount || 0);
+    if (!data?.chunks || count < 1) return null;
+    const list: string[] = [];
+    for (let i = 0; i < count; i += 1) {
+      const piece = Array.isArray(data.chunks) ? data.chunks[i] : data.chunks[String(i)];
+      if (typeof piece !== 'string') return null;
+      list.push(piece);
+    }
+    const blob = base64ChunksToBlob(list, data.mimeType || 'image/webp');
+    return { blob, version: Number(data.version || data.updatedAt || 0) };
+  } catch {
+    return null;
+  }
+}
+
+export async function uploadUserCover(
+  uid: string,
+  file: File,
+): Promise<{ version: number; mimeType: string; size: number }> {
+  const db = getRtdb();
+  if (!db) throw new Error('Database is not configured.');
+  if (!uid) throw new Error('You must be signed in to upload a cover photo.');
+
+  const compressed = await compressProfileImage(file, 1280, 620_000);
+  const { chunks, originalSize, mimeType } = await blobToBase64Chunks(compressed);
+  if (chunks.length > 10) {
+    throw new Error('Cover photo is too large. Please choose a smaller image.');
+  }
+
+  const now = Date.now();
+  const chunksMap: Record<string, string> = {};
+  chunks.forEach((chunk, index) => {
+    chunksMap[String(index)] = chunk;
+  });
+
+  const mediaRecord: RealtimeUserMediaRecord & { chunks: Record<string, string> } = {
+    mimeType:
+      mimeType === 'image/jpeg' || mimeType === 'image/png' || mimeType === 'image/gif'
+        ? mimeType
+        : 'image/webp',
+    size: originalSize,
+    chunkCount: chunks.length,
+    version: now,
+    updatedAt: now,
+    chunks: chunksMap,
+  };
+
+  await update(ref(db), {
+    [`userCovers/${uid}`]: mediaRecord,
+    [`users/${uid}/hasCover`]: true,
+    [`users/${uid}/coverVersion`]: now,
+    [`users/${uid}/updatedAt`]: now,
+  });
+
+  return { version: now, mimeType: mediaRecord.mimeType, size: originalSize };
+}
+
+export async function removeUserCover(uid: string): Promise<void> {
+  const db = getRtdb();
+  if (!db || !uid) return;
+  const now = Date.now();
+  await update(ref(db), {
+    [`userCovers/${uid}`]: null,
+    [`users/${uid}/hasCover`]: false,
+    [`users/${uid}/coverVersion`]: now,
+    [`users/${uid}/updatedAt`]: now,
+  });
+}
+
+export async function downloadUserCoverBlob(
+  uid: string,
+): Promise<{ blob: Blob; version: number } | null> {
+  const db = getRtdb();
+  if (!db || !uid) return null;
+  try {
+    const snap = await get(ref(db, `userCovers/${uid}`));
+    if (!snap.exists()) return null;
+    const data = snap.val() as RealtimeUserMediaRecord & { chunks?: Record<string, string> | string[] };
+    const count = Number(data?.chunkCount || 0);
+    if (!data?.chunks || count < 1) return null;
+    const list: string[] = [];
+    for (let i = 0; i < count; i += 1) {
+      const piece = Array.isArray(data.chunks) ? data.chunks[i] : data.chunks[String(i)];
+      if (typeof piece !== 'string') return null;
+      list.push(piece);
+    }
+    const blob = base64ChunksToBlob(list, data.mimeType || 'image/webp');
+    return { blob, version: Number(data.version || data.updatedAt || 0) };
+  } catch {
+    return null;
+  }
+}
+
+export async function updateRealtimeUserProfileVisibility(
+  uid: string,
+  profileVisibility: ProfileVisibility,
+): Promise<void> {
+  const db = getRtdb();
+  if (!db || !uid) return;
+  await update(ref(db, `users/${uid}`), {
+    profileVisibility,
+    updatedAt: Date.now(),
+  });
+}
+
+export async function updateRealtimeUserAllowFriendRequests(
+  uid: string,
+  allowFriendRequests: boolean,
+): Promise<void> {
+  const db = getRtdb();
+  if (!db || !uid) return;
+  await update(ref(db, `users/${uid}`), {
+    allowFriendRequests,
+    updatedAt: Date.now(),
+  });
+}
+
+export async function fetchRealtimeUserPrivacySettings(uid: string): Promise<{
+  postPrivacy: PostPrivacy | null;
+  profileVisibility: ProfileVisibility | null;
+  allowFriendRequests: boolean | null;
+}> {
+  const db = getRtdb();
+  if (!db || !uid) {
+    return { postPrivacy: null, profileVisibility: null, allowFriendRequests: null };
+  }
+  try {
+    const [postSnap, visSnap, reqSnap] = await Promise.all([
+      get(ref(db, `users/${uid}/postPrivacy`)),
+      get(ref(db, `users/${uid}/profileVisibility`)),
+      get(ref(db, `users/${uid}/allowFriendRequests`)),
+    ]);
+    const pp = postSnap.val();
+    const pv = visSnap.val();
+    const ar = reqSnap.val();
+    return {
+      postPrivacy: pp === 'public' || pp === 'friends' || pp === 'only_me' ? pp : null,
+      profileVisibility: pv === 'public' || pv === 'friends' || pv === 'private' ? pv : null,
+      allowFriendRequests: typeof ar === 'boolean' ? ar : null,
+    };
+  } catch {
+    return { postPrivacy: null, profileVisibility: null, allowFriendRequests: null };
+  }
+}
+
+export async function getRealtimeUserProfileDetails(
+  uid: string,
+): Promise<RealtimeUserProfileDetails | null> {
+  const db = getRtdb();
+  if (!db || !uid) return null;
+  try {
+    const snap = await get(ref(db, `userProfileDetails/${uid}`));
+    return snap.exists() ? (snap.val() as RealtimeUserProfileDetails) : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getMutualFriendUids(
+  myUid: string,
+  targetUid: string,
+  myFriendUids: string[],
+): Promise<string[]> {
+  const db = getRtdb();
+  if (!db || !myUid || !targetUid || myUid === targetUid || myFriendUids.length === 0) {
+    return [];
+  }
+  const candidates = myFriendUids.filter((id) => id && id !== myUid && id !== targetUid).slice(0, 40);
+  const results = await Promise.all(
+    candidates.map(async (fUid) => {
+      try {
+        const snap = await get(ref(db, `friends/${targetUid}/${fUid}`));
+        return snap.exists() ? fUid : null;
+      } catch {
+        return null;
+      }
+    }),
+  );
+  return results.filter((id): id is string => Boolean(id));
+}
+

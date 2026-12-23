@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
+import { useLiveUser } from '../contexts/UserDirectoryContext.tsx';
 import { getMediaObjectUrl } from '../lib/localDb.ts';
 
 interface AvatarProps {
+  userId?: string | null;
   mediaId?: string | null;
   remoteUrl?: string | null;
   previewSrc?: string | null;
@@ -19,6 +21,7 @@ const SIZE_CLASSES: Record<NonNullable<AvatarProps['size']>, string> = {
 };
 
 export const Avatar: React.FC<AvatarProps> = ({
+  userId,
   mediaId,
   remoteUrl,
   previewSrc,
@@ -26,7 +29,8 @@ export const Avatar: React.FC<AvatarProps> = ({
   size = 'md',
   className = '',
 }) => {
-  const [src, setSrc] = useState<string | null>(previewSrc || remoteUrl || null);
+  const { user: liveUser, avatarUrl: liveAvatarUrl, isLoaded: isLiveLoaded } = useLiveUser(userId);
+  const [localSrc, setLocalSrc] = useState<string | null>(previewSrc || remoteUrl || null);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -34,14 +38,14 @@ export const Avatar: React.FC<AvatarProps> = ({
     setFailed(false);
 
     if (previewSrc) {
-      setSrc(previewSrc);
+      setLocalSrc(previewSrc);
       return () => {
         active = false;
       };
     }
 
     if (!mediaId) {
-      setSrc(remoteUrl || null);
+      setLocalSrc(remoteUrl || null);
       return () => {
         active = false;
       };
@@ -49,10 +53,10 @@ export const Avatar: React.FC<AvatarProps> = ({
 
     void getMediaObjectUrl(mediaId)
       .then((url) => {
-        if (active) setSrc(url || remoteUrl || null);
+        if (active) setLocalSrc(url || remoteUrl || null);
       })
       .catch(() => {
-        if (active) setSrc(remoteUrl || null);
+        if (active) setLocalSrc(remoteUrl || null);
       });
 
     return () => {
@@ -60,8 +64,30 @@ export const Avatar: React.FC<AvatarProps> = ({
     };
   }, [mediaId, remoteUrl, previewSrc]);
 
-  const initials = (name || '?')
-    .trim()
+  // If RTDB user is loaded, always trust the live user record (never leak stale remoteUrl snapshots)
+  const effectiveName = (liveUser?.displayName || name || '?').trim();
+  let resolvedSrc: string | null = null;
+  if (previewSrc) {
+    resolvedSrc = previewSrc;
+  } else if (userId && isLiveLoaded) {
+    if (liveUser?.hasAvatar === true) {
+      resolvedSrc = liveAvatarUrl || (mediaId ? localSrc : null);
+    } else if (liveUser?.photoURL) {
+      resolvedSrc = liveUser.photoURL;
+    } else {
+      resolvedSrc = null;
+    }
+  } else if (liveAvatarUrl) {
+    resolvedSrc = liveAvatarUrl;
+  } else {
+    resolvedSrc = localSrc;
+  }
+
+  useEffect(() => {
+    setFailed(false);
+  }, [resolvedSrc]);
+
+  const initials = effectiveName
     .split(/\s+/)
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() || '')
@@ -71,10 +97,10 @@ export const Avatar: React.FC<AvatarProps> = ({
     <div
       className={`relative rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center overflow-hidden shrink-0 ${SIZE_CLASSES[size]} ${className}`}
     >
-      {src && !failed ? (
+      {resolvedSrc && !failed ? (
         <img
-          src={src}
-          alt={name}
+          src={resolvedSrc}
+          alt={effectiveName}
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}

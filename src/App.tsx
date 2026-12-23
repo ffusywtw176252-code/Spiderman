@@ -3,6 +3,7 @@ import { Home, Loader2, MessageCircle, Settings, Users } from 'lucide-react';
 import brandMarkImg from './assets/images/spiderman_brand_mark_1797947431196.jpg';
 import { LocalAppProvider, useLocalApp } from './contexts/LocalAppContext.tsx';
 import { PlatformProvider, usePlatform } from './contexts/PlatformContext.tsx';
+import { UserDirectoryProvider } from './contexts/UserDirectoryContext.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { SignInScreen } from './components/SignInScreen.tsx';
 import { FeedView } from './components/FeedView.tsx';
@@ -31,6 +32,7 @@ const AppShell: React.FC = () => {
   } = useLocalApp();
   const { isSuperAdmin, getBadge, mySuspension } = usePlatform();
   const [activeTab, setActiveTab] = useState<AppTab>('home');
+  const [settingsInitialSection, setSettingsInitialSection] = useState<string | null>(null);
   const [viewingProfileId, setViewingProfileId] = useState<string | null>(null);
   const [chatPeerId, setChatPeerId] = useState<string | null>(null);
 
@@ -173,6 +175,7 @@ const AppShell: React.FC = () => {
             className="w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-xl hover:bg-neutral-950 border-t border-neutral-900 transition-colors text-left"
           >
             <Avatar
+              userId={authUser?.uid}
               mediaId={profile.avatarMediaId}
               remoteUrl={profile.avatarRemoteUrl}
               name={profile.displayName}
@@ -232,6 +235,8 @@ const AppShell: React.FC = () => {
 
           {activeTab === 'settings' && (
             <SettingsView
+              initialSection={settingsInitialSection}
+              onConsumedInitialSection={() => setSettingsInitialSection(null)}
               onOpenProfile={(id) => setViewingProfileId(id)}
               onGoHome={() => setActiveTab('home')}
             />
@@ -276,6 +281,12 @@ const AppShell: React.FC = () => {
           currentProfile={profile}
           onClose={() => setViewingProfileId(null)}
           onMessagePeer={openMessageWithPeer}
+          onOpenProfile={(id) => setViewingProfileId(id)}
+          onEditProfile={() => {
+            setViewingProfileId(null);
+            setSettingsInitialSection('profile_edit');
+            setActiveTab('settings');
+          }}
           onChanged={() => {
             void refreshIncomingCount();
           }}
@@ -291,7 +302,9 @@ export default function App() {
     <ErrorBoundary>
       <LocalAppProvider>
         <PlatformProvider>
-          <AppShell />
+          <UserDirectoryProvider>
+            <AppShell />
+          </UserDirectoryProvider>
         </PlatformProvider>
       </LocalAppProvider>
     </ErrorBoundary>
