@@ -13,6 +13,9 @@ import type {
   LocalSettings,
   MediaKind,
   MessageType,
+  PostMusicAttachment,
+  PostPrivacy,
+  PostStorageBucket,
 } from './types.ts';
 import { extractErrorMessage, generateId } from './utils.ts';
 import { buildLinkPreview, compressImage, extractFirstSafeUrl, sanitizeSafeHttpUrl } from './validation.ts';
@@ -310,6 +313,7 @@ export async function ensureLocalInitialized(): Promise<{
     key: 'app_settings',
     selfProfileId: profile.id,
     profileVisibility: 'friends',
+    postPrivacy: 'friends',
     allowFriendRequests: true,
     showActivityStatus: false,
     notificationsEnabled: false,
@@ -499,20 +503,47 @@ export async function listPosts(authorId?: string): Promise<LocalPost[]> {
 }
 
 export async function createPost(params: {
+  id?: string;
   author: LocalProfile;
-  content: string;
+  title?: string;
+  description?: string;
+  content?: string;
   mediaFile?: File | null;
+  mediaBlob?: Blob | null;
+  mediaIdOverride?: string | null;
+  authorPhotoURL?: string | null;
+  privacy?: PostPrivacy;
+  storageBucket?: PostStorageBucket;
+  music?: PostMusicAttachment | null;
+  remoteSynced?: boolean;
 }): Promise<LocalPost> {
-  const mediaId = params.mediaFile ? await saveMediaBlob(params.mediaFile, 'post') : null;
+  const postId = params.id || generateId('post');
+  let mediaId: string | null = null;
+  if (params.mediaIdOverride && params.mediaBlob) {
+    mediaId = await saveDeterministicMediaBlob(params.mediaIdOverride, params.mediaBlob, 'post');
+  } else if (params.mediaFile) {
+    mediaId = await saveMediaBlob(params.mediaFile, 'post');
+  }
+  const cleanTitle = (params.title || '').trim();
+  const cleanDescription = (params.description || '').trim();
+  const cleanContent = (params.content ?? cleanDescription).trim();
+  const privacy: PostPrivacy = params.privacy || 'friends';
   const now = Date.now();
   const post: LocalPost = {
-    id: generateId('post'),
+    id: postId,
     authorId: params.author.id,
     authorName: params.author.displayName,
     authorUsername: params.author.username,
     authorAvatarMediaId: params.author.avatarMediaId,
-    content: params.content.trim(),
+    authorPhotoURL: params.authorPhotoURL ?? params.author.avatarRemoteUrl ?? null,
+    title: cleanTitle,
+    description: cleanDescription,
+    content: cleanContent,
     mediaId,
+    privacy,
+    storageBucket: params.storageBucket || privacy,
+    music: params.music ?? null,
+    remoteSynced: Boolean(params.remoteSynced),
     isLiked: false,
     likesCount: 0,
     commentsCount: 0,
@@ -524,12 +555,48 @@ export async function createPost(params: {
   return post;
 }
 
-export async function updatePost(postId: string, content: string): Promise<LocalPost> {
+export async function upsertSyncedPost(post: LocalPost): Promise<LocalPost> {
+  const existing = await txGet<LocalPost>(STORE_POSTS, post.id);
+  const merged: LocalPost = {
+    ...existing,
+    ...post,
+    mediaId: post.mediaId || existing?.mediaId || null,
+    privacy: post.privacy ?? existing?.privacy,
+    storageBucket: post.storageBucket ?? existing?.storageBucket,
+    music: post.music !== undefined ? post.music : (existing?.music ?? null),
+    isLiked: existing?.isLiked ?? post.isLiked ?? false,
+    likesCount: existing?.likesCount ?? post.likesCount ?? 0,
+    commentsCount: existing?.commentsCount ?? post.commentsCount ?? 0,
+  };
+  await txPut(STORE_POSTS, merged);
+  return merged;
+}
+
+export async function updatePost(
+  postId: string,
+  updates: string | { title?: string; description?: string; content?: string },
+): Promise<LocalPost> {
   const existing = await txGet<LocalPost>(STORE_POSTS, postId);
   if (!existing) throw new LocalStorageError('Post not found.');
+
+  const patch =
+    typeof updates === 'string'
+      ? { content: updates.trim(), description: existing.mediaId ? updates.trim() : existing.description }
+      : {
+          title: updates.title !== undefined ? updates.title.trim() : existing.title,
+          description:
+            updates.description !== undefined ? updates.description.trim() : existing.description,
+          content:
+            updates.content !== undefined
+              ? updates.content.trim()
+              : updates.description !== undefined
+                ? updates.description.trim()
+                : existing.content,
+        };
+
   const updated: LocalPost = {
     ...existing,
-    content: content.trim(),
+    ...patch,
     updatedAt: Date.now(),
   };
   await txPut(STORE_POSTS, updated);
@@ -908,6 +975,34 @@ const DELIVERY_RANK: Record<string, number> = {
 
 export async function upsertSyncedMessage(msg: LocalMessage): Promise<LocalMessage> {
   const existing = await txGet<LocalMessage>(STORE_MESSAGES, msg.id);
+
+  // If the message was deleted for everyone, wipe content and cached local media immediately
+  if (msg.deletedForEveryone) {
+    if (existing?.mediaId) {
+      await deleteMediaBlob(existing.mediaId).catch(() => {});
+    }
+    const wiped: LocalMessage = {
+      ...existing,
+      ...msg,
+      text: '',
+      linkUrl: null,
+      linkHost: null,
+      linkTitle: null,
+      mediaId: null,
+      audioDurationSec: null,
+      errorReason: null,
+      deletedForEveryone: true,
+      deletedAt: msg.deletedAt ?? existing?.deletedAt ?? Date.now(),
+      deletedBy: msg.deletedBy ?? existing?.deletedBy ?? null,
+      deliveryStatus: msg.deliveryStatus || existing?.deliveryStatus || 'sent',
+      remoteSynced: Boolean(existing?.remoteSynced || msg.remoteSynced),
+      deliveredAt: msg.deliveredAt ?? existing?.deliveredAt ?? null,
+      readAt: msg.readAt ?? existing?.readAt ?? null,
+    };
+    await txPut(STORE_MESSAGES, wiped);
+    return wiped;
+  }
+
   const mergedMediaId = existing?.mediaId || msg.mediaId || null;
 
   let mergedStatus = msg.deliveryStatus || existing?.deliveryStatus || 'sent';
@@ -923,6 +1018,11 @@ export async function upsertSyncedMessage(msg: LocalMessage): Promise<LocalMessa
     ...existing,
     ...msg,
     mediaId: mergedMediaId,
+    forwarded: Boolean(msg.forwarded ?? existing?.forwarded),
+    forwardedFrom: msg.forwardedFrom ?? existing?.forwardedFrom ?? null,
+    deletedForEveryone: Boolean(existing?.deletedForEveryone || msg.deletedForEveryone),
+    deletedAt: msg.deletedAt ?? existing?.deletedAt ?? null,
+    deletedBy: msg.deletedBy ?? existing?.deletedBy ?? null,
     deliveryStatus: mergedStatus,
     remoteSynced: Boolean(existing?.remoteSynced || msg.remoteSynced),
     deliveredAt: msg.deliveredAt ?? existing?.deliveredAt ?? null,
@@ -932,6 +1032,34 @@ export async function upsertSyncedMessage(msg: LocalMessage): Promise<LocalMessa
 
   await txPut(STORE_MESSAGES, next);
   return next;
+}
+
+export async function markLocalMessageDeletedForEveryone(
+  msgId: string,
+  deletedBy: string,
+  deletedAt = Date.now(),
+): Promise<LocalMessage | null> {
+  const existing = await txGet<LocalMessage>(STORE_MESSAGES, msgId);
+  if (!existing) return null;
+  if (existing.mediaId) {
+    await deleteMediaBlob(existing.mediaId).catch(() => {});
+  }
+  const wiped: LocalMessage = {
+    ...existing,
+    text: '',
+    linkUrl: null,
+    linkHost: null,
+    linkTitle: null,
+    mediaId: null,
+    audioDurationSec: null,
+    errorReason: null,
+    deletedForEveryone: true,
+    deletedAt,
+    deletedBy,
+  };
+  await txPut(STORE_MESSAGES, wiped);
+  broadcastUpdate('messages');
+  return wiped;
 }
 
 export async function updateMessageDelivery(
@@ -1046,6 +1174,7 @@ export async function clearAllLocalData(): Promise<{
     key: 'app_settings',
     selfProfileId: SELF_ID,
     profileVisibility: 'friends',
+    postPrivacy: 'friends',
     allowFriendRequests: true,
     showActivityStatus: false,
     notificationsEnabled: false,

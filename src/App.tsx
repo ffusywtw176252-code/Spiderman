@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Home, Loader2, MessageCircle, Settings, Users } from 'lucide-react';
 import brandMarkImg from './assets/images/spiderman_brand_mark_1797947431196.jpg';
 import { LocalAppProvider, useLocalApp } from './contexts/LocalAppContext.tsx';
+import { PlatformProvider, usePlatform } from './contexts/PlatformContext.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { SignInScreen } from './components/SignInScreen.tsx';
 import { FeedView } from './components/FeedView.tsx';
@@ -9,6 +10,7 @@ import { FriendsView } from './components/FriendsView.tsx';
 import { MessagesView } from './components/MessagesView.tsx';
 import { SettingsView } from './components/SettingsView.tsx';
 import { UserProfileModal } from './components/UserProfileModal.tsx';
+import { UserBadges } from './components/UserBadges.tsx';
 import { Avatar } from './components/Avatar.tsx';
 import { PWAInstallButton } from './components/PWAInstallButton.tsx';
 import { PWAUpdateBanner } from './components/PWAUpdateBanner.tsx';
@@ -25,7 +27,9 @@ const AppShell: React.FC = () => {
     setIncomingCount,
     refreshIncomingCount,
     refreshLocalState,
+    signOut,
   } = useLocalApp();
+  const { isSuperAdmin, getBadge, mySuspension } = usePlatform();
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [viewingProfileId, setViewingProfileId] = useState<string | null>(null);
   const [chatPeerId, setChatPeerId] = useState<string | null>(null);
@@ -61,6 +65,31 @@ const AppShell: React.FC = () => {
 
   if (!authUser && !enteredApp) {
     return <SignInScreen />;
+  }
+
+  if (authUser && mySuspension?.suspended && !isSuperAdmin) {
+    return (
+      <div className="min-h-dvh bg-black text-white flex items-center justify-center p-6">
+        <div className="w-full max-w-md border border-rose-500/40 bg-neutral-950 rounded-2xl p-6 space-y-4 text-center">
+          <h1 className="text-lg font-semibold text-white">Account Suspended</h1>
+          <p className="text-sm text-neutral-300 leading-relaxed">
+            Your SPIDERMAN account has been suspended by the Super Admin.
+          </p>
+          {mySuspension.reason && (
+            <p className="text-xs text-rose-200 bg-rose-950/30 border border-rose-500/30 rounded-lg px-3 py-2">
+              Reason: {mySuspension.reason}
+            </p>
+          )}
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="min-h-[42px] px-5 py-2 text-xs font-semibold bg-white text-black rounded-lg hover:bg-neutral-200 transition-colors"
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
+    );
   }
 
   const openMessageWithPeer = (peerId: string) => {
@@ -150,7 +179,10 @@ const AppShell: React.FC = () => {
               size="sm"
             />
             <div className="min-w-0 flex-1">
-              <div className="text-xs font-semibold text-white truncate">{profile.displayName}</div>
+              <div className="text-xs font-semibold text-white truncate flex items-center gap-1">
+                <span className="truncate">{profile.displayName}</span>
+                <UserBadges badge={getBadge(authUser?.uid)} compact />
+              </div>
               <div className="text-[11px] text-neutral-500 truncate">@{profile.username}</div>
             </div>
           </button>
@@ -198,7 +230,12 @@ const AppShell: React.FC = () => {
             />
           )}
 
-          {activeTab === 'settings' && <SettingsView />}
+          {activeTab === 'settings' && (
+            <SettingsView
+              onOpenProfile={(id) => setViewingProfileId(id)}
+              onGoHome={() => setActiveTab('home')}
+            />
+          )}
         </main>
       </div>
 
@@ -253,7 +290,9 @@ export default function App() {
   return (
     <ErrorBoundary>
       <LocalAppProvider>
-        <AppShell />
+        <PlatformProvider>
+          <AppShell />
+        </PlatformProvider>
       </LocalAppProvider>
     </ErrorBoundary>
   );

@@ -2,32 +2,52 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
+  Ban,
   Check,
   CheckCheck,
   Clock,
   ExternalLink,
+  Forward,
+  Globe,
   Image as ImageIcon,
   Link2,
   Loader2,
+  Lock,
   MessageCircle,
   Mic,
+  MoreVertical,
+  Plus,
   RotateCw,
   Send,
   Square,
   Trash2,
+  Users,
   X,
 } from 'lucide-react';
 import { Avatar } from './Avatar.tsx';
 import { CachedImage } from './CachedImage.tsx';
+import { ForwardMessageModal, type ForwardPayload } from './ForwardMessageModal.tsx';
+import { GroupAvatar } from './GroupAvatar.tsx';
+import { GroupChatView } from './GroupChatView.tsx';
+import { GroupCreateModal } from './GroupCreateModal.tsx';
+import { MessageContextMenu } from './MessageContextMenu.tsx';
 import { VoiceAudioPlayer } from './VoiceAudioPlayer.tsx';
 import { useLocalApp } from '../contexts/LocalAppContext.tsx';
 import { subscribeUpdates } from '../lib/backgroundSync.ts';
 import {
+  sendGroupMessage,
+  subscribeGroupMeta,
+  subscribePublicGroups,
+  subscribeUserGroups,
+} from '../lib/groupsDb.ts';
+import {
   deleteMessage,
   getOrCreateConversation,
+  getRawMediaBlob,
   listConversationEntries,
   listFriendEntries,
   listMessages,
+  markLocalMessageDeletedForEveryone,
   sendMessage,
 } from '../lib/localDb.ts';
 import {
@@ -37,17 +57,21 @@ import {
 } from '../lib/messageSync.ts';
 import {
   acknowledgeMessageRead,
-  deleteRealtimeMessage,
+  deleteRealtimeMessageForEveryone,
   friendlyRealtimeError,
   getConversationId,
   getRealtimeUser,
+  hideMessageForMe,
   isRealtimeDbConfigured,
   subscribeConversationMessages,
   subscribeConversationMeta,
   subscribeFriends,
+  subscribeHiddenMessages,
   subscribeRealtimeUser,
 } from '../lib/realtimeDb.ts';
 import type {
+  GroupMetaRecord,
+  GroupRecord,
   LocalConversationEntry,
   LocalFriendEntry,
   LocalMessage,
@@ -56,6 +80,7 @@ import type {
   RealtimeConversationMeta,
   RealtimeFriend,
   RealtimeUserProfile,
+  UserGroupEntry,
 } from '../lib/types.ts';
 import { MAX_MESSAGE_LEN, sanitizeSafeHttpUrl, validateImageFile } from '../lib/validation.ts';
 import {
@@ -174,12 +199,80 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
   const timerRef = useRef<number | null>(null);
   const recordStartRef = useRef<number>(0);
 
+  // Top-level Message tab switcher: Direct Chats vs Groups
+  const [sectionTab, setSectionTab] = useState<'chats' | 'groups'>('chats');
+  const [userGroups, setUserGroups] = useState<UserGroupEntry[]>([]);
+  const [publicGroups, setPublicGroups] = useState<GroupRecord[]>([]);
+  const [groupMetas, setGroupMetas] = useState<Record<string, GroupMetaRecord | null>>({});
+  const [activeGroupId, setActiveGroupId] = useState<string | null>(null);
+  const [showCreateGroup, setShowCreateGroup] = useState(false);
+
+  // Per-user hidden messages (Delete for Me) & message context menu / forward modal
+  const [hiddenIds, setHiddenIds] = useState<Set<string>>(new Set());
+  const [menuMsg, setMenuMsg] = useState<LocalMessage | null>(null);
+  const [forwardPayload, setForwardPayload] = useState<ForwardPayload | null>(null);
+  const [copyToast, setCopyToast] = useState<string | null>(null);
+
   const [sending, setSending] = useState(false);
   const [retryingId, setRetryingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [mobileViewport, setMobileViewport] = useState<{ height: number; offsetTop: number } | null>(
+    null,
+  );
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
+  const longPressTimerRef = useRef<number | null>(null);
   const rtUsersRef = useRef<Record<string, RealtimeUserProfile>>({});
+
+  // Keep textarea height synced cleanly with multi-line input
+  useEffect(() => {
+    const el = textareaRef.current;
+    if (!el) return;
+    el.style.height = 'auto';
+    const nextHeight = Math.min(Math.max(el.scrollHeight, 42), 128);
+    el.style.height = `${nextHeight}px`;
+  }, [text, activeConvId]);
+
+  // Adjust mobile chat thread container cleanly when the Android/iOS soft keyboard opens
+  const hasActivePane = Boolean(activeConvId || activeGroupId);
+  useEffect(() => {
+    if (typeof window === 'undefined' || !hasActivePane) {
+      setMobileViewport(null);
+      return;
+    }
+
+    const updateViewport = () => {
+      if (window.innerWidth >= 1024) {
+        setMobileViewport(null);
+        return;
+      }
+      const vv = window.visualViewport;
+      if (vv) {
+        setMobileViewport({
+          height: Math.round(vv.height),
+          offsetTop: Math.round(vv.offsetTop),
+        });
+      } else {
+        setMobileViewport({
+          height: window.innerHeight,
+          offsetTop: 0,
+        });
+      }
+    };
+
+    updateViewport();
+    window.addEventListener('resize', updateViewport);
+    const vv = window.visualViewport;
+    vv?.addEventListener('resize', updateViewport);
+    vv?.addEventListener('scroll', updateViewport);
+
+    return () => {
+      window.removeEventListener('resize', updateViewport);
+      vv?.removeEventListener('resize', updateViewport);
+      vv?.removeEventListener('scroll', updateViewport);
+    };
+  }, [hasActivePane]);
 
   useEffect(() => {
     rtUsersRef.current = rtUsersById;
@@ -235,7 +328,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
     }
   }, []);
 
-  // Subscribe to accepted friends when signed in with Google
+  // Subscribe to accepted friends when signed in
   useEffect(() => {
     if (useRealtime && authUser) {
       setLoadingList(true);
@@ -310,6 +403,46 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
       unsubs.forEach((fn) => fn());
     };
   }, [useRealtime, rtFriends]);
+
+  // Subscribe to joined groups & public groups discovery when signed in
+  useEffect(() => {
+    if (!useRealtime || !authUser) {
+      setUserGroups([]);
+      setPublicGroups([]);
+      return undefined;
+    }
+    const unsubMyGroups = subscribeUserGroups(authUser.uid, setUserGroups);
+    const unsubPublic = subscribePublicGroups(setPublicGroups);
+    return () => {
+      unsubMyGroups();
+      unsubPublic();
+    };
+  }, [useRealtime, authUser]);
+
+  // Subscribe to group preview metadata
+  useEffect(() => {
+    if (!useRealtime || userGroups.length === 0) return undefined;
+    const unsubs = userGroups.map((g) =>
+      subscribeGroupMeta(g.groupId, (meta) => {
+        setGroupMetas((prev) => ({ ...prev, [g.groupId]: meta }));
+      }),
+    );
+    return () => {
+      unsubs.forEach((fn) => fn());
+    };
+  }, [useRealtime, userGroups]);
+
+  // Subscribe to hidden messages (Delete for Me) for active 1:1 thread
+  useEffect(() => {
+    if (!activeConvId) {
+      setHiddenIds(new Set());
+      return undefined;
+    }
+    if (useRealtime && authUser) {
+      return subscribeHiddenMessages(authUser.uid, activeConvId, setHiddenIds);
+    }
+    return undefined;
+  }, [useRealtime, authUser, activeConvId]);
 
   // Open a conversation
   const openLocalConversation = useCallback(
@@ -390,11 +523,24 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
           if (changed || remoteList.length === 0) {
             await loadThreadFromLocal(activeConvId);
           } else {
-            // Merge status updates cleanly
+            // Merge status & deletedForEveryone updates cleanly
             setMessages((prev) =>
               prev.map((m) => {
                 const remote = remoteList.find((r) => r.id === m.id);
                 if (!remote) return m;
+                if (remote.deletedForEveryone) {
+                  return {
+                    ...m,
+                    text: '',
+                    linkUrl: null,
+                    linkHost: null,
+                    linkTitle: null,
+                    mediaId: null,
+                    deletedForEveryone: true,
+                    deletedAt: remote.deletedAt ?? m.deletedAt ?? Date.now(),
+                    deletedBy: remote.deletedBy ?? m.deletedBy ?? remote.senderId,
+                  };
+                }
                 const prevRank = DELIVERY_RANK[m.deliveryStatus || 'sent'] ?? 0;
                 const nextRank = DELIVERY_RANK[remote.status] ?? 0;
                 if (nextRank > prevRank) {
@@ -768,17 +914,133 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
     }
   };
 
-  const handleDeleteMsg = async (msg: LocalMessage) => {
+  const handleCopyMsg = (msg: LocalMessage) => {
+    const content = msg.text || msg.linkUrl || '';
+    if (!content) return;
+    void navigator.clipboard?.writeText(content).then(() => {
+      setCopyToast('Copied');
+      window.setTimeout(() => setCopyToast(null), 1500);
+    });
+  };
+
+  const handleOpenForwardFromDirect = async (msg: LocalMessage) => {
+    if (msg.deletedForEveryone) return;
+    let mediaBlob: Blob | null = null;
+    if (msg.mediaId) {
+      const stored = await getRawMediaBlob(msg.mediaId);
+      mediaBlob = stored?.blob || null;
+    }
+    setForwardPayload({
+      type: msg.type,
+      text: msg.text || '',
+      linkUrl: msg.linkUrl || null,
+      mediaBlob,
+      audioDurationSec: msg.audioDurationSec ?? null,
+      fromLabel: activePeer?.displayName || 'Chat',
+      deletedForEveryone: msg.deletedForEveryone,
+    });
+  };
+
+  const handleConfirmForward = async (targets: { friendUids: string[]; groupIds: string[] }) => {
+    if (!forwardPayload || forwardPayload.deletedForEveryone || !authUser) return;
+    const { type, text: fwdText, linkUrl, mediaBlob, audioDurationSec, fromLabel } = forwardPayload;
+
+    for (const friendUid of targets.friendUids) {
+      const convId = getConversationId(authUser.uid, friendUid);
+      let photoFile: File | null = null;
+      if (type === 'photo' && mediaBlob) {
+        photoFile = new File([mediaBlob], 'forwarded.webp', {
+          type: mediaBlob.type || 'image/webp',
+        });
+      }
+      await sendRealtimeChatMessage({
+        conversationId: convId,
+        senderId: authUser.uid,
+        recipientId: friendUid,
+        type,
+        text: fwdText,
+        linkRaw: linkUrl || undefined,
+        photoFile,
+        audioBlob: type === 'voice' ? mediaBlob : null,
+        audioDurationSec,
+        forwarded: true,
+        forwardedFrom: fromLabel,
+      });
+    }
+
+    for (const groupId of targets.groupIds) {
+      await sendGroupMessage({
+        groupId,
+        senderId: authUser.uid,
+        senderName: currentProfile.displayName,
+        senderUsername: currentProfile.username,
+        senderPhotoURL: currentProfile.avatarRemoteUrl || authUser.photoURL || '',
+        type,
+        text: fwdText,
+        linkRaw: linkUrl || undefined,
+        mediaBlobOverride: mediaBlob,
+        audioDurationSec,
+        forwarded: true,
+        forwardedFrom: fromLabel,
+      });
+    }
+  };
+
+  const handleDeleteForMe = async (msg: LocalMessage) => {
     if (!activeConvId) return;
     try {
-      await deleteMessage(msg.id);
-      if (useRealtime && activePeer?.isRealtime && msg.recipientId) {
-        await deleteRealtimeMessage(activeConvId, msg.id, msg.recipientId).catch(() => {});
+      if (useRealtime && authUser) {
+        await hideMessageForMe(authUser.uid, activeConvId, msg.id);
+        setHiddenIds((prev) => new Set(prev).add(msg.id));
+      } else {
+        await deleteMessage(msg.id);
+        setMessages((prev) => prev.filter((m) => m.id !== msg.id));
+        await loadLocalDirectory();
       }
-      setMessages((prev) => prev.filter((m) => m.id !== msg.id));
-      if (!useRealtime) await loadLocalDirectory();
     } catch (err) {
       setError(extractErrorMessage(err));
+    }
+  };
+
+  const handleDeleteForEveryone = async (msg: LocalMessage) => {
+    if (!activeConvId) return;
+    const isSender = msg.senderId === selfSenderId || msg.senderId === currentProfile.id;
+    if (!isSender) return;
+    try {
+      if (useRealtime && activePeer?.isRealtime && msg.recipientId && authUser) {
+        const isLast = messages[messages.length - 1]?.id === msg.id;
+        const deletedAt = await deleteRealtimeMessageForEveryone({
+          convId: activeConvId,
+          msgId: msg.id,
+          senderId: authUser.uid,
+          recipientId: msg.recipientId,
+          isLastMessage: isLast,
+        });
+        await markLocalMessageDeletedForEveryone(msg.id, authUser.uid, deletedAt);
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === msg.id
+              ? {
+                  ...m,
+                  text: '',
+                  linkUrl: null,
+                  linkHost: null,
+                  linkTitle: null,
+                  mediaId: null,
+                  deletedForEveryone: true,
+                  deletedAt,
+                  deletedBy: authUser.uid,
+                }
+              : m,
+          ),
+        );
+      } else {
+        await deleteMessage(msg.id);
+        setMessages((prev) => prev.filter((m) => m.id !== msg.id));
+        await loadLocalDirectory();
+      }
+    } catch (err) {
+      setError(friendlyRealtimeError(err));
     }
   };
 
@@ -830,20 +1092,160 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
         })()
     : null;
 
+  const visibleMessages = messages.filter((m) => !hiddenIds.has(m.id));
+  const joinedGroupIds = new Set(userGroups.map((g) => g.groupId));
+  const discoverableGroups = publicGroups.filter((g) => !joinedGroupIds.has(g.id));
+  const sortedUserGroups = [...userGroups].sort((a, b) => {
+    const tA = groupMetas[a.groupId]?.lastMessageAt || a.joinedAt || 0;
+    const tB = groupMetas[b.groupId]?.lastMessageAt || b.joinedAt || 0;
+    return tB - tA;
+  });
+
   return (
-    <div className="min-h-[calc(100dvh-7.25rem)] lg:h-dvh flex flex-col lg:grid lg:grid-cols-12">
-      {/* Conversation List Pane */}
+    <div className="min-h-[calc(100dvh-7.25rem)] lg:h-dvh w-full max-w-full overflow-x-clip flex flex-col lg:grid lg:grid-cols-12">
+      {/* Conversation & Groups List Pane */}
       <div
         className={`lg:col-span-5 lg:border-r border-neutral-900 flex flex-col min-h-0 ${
-          activeConvId ? 'hidden lg:flex' : 'flex'
+          hasActivePane ? 'hidden lg:flex' : 'flex'
         }`}
       >
-        <div className="sticky top-13 lg:top-0 z-20 h-13 px-4 border-b border-neutral-900 bg-black/95 backdrop-blur-md flex items-center justify-between shrink-0">
-          <h1 className="text-base font-semibold text-white">Message</h1>
+        <div className="sticky top-13 lg:top-0 z-20 px-4 py-2.5 border-b border-neutral-900 bg-black/95 backdrop-blur-md space-y-2.5 shrink-0">
+          <div className="flex items-center justify-between gap-2">
+            <h1 className="text-base font-semibold text-white">Message</h1>
+            {useRealtime && authUser && (
+              <button
+                type="button"
+                onClick={() => setShowCreateGroup(true)}
+                className="min-h-[34px] px-3 rounded-lg bg-neutral-900 border border-neutral-800 text-xs font-medium text-white hover:bg-neutral-800 inline-flex items-center gap-1.5 shrink-0"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Create Group</span>
+              </button>
+            )}
+          </div>
+
+          {useRealtime && authUser && (
+            <div className="grid grid-cols-2 gap-1.5 bg-neutral-950 p-1 rounded-xl border border-neutral-900">
+              <button
+                type="button"
+                onClick={() => {
+                  setSectionTab('chats');
+                  setActiveGroupId(null);
+                }}
+                className={`min-h-[34px] rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors ${
+                  sectionTab === 'chats' ? 'bg-white text-black' : 'text-neutral-400 hover:text-white'
+                }`}
+              >
+                <MessageCircle className="w-3.5 h-3.5" />
+                <span>Chats</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSectionTab('groups');
+                  setActiveConvId(null);
+                  setActivePeer(null);
+                }}
+                className={`min-h-[34px] rounded-lg text-xs font-medium inline-flex items-center justify-center gap-1.5 transition-colors ${
+                  sectionTab === 'groups' ? 'bg-white text-black' : 'text-neutral-400 hover:text-white'
+                }`}
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span>Groups</span>
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="flex-1 overflow-y-auto divide-y divide-neutral-900">
-          {loadingList ? (
+          {sectionTab === 'groups' && useRealtime && authUser ? (
+            <div className="divide-y divide-neutral-900">
+              {sortedUserGroups.length === 0 ? (
+                <div className="py-10 px-6 text-center space-y-2">
+                  <Users className="w-6 h-6 text-neutral-600 mx-auto" />
+                  <p className="text-sm font-medium text-neutral-300">No groups yet</p>
+                  <p className="text-xs text-neutral-500 max-w-xs mx-auto">
+                    Create a public or private group, or join a public group below.
+                  </p>
+                </div>
+              ) : (
+                sortedUserGroups.map((g) => {
+                  const meta = groupMetas[g.groupId];
+                  const selected = activeGroupId === g.groupId;
+                  const preview = meta?.lastMessageText || 'Open group chat';
+                  const ts = meta?.lastMessageAt || g.joinedAt || 0;
+                  return (
+                    <button
+                      key={g.groupId}
+                      type="button"
+                      onClick={() => {
+                        setActiveConvId(null);
+                        setActivePeer(null);
+                        setActiveGroupId(g.groupId);
+                      }}
+                      className={`w-full px-4 py-3.5 flex items-center gap-3 text-left transition-colors ${
+                        selected ? 'bg-neutral-900' : 'hover:bg-neutral-950'
+                      }`}
+                    >
+                      <GroupAvatar groupId={g.groupId} name={g.name} size="md" />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-sm font-semibold text-white truncate flex items-center gap-1.5">
+                            <span className="truncate">{g.name}</span>
+                            {g.privacy === 'private' ? (
+                              <Lock className="w-3 h-3 text-neutral-500 shrink-0" />
+                            ) : (
+                              <Globe className="w-3 h-3 text-neutral-500 shrink-0" />
+                            )}
+                          </span>
+                          {ts > 0 && (
+                            <span className="text-[11px] text-neutral-500 shrink-0 tabular-nums">
+                              {formatPostDate(ts)}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-neutral-400 truncate mt-0.5">{preview}</p>
+                      </div>
+                    </button>
+                  );
+                })
+              )}
+
+              {discoverableGroups.length > 0 && (
+                <div className="p-3 space-y-2 bg-black">
+                  <div className="px-1 text-[11px] font-medium text-neutral-500">
+                    Discover Public Groups
+                  </div>
+                  <div className="space-y-1">
+                    {discoverableGroups.map((g) => (
+                      <button
+                        key={g.id}
+                        type="button"
+                        onClick={() => {
+                          setActiveConvId(null);
+                          setActivePeer(null);
+                          setActiveGroupId(g.id);
+                        }}
+                        className="w-full px-2.5 py-2.5 rounded-xl flex items-center gap-3 text-left hover:bg-neutral-950 transition-colors"
+                      >
+                        <GroupAvatar groupId={g.id} name={g.name} hasPhoto={g.hasPhoto} size="sm" />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-sm font-medium text-white truncate">{g.name}</div>
+                          <div className="text-[11px] text-neutral-500 truncate">
+                            {g.memberCount || 0} members
+                            {g.requireApproval ? ' · Approval required' : ' · Open to join'}
+                          </div>
+                        </div>
+                        <span className="text-[11px] font-medium text-neutral-300 border border-neutral-800 rounded-lg px-2.5 py-1 shrink-0">
+                          View
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+          ) : loadingList ? (
             <div className="py-12 flex items-center justify-center gap-2 text-xs text-neutral-500">
               <Loader2 className="w-4 h-4 animate-spin" />
               Loading…
@@ -869,7 +1271,10 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 <button
                   key={fr.friendUid}
                   type="button"
-                  onClick={() => void openRealtimeConversation(fr.friendUid)}
+                  onClick={() => {
+                    setActiveGroupId(null);
+                    void openRealtimeConversation(fr.friendUid);
+                  }}
                   className={`w-full px-4 py-3.5 flex items-center gap-3 text-left transition-colors ${
                     selected ? 'bg-neutral-900' : 'hover:bg-neutral-950'
                   }`}
@@ -967,16 +1372,36 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
         </div>
       </div>
 
-      {/* Active Chat Thread Pane — NO calls, NO technical indicators */}
+      {/* Active Thread / Group Chat Pane — full-viewport keyboard-aware on mobile, split pane on desktop */}
       <div
-        className={`lg:col-span-7 flex flex-col min-h-0 flex-1 ${
-          activeConvId ? 'flex' : 'hidden lg:flex'
+        style={
+          hasActivePane && mobileViewport
+            ? { height: `${mobileViewport.height}px`, top: `${mobileViewport.offsetTop}px` }
+            : undefined
+        }
+        className={`lg:col-span-7 flex flex-col min-h-0 min-w-0 w-full max-w-full overflow-hidden flex-1 ${
+          hasActivePane
+            ? 'fixed inset-x-0 z-50 bg-black lg:static lg:z-auto lg:h-dvh'
+            : 'hidden lg:flex'
         }`}
       >
-        {!activeConvId || !liveActivePeer ? (
+        {activeGroupId && useRealtime && authUser ? (
+          <GroupChatView
+            groupId={activeGroupId}
+            myUid={authUser.uid}
+            currentProfile={currentProfile}
+            friends={rtFriends}
+            usersById={rtUsersById}
+            onEnsureUsersLoaded={(uids) => void ensureRtUsersLoaded(uids)}
+            onBack={() => setActiveGroupId(null)}
+            onOpenForward={(payload) => setForwardPayload(payload)}
+          />
+        ) : !activeConvId || !liveActivePeer ? (
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-2">
             <MessageCircle className="w-7 h-7 text-neutral-700" />
-            <p className="text-sm font-medium text-neutral-300">Select a conversation</p>
+            <p className="text-sm font-medium text-neutral-300">
+              {sectionTab === 'groups' ? 'Select a group' : 'Select a conversation'}
+            </p>
             <p className="text-xs text-neutral-500 max-w-xs leading-relaxed">
               Send text messages, photos, links, or voice notes.
             </p>
@@ -984,7 +1409,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
         ) : (
           <>
             {/* Thread Header */}
-            <div className="sticky top-13 lg:top-0 z-20 h-14 px-3 sm:px-4 border-b border-neutral-900 bg-black/95 backdrop-blur-md flex items-center gap-2.5 shrink-0">
+            <div className="h-14 px-3 sm:px-4 border-b border-neutral-900 bg-black/95 backdrop-blur-md flex items-center gap-2.5 shrink-0 w-full max-w-full">
               <button
                 type="button"
                 onClick={() => {
@@ -1023,98 +1448,153 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
             </div>
 
             {/* Messages Feed */}
-            <div className="flex-1 overflow-y-auto px-3 sm:px-4 py-4 space-y-3 min-h-[260px]">
+            <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 sm:px-4 py-4 space-y-3 w-full">
+              {copyToast && (
+                <div className="sticky top-0 z-10 mx-auto w-fit px-3 py-1 rounded-full bg-neutral-800 text-[11px] text-white">
+                  {copyToast}
+                </div>
+              )}
+
               {loadingMsgs ? (
                 <div className="py-12 flex items-center justify-center gap-2 text-xs text-neutral-500">
                   <Loader2 className="w-4 h-4 animate-spin" />
                   Loading…
                 </div>
-              ) : messages.length === 0 ? (
+              ) : visibleMessages.length === 0 ? (
                 <p className="py-10 text-center text-xs text-neutral-500">
                   Say hello to {liveActivePeer.displayName}.
                 </p>
               ) : (
-                messages.map((msg) => {
+                visibleMessages.map((msg) => {
                   const isMine = msg.senderId === selfSenderId || msg.senderId === currentProfile.id;
                   const isFailed = msg.deliveryStatus === 'failed';
+                  const isDeleted = Boolean(msg.deletedForEveryone);
                   return (
                     <div
                       key={msg.id}
-                      className={`group flex items-end gap-2 ${
+                      className={`group flex items-end gap-1.5 ${
                         isMine ? 'justify-end' : 'justify-start'
                       }`}
                     >
                       {isMine && (
                         <button
                           type="button"
-                          onClick={() => void handleDeleteMsg(msg)}
-                          aria-label="Delete message"
-                          className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1.5 text-neutral-600 hover:text-rose-400 transition-opacity"
+                          onClick={() => setMenuMsg(msg)}
+                          aria-label="Message options"
+                          className="opacity-60 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 p-1.5 text-neutral-600 hover:text-white transition-opacity shrink-0"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <MoreVertical className="w-3.5 h-3.5" />
                         </button>
                       )}
 
                       <div
-                        className={`max-w-[82%] sm:max-w-[75%] rounded-2xl px-3.5 py-2.5 space-y-2 ${
-                          isMine
-                            ? 'bg-white text-black rounded-br-sm'
-                            : 'bg-neutral-900 text-neutral-100 border border-neutral-800 rounded-bl-sm'
+                        onTouchStart={() => {
+                          longPressTimerRef.current = window.setTimeout(() => setMenuMsg(msg), 450);
+                        }}
+                        onTouchEnd={() => {
+                          if (longPressTimerRef.current !== null) {
+                            window.clearTimeout(longPressTimerRef.current);
+                            longPressTimerRef.current = null;
+                          }
+                        }}
+                        onTouchMove={() => {
+                          if (longPressTimerRef.current !== null) {
+                            window.clearTimeout(longPressTimerRef.current);
+                            longPressTimerRef.current = null;
+                          }
+                        }}
+                        className={`max-w-[82%] sm:max-w-[75%] rounded-2xl px-3.5 py-2.5 space-y-1.5 ${
+                          isDeleted
+                            ? 'bg-neutral-950 border border-neutral-900 text-neutral-500 italic'
+                            : isMine
+                              ? 'bg-white text-black rounded-br-sm'
+                              : 'bg-neutral-900 text-neutral-100 border border-neutral-800 rounded-bl-sm'
                         }`}
                       >
-                        {msg.type === 'photo' && msg.mediaId && (
-                          <div className="rounded-xl overflow-hidden -mx-1 -mt-0.5">
-                            <CachedImage
-                              mediaId={msg.mediaId}
-                              alt="Shared photo"
-                              className="w-full max-h-72 object-cover"
-                            />
+                        {!isDeleted && msg.forwarded && (
+                          <div
+                            className={`flex items-center gap-1 text-[10px] italic ${
+                              isMine ? 'text-neutral-500' : 'text-neutral-400'
+                            }`}
+                          >
+                            <Forward className="w-2.5 h-2.5" />
+                            <span>Forwarded</span>
                           </div>
                         )}
 
-                        {msg.type === 'voice' && msg.mediaId && (
-                          <VoiceAudioPlayer
-                            mediaId={msg.mediaId}
-                            durationSec={msg.audioDurationSec}
-                            inverted={isMine}
-                          />
-                        )}
+                        {isDeleted ? (
+                          <div className="flex items-center gap-1.5 text-xs">
+                            <Ban className="w-3.5 h-3.5 shrink-0" />
+                            <span>This message was deleted</span>
+                          </div>
+                        ) : (
+                          <>
+                            {msg.type === 'photo' &&
+                              (msg.mediaId ? (
+                                <div className="rounded-xl overflow-hidden -mx-1 -mt-0.5">
+                                  <CachedImage
+                                    mediaId={msg.mediaId}
+                                    alt="Shared photo"
+                                    className="w-full max-h-72 object-cover"
+                                  />
+                                </div>
+                              ) : (
+                                <div className="rounded-xl border border-neutral-700/60 px-3 py-2 text-xs opacity-75">
+                                  {msg.errorReason || 'Photo is no longer available on this device.'}
+                                </div>
+                              ))}
 
-                        {msg.text && msg.type !== 'voice' && (
-                          <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">
-                            {msg.text}
-                          </p>
-                        )}
+                            {msg.type === 'voice' &&
+                              (msg.mediaId ? (
+                                <VoiceAudioPlayer
+                                  mediaId={msg.mediaId}
+                                  durationSec={msg.audioDurationSec}
+                                  inverted={isMine}
+                                />
+                              ) : (
+                                <div className="rounded-xl border border-neutral-700/60 px-3 py-2 text-xs opacity-75">
+                                  {msg.errorReason ||
+                                    'Voice message is no longer available on this device.'}
+                                </div>
+                              ))}
 
-                        {msg.linkUrl && (
-                          <a
-                            href={msg.linkUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={`block rounded-xl border px-3 py-2 text-left transition-colors ${
-                              isMine
-                                ? 'border-neutral-300 bg-neutral-100 hover:bg-neutral-200 text-black'
-                                : 'border-neutral-700 bg-black hover:bg-neutral-950 text-white'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-2 text-[11px] font-medium opacity-70">
-                              <span className="truncate">{msg.linkHost || 'Link'}</span>
-                              <ExternalLink className="w-3 h-3 shrink-0" />
-                            </div>
-                            <div className="text-xs font-semibold truncate mt-0.5">
-                              {msg.linkTitle || msg.linkUrl}
-                            </div>
-                          </a>
+                            {msg.text && msg.type !== 'voice' && (
+                              <p className="text-sm whitespace-pre-wrap break-words leading-relaxed">
+                                {msg.text}
+                              </p>
+                            )}
+
+                            {msg.linkUrl && (
+                              <a
+                                href={msg.linkUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={`block rounded-xl border px-3 py-2 text-left transition-colors ${
+                                  isMine
+                                    ? 'border-neutral-300 bg-neutral-100 hover:bg-neutral-200 text-black'
+                                    : 'border-neutral-700 bg-black hover:bg-neutral-950 text-white'
+                                }`}
+                              >
+                                <div className="flex items-center justify-between gap-2 text-[11px] font-medium opacity-70">
+                                  <span className="truncate">{msg.linkHost || 'Link'}</span>
+                                  <ExternalLink className="w-3 h-3 shrink-0" />
+                                </div>
+                                <div className="text-xs font-semibold truncate mt-0.5">
+                                  {msg.linkTitle || msg.linkUrl}
+                                </div>
+                              </a>
+                            )}
+                          </>
                         )}
 
                         <div
                           className={`flex items-center justify-end gap-2 text-[10px] tabular-nums ${
-                            isMine ? 'text-neutral-600' : 'text-neutral-500'
+                            isDeleted ? 'text-neutral-600' : isMine ? 'text-neutral-600' : 'text-neutral-500'
                           }`}
                         >
                           <span>{formatClockTime(msg.createdAt)}</span>
-                          {isMine && renderStatusLabel(msg.deliveryStatus)}
-                          {isMine && isFailed && (
+                          {isMine && !isDeleted && renderStatusLabel(msg.deliveryStatus)}
+                          {isMine && !isDeleted && isFailed && (
                             <button
                               type="button"
                               disabled={retryingId === msg.id}
@@ -1131,6 +1611,17 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                           )}
                         </div>
                       </div>
+
+                      {!isMine && (
+                        <button
+                          type="button"
+                          onClick={() => setMenuMsg(msg)}
+                          aria-label="Message options"
+                          className="opacity-60 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 p-1.5 text-neutral-600 hover:text-white transition-opacity shrink-0"
+                        >
+                          <MoreVertical className="w-3.5 h-3.5" />
+                        </button>
+                      )}
                     </div>
                   );
                 })
@@ -1138,15 +1629,15 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
               <div ref={endRef} />
             </div>
 
-            {/* Composer */}
+            {/* Composer — responsive, zero right-edge clipping, auto-resizing multiline */}
             <form
               onSubmit={(e) => void handleSend(e)}
-              className="border-t border-neutral-900 bg-black p-3 space-y-2.5 shrink-0"
+              className="w-full max-w-full border-t border-neutral-900 bg-black px-3 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] space-y-2 shrink-0 overflow-hidden"
             >
               {error && (
                 <p
                   role="alert"
-                  className="text-xs text-rose-300 bg-rose-950/30 border border-rose-500/30 rounded-lg px-3 py-2"
+                  className="text-xs text-rose-300 bg-rose-950/30 border border-rose-500/30 rounded-lg px-3 py-2 break-words"
                 >
                   {error}
                 </p>
@@ -1154,11 +1645,11 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
               {/* Photo draft preview */}
               {photoPreview && (
-                <div className="relative inline-block rounded-xl overflow-hidden border border-neutral-800">
+                <div className="relative inline-block rounded-xl overflow-hidden border border-neutral-800 max-w-full">
                   <img
                     src={photoPreview}
                     alt="Photo preview"
-                    className="max-h-36 object-cover"
+                    className="max-h-36 max-w-full object-cover"
                   />
                   <button
                     type="button"
@@ -1173,7 +1664,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
               {/* Voice draft preview before sending */}
               {voicePreviewUrl && !isRecording && (
-                <div className="flex items-center justify-between gap-2 rounded-xl border border-neutral-800 bg-neutral-950 p-2.5">
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-neutral-800 bg-neutral-950 p-2.5 w-full min-w-0">
                   <VoiceAudioPlayer previewUrl={voicePreviewUrl} durationSec={voiceDurationSec} />
                   <button
                     type="button"
@@ -1188,13 +1679,13 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
               {/* Website link field */}
               {showLinkInput && !voicePreviewUrl && !isRecording && (
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 w-full min-w-0">
                   <input
                     type="url"
                     value={linkInput}
                     onChange={(e) => setLinkInput(e.target.value)}
                     placeholder="https://example.com"
-                    className="flex-1 min-h-[40px] bg-neutral-950 border border-neutral-800 rounded-lg px-3 text-xs text-white placeholder:text-neutral-600 focus:outline-none focus:border-neutral-600"
+                    className="flex-1 min-w-0 w-full min-h-[40px] bg-neutral-950 border border-neutral-800 rounded-lg px-3 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-neutral-600"
                   />
                   <button
                     type="button"
@@ -1203,7 +1694,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                       setLinkInput('');
                     }}
                     aria-label="Close link input"
-                    className="p-2 text-neutral-500 hover:text-white"
+                    className="p-2 text-neutral-500 hover:text-white shrink-0"
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -1212,15 +1703,15 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
               {/* Active recording bar */}
               {isRecording ? (
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-neutral-700 bg-neutral-950 px-3.5 py-2.5">
-                  <div className="flex items-center gap-2.5 text-xs text-white">
-                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-neutral-700 bg-neutral-950 px-3 py-2.5 w-full min-w-0">
+                  <div className="flex items-center gap-2 text-xs text-white min-w-0">
+                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500 shrink-0" />
                     <span className="font-medium">Recording</span>
                     <span className="text-neutral-400 tabular-nums">
                       {formatDuration(recordSeconds)}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 shrink-0">
                     <button
                       type="button"
                       onClick={handleCancelRecording}
@@ -1239,7 +1730,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   </div>
                 </div>
               ) : (
-                <div className="flex items-end gap-2">
+                <div className="w-full min-w-0 flex flex-col sm:flex-row sm:items-end gap-2">
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -1247,71 +1738,139 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                     className="hidden"
                     onChange={handleSelectPhoto}
                   />
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    aria-label="Send photo"
-                    className="min-h-[42px] min-w-[42px] flex items-center justify-center rounded-xl text-neutral-400 hover:text-white hover:bg-neutral-900 transition-colors shrink-0"
-                  >
-                    <ImageIcon className="w-5 h-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      clearVoiceDraft();
-                      setShowLinkInput((v) => !v);
-                    }}
-                    aria-label="Send link"
-                    className={`min-h-[42px] min-w-[42px] flex items-center justify-center rounded-xl transition-colors shrink-0 ${
-                      showLinkInput
-                        ? 'text-white bg-neutral-900'
-                        : 'text-neutral-400 hover:text-white hover:bg-neutral-900'
-                    }`}
-                  >
-                    <Link2 className="w-5 h-5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => void handleStartRecording()}
-                    aria-label="Record voice message"
-                    className="min-h-[42px] min-w-[42px] flex items-center justify-center rounded-xl text-neutral-400 hover:text-white hover:bg-neutral-900 transition-colors shrink-0"
-                  >
-                    <Mic className="w-5 h-5" />
-                  </button>
 
-                  <input
-                    type="text"
-                    value={text}
-                    onChange={(e) => setText(e.target.value.slice(0, MAX_MESSAGE_LEN))}
-                    placeholder={
-                      voiceBlob
-                        ? 'Voice message ready'
-                        : photoFile
-                        ? 'Add a caption…'
-                        : 'Message…'
-                    }
-                    disabled={Boolean(voiceBlob)}
-                    className="flex-1 min-h-[42px] bg-neutral-950 border border-neutral-800 rounded-xl px-3.5 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-neutral-600 disabled:opacity-50"
-                  />
+                  {/* Row 1 on mobile: full-width multiline textarea + Send button */}
+                  <div className="order-1 sm:order-2 flex-1 min-w-0 w-full flex items-end gap-2">
+                    <textarea
+                      ref={textareaRef}
+                      rows={1}
+                      value={text}
+                      onChange={(e) => setText(e.target.value.slice(0, MAX_MESSAGE_LEN))}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' && !e.shiftKey && window.innerWidth >= 1024) {
+                          e.preventDefault();
+                          if (canSend) {
+                            e.currentTarget.form?.requestSubmit();
+                          }
+                        }
+                      }}
+                      placeholder={
+                        voiceBlob
+                          ? 'Voice message ready'
+                          : photoFile
+                            ? 'Add a caption…'
+                            : 'Message…'
+                      }
+                      disabled={Boolean(voiceBlob)}
+                      className="flex-1 min-w-0 w-full min-h-[42px] max-h-32 bg-neutral-950 border border-neutral-800 rounded-xl px-3.5 py-2.5 text-sm leading-5 text-white placeholder:text-neutral-600 focus:outline-none focus:border-neutral-600 disabled:opacity-50 resize-none overflow-y-auto"
+                    />
 
-                  <button
-                    type="submit"
-                    disabled={!canSend}
-                    aria-label="Send message"
-                    className="min-h-[42px] min-w-[42px] flex items-center justify-center rounded-xl bg-white text-black hover:bg-neutral-200 disabled:opacity-40 transition-colors shrink-0"
-                  >
-                    {sending ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Send className="w-4 h-4" />
-                    )}
-                  </button>
+                    <button
+                      type="submit"
+                      disabled={!canSend}
+                      aria-label="Send message"
+                      className="h-[42px] w-[42px] flex items-center justify-center rounded-xl bg-white text-black hover:bg-neutral-200 disabled:opacity-40 transition-colors shrink-0"
+                    >
+                      {sending ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <Send className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+
+                  {/* Row 2 on mobile / left icons on desktop: Photo, Link, Voice */}
+                  <div className="order-2 sm:order-1 flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      aria-label="Send photo"
+                      className="h-[38px] sm:h-[42px] px-2.5 sm:px-0 sm:w-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl text-neutral-300 sm:text-neutral-400 bg-neutral-950 sm:bg-transparent border border-neutral-900 sm:border-transparent hover:text-white hover:bg-neutral-900 transition-colors shrink-0 text-xs"
+                    >
+                      <ImageIcon className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                      <span className="sm:hidden">Photo</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        clearVoiceDraft();
+                        setShowLinkInput((v) => !v);
+                      }}
+                      aria-label="Send link"
+                      className={`h-[38px] sm:h-[42px] px-2.5 sm:px-0 sm:w-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl border sm:border-transparent transition-colors shrink-0 text-xs ${
+                        showLinkInput
+                          ? 'text-white bg-neutral-900 border-neutral-700'
+                          : 'text-neutral-300 sm:text-neutral-400 bg-neutral-950 sm:bg-transparent border-neutral-900 hover:text-white hover:bg-neutral-900'
+                      }`}
+                    >
+                      <Link2 className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                      <span className="sm:hidden">Link</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleStartRecording()}
+                      aria-label="Record voice message"
+                      className="h-[38px] sm:h-[42px] px-2.5 sm:px-0 sm:w-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl text-neutral-300 sm:text-neutral-400 bg-neutral-950 sm:bg-transparent border border-neutral-900 sm:border-transparent hover:text-white hover:bg-neutral-900 transition-colors shrink-0 text-xs"
+                    >
+                      <Mic className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+                      <span className="sm:hidden">Voice</span>
+                    </button>
+                  </div>
                 </div>
               )}
             </form>
           </>
         )}
       </div>
+
+      {/* Tap / Long-Press Message Context Menu (strict sender vs receiver permissions) */}
+      <MessageContextMenu
+        open={Boolean(menuMsg)}
+        isDeleted={Boolean(menuMsg?.deletedForEveryone)}
+        canCopy={Boolean(menuMsg && (menuMsg.text || menuMsg.linkUrl))}
+        canForward={Boolean(menuMsg && !menuMsg.deletedForEveryone && useRealtime && authUser)}
+        canDeleteForEveryone={Boolean(
+          menuMsg && (menuMsg.senderId === selfSenderId || menuMsg.senderId === currentProfile.id),
+        )}
+        previewText={
+          menuMsg?.deletedForEveryone
+            ? 'This message was deleted'
+            : menuMsg?.text || menuMsg?.linkUrl || (menuMsg?.type === 'photo' ? 'Photo' : 'Voice message')
+        }
+        onClose={() => setMenuMsg(null)}
+        onCopy={() => menuMsg && handleCopyMsg(menuMsg)}
+        onForward={() => menuMsg && void handleOpenForwardFromDirect(menuMsg)}
+        onDeleteForMe={() => menuMsg && void handleDeleteForMe(menuMsg)}
+        onDeleteForEveryone={() => menuMsg && void handleDeleteForEveryone(menuMsg)}
+      />
+
+      {/* Forward Message Modal */}
+      <ForwardMessageModal
+        open={Boolean(forwardPayload)}
+        payload={forwardPayload}
+        friends={rtFriends}
+        usersById={rtUsersById}
+        groups={userGroups}
+        onClose={() => setForwardPayload(null)}
+        onConfirm={handleConfirmForward}
+      />
+
+      {/* Create Group Modal */}
+      {useRealtime && authUser && (
+        <GroupCreateModal
+          open={showCreateGroup}
+          creatorUid={authUser.uid}
+          friends={rtFriends}
+          usersById={rtUsersById}
+          onClose={() => setShowCreateGroup(false)}
+          onCreated={(created) => {
+            setSectionTab('groups');
+            setActiveConvId(null);
+            setActivePeer(null);
+            setActiveGroupId(created.id);
+          }}
+        />
+      )}
     </div>
   );
 };

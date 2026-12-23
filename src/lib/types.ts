@@ -1,8 +1,60 @@
 export type AppTab = 'home' | 'friend' | 'message' | 'settings';
 export type ProfileVisibility = 'public' | 'friends' | 'private';
+export type PostPrivacy = 'public' | 'friends' | 'only_me';
+export type PostStorageBucket = PostPrivacy | 'legacy';
 export type FriendshipStatus = 'pending_in' | 'pending_out' | 'accepted' | 'declined';
 export type MediaKind = 'post' | 'avatar' | 'cover' | 'message_photo' | 'message_audio';
 export type MessageType = 'text' | 'photo' | 'link' | 'voice';
+export type MusicProviderId = 'jamendo' | 'audius';
+export type MusicSource = MusicProviderId | 'upload';
+
+export interface PostMusicAttachment {
+  source: MusicSource;
+  trackId: string;
+  title: string;
+  artist: string;
+  album?: string;
+  artworkUrl?: string;
+  streamUrl: string;
+  storagePath?: string;
+  mimeType?: string;
+  durationSec?: number;
+  licenseName?: string;
+  licenseUrl?: string;
+  attributionUrl?: string;
+  downloadAllowed?: boolean;
+  rightsConfirmed?: boolean;
+}
+
+export interface MusicTrackResult {
+  id: string;
+  provider: MusicProviderId;
+  title: string;
+  artist: string;
+  album: string;
+  artworkUrl: string;
+  streamUrl: string;
+  durationSec: number;
+  licenseName: string;
+  licenseUrl: string;
+  attributionUrl: string;
+  downloadAllowed: boolean;
+}
+
+export interface MusicConfigStatus {
+  configured: boolean;
+  provider: MusicProviderId | null;
+  connected: boolean;
+  isAdmin: boolean;
+  userEmailVerified?: boolean;
+  source?: 'env' | 'admin' | 'none';
+  keyPreview?: string | null;
+  updatedAt?: number | null;
+  lastTestedAt?: number | null;
+  lastError?: string | null;
+  persistent?: boolean;
+  envOverrideActive?: boolean;
+}
 
 export interface AuthUserSession {
   uid: string;
@@ -10,6 +62,7 @@ export interface AuthUserSession {
   email: string;
   photoURL: string;
   emailVerified: boolean;
+  providerIds: string[];
 }
 
 export interface LocalProfile {
@@ -31,6 +84,7 @@ export interface LocalSettings {
   key: 'app_settings';
   selfProfileId: string;
   profileVisibility: ProfileVisibility;
+  postPrivacy?: PostPrivacy;
   allowFriendRequests: boolean;
   showActivityStatus: boolean;
   notificationsEnabled: boolean;
@@ -44,8 +98,15 @@ export interface LocalPost {
   authorName: string;
   authorUsername: string;
   authorAvatarMediaId: string | null;
+  authorPhotoURL?: string | null;
+  title?: string;
+  description?: string;
   content: string;
   mediaId: string | null;
+  privacy?: PostPrivacy;
+  storageBucket?: PostStorageBucket;
+  music?: PostMusicAttachment | null;
+  remoteSynced?: boolean;
   isLiked: boolean;
   likesCount: number;
   commentsCount: number;
@@ -113,6 +174,11 @@ export interface LocalMessage {
   remoteSynced?: boolean;
   deliveredAt?: number | null;
   readAt?: number | null;
+  forwarded?: boolean;
+  forwardedFrom?: string | null;
+  deletedForEveryone?: boolean;
+  deletedAt?: number | null;
+  deletedBy?: string | null;
   createdAt: number;
 }
 
@@ -130,8 +196,12 @@ export interface RealtimeUserProfile {
   displayName: string;
   username: string;
   searchName: string;
+  email?: string;
   bio: string;
   photoURL: string;
+  postPrivacy?: PostPrivacy;
+  profileTheme?: ProfileThemeId;
+  createdAt?: number;
   updatedAt: number;
 }
 
@@ -179,6 +249,11 @@ export interface RealtimeMessageRecord {
   createdAt: number;
   deliveredAt: number | null;
   readAt: number | null;
+  forwarded?: boolean;
+  forwardedFrom?: string | null;
+  deletedForEveryone?: boolean;
+  deletedAt?: number | null;
+  deletedBy?: string | null;
 }
 
 export interface RealtimePendingInboxItem {
@@ -188,4 +263,259 @@ export interface RealtimePendingInboxItem {
   type: MessageType;
   createdAt: number;
   hasMedia: boolean;
+}
+
+export interface RealtimePostRecord {
+  id: string;
+  authorId: string;
+  authorName: string;
+  authorUsername: string;
+  authorPhotoURL: string;
+  title: string;
+  description: string;
+  content: string;
+  hasPhoto: boolean;
+  mimeType: string | null;
+  mediaSize: number | null;
+  mediaChunks: number | null;
+  privacy?: PostPrivacy;
+  storageBucket?: PostStorageBucket;
+  music?: PostMusicAttachment | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type PremiumPlanId = 'monthly' | 'six_months' | 'yearly';
+export type ApplicationStatus = 'pending' | 'approved' | 'rejected';
+export type MembershipStatus = 'active' | 'expired' | 'revoked';
+export type ProfileThemeId = 'obsidian' | 'midnight' | 'crimson' | 'graphite' | 'gold';
+
+export interface PlatformBadgeRecord {
+  uid: string;
+  isSuperAdmin?: boolean;
+  verified?: boolean;
+  verifiedAt?: number;
+  verifiedLabel?: string;
+  premium?: boolean;
+  premiumPlan?: PremiumPlanId | '';
+  premiumExpiresAt?: number;
+  suspended?: boolean;
+  updatedAt: number;
+}
+
+export interface UserSuspensionRecord {
+  suspended: boolean;
+  reason?: string;
+  updatedAt: number;
+}
+
+export interface PlatformConfigRecord {
+  pricing: {
+    monthly: number;
+    sixMonths: number;
+    yearly: number;
+  };
+  benefits: string[];
+  paymentMethodsText: string;
+  verificationSettings: {
+    enabled: boolean;
+    feeUsd: number;
+    requirements: string;
+    policyText: string;
+  };
+  announcement: {
+    enabled: boolean;
+    title: string;
+    body: string;
+    updatedAt: number;
+  };
+  updatedAt: number;
+}
+
+export interface BannerAdRecord {
+  id: string;
+  title: string;
+  description: string;
+  imageUrl: string;
+  hasImage: boolean;
+  linkUrl: string;
+  startDate: number;
+  endDate: number;
+  active: boolean;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface BannerAdMetrics {
+  impressions: number;
+  clicks: number;
+}
+
+export interface PremiumApplicationRecord {
+  id: string;
+  userId: string;
+  username: string;
+  email: string;
+  plan: PremiumPlanId;
+  amountUsd: number;
+  durationDays: number;
+  paymentMethod: string;
+  transactionId: string;
+  hasScreenshot: boolean;
+  status: ApplicationStatus;
+  rejectReason?: string;
+  createdAt: number;
+  updatedAt: number;
+  reviewedAt?: number;
+}
+
+export interface VerificationApplicationRecord {
+  id: string;
+  userId: string;
+  username: string;
+  email: string;
+  paymentMethod: string;
+  transactionId: string;
+  note?: string;
+  hasScreenshot: boolean;
+  status: ApplicationStatus;
+  rejectReason?: string;
+  createdAt: number;
+  updatedAt: number;
+  reviewedAt?: number;
+}
+
+export interface MembershipRecord {
+  uid: string;
+  plan: PremiumPlanId;
+  amountUsd?: number;
+  status: MembershipStatus;
+  startedAt: number;
+  expiresAt: number;
+  updatedAt: number;
+}
+
+export interface UserNotificationRecord {
+  id: string;
+  type?: string;
+  title: string;
+  message: string;
+  read: boolean;
+  createdAt: number;
+}
+
+export interface ReportRecord {
+  id: string;
+  reporterUid: string;
+  targetType: 'user' | 'post';
+  targetId: string;
+  targetLabel?: string;
+  reason: string;
+  details?: string;
+  status: 'open' | 'resolved' | 'dismissed';
+  createdAt: number;
+  resolvedAt?: number;
+}
+
+export interface AdminLogRecord {
+  id: string;
+  action: string;
+  targetId?: string;
+  targetLabel?: string;
+  details: string;
+  actorEmail: string;
+  createdAt: number;
+}
+
+export interface PresenceRecord {
+  online: boolean;
+  lastActiveAt: number;
+}
+
+export interface RealtimeCommentRecord {
+  id: string;
+  postId: string;
+  postAuthorId: string;
+  authorId: string;
+  authorName: string;
+  authorUsername: string;
+  authorPhotoURL: string;
+  content: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export type GroupPrivacy = 'public' | 'private';
+export type GroupRole = 'admin' | 'member';
+
+export interface GroupRecord {
+  id: string;
+  name: string;
+  description: string;
+  privacy: GroupPrivacy;
+  requireApproval: boolean;
+  hasPhoto: boolean;
+  photoMimeType?: string | null;
+  photoChunks?: number | null;
+  memberCount: number;
+  creatorId: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface GroupMetaRecord {
+  lastMessageText?: string;
+  lastMessageType?: MessageType;
+  lastMessageAt?: number;
+  lastSenderName?: string;
+}
+
+export interface GroupMemberRecord {
+  uid: string;
+  role: GroupRole;
+  joinedAt: number;
+  addedBy: string;
+}
+
+export interface UserGroupEntry {
+  groupId: string;
+  name: string;
+  privacy: GroupPrivacy;
+  role: GroupRole;
+  joinedAt: number;
+}
+
+export interface GroupJoinRequestRecord {
+  uid: string;
+  groupId: string;
+  displayName: string;
+  username: string;
+  status: ApplicationStatus;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface GroupMessageRecord {
+  id: string;
+  groupId: string;
+  senderId: string;
+  senderName: string;
+  senderUsername: string;
+  senderPhotoURL: string;
+  type: MessageType;
+  text: string;
+  linkUrl: string | null;
+  linkHost: string | null;
+  linkTitle: string | null;
+  hasMedia?: boolean;
+  mimeType?: string | null;
+  mediaSize?: number | null;
+  mediaChunks?: number | null;
+  audioDurationSec?: number | null;
+  forwarded?: boolean;
+  forwardedFrom?: string | null;
+  deletedForEveryone?: boolean;
+  deletedAt?: number | null;
+  deletedBy?: string | null;
+  createdAt: number;
 }

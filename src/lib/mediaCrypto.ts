@@ -104,6 +104,36 @@ export async function decryptChunkedBlob(params: {
   return new Blob([decrypted], { type: params.mimeType || 'application/octet-stream' });
 }
 
+export async function blobToBase64Chunks(blob: Blob): Promise<{
+  chunks: string[];
+  originalSize: number;
+  mimeType: string;
+}> {
+  if (!blob || blob.size === 0) {
+    throw new Error('Selected photo is empty.');
+  }
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  const b64 = bytesToBase64(bytes);
+  const chunks: string[] = [];
+  for (let i = 0; i < b64.length; i += CHUNK_BASE64_LEN) {
+    chunks.push(b64.slice(i, i + CHUNK_BASE64_LEN));
+  }
+  return {
+    chunks,
+    originalSize: blob.size,
+    mimeType: blob.type || 'image/webp',
+  };
+}
+
+export function base64ChunksToBlob(chunks: string[], mimeType: string): Blob {
+  const combined = chunks.join('');
+  if (!combined) {
+    throw new Error('Photo data is incomplete.');
+  }
+  const bytes = base64ToBytes(combined);
+  return new Blob([toArrayBuffer(bytes)], { type: mimeType || 'image/webp' });
+}
+
 /**
  * Progressively compresses a photo until it fits inside the RTDB offline relay limit.
  */

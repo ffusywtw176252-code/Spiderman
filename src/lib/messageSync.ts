@@ -18,6 +18,7 @@ import {
   downloadAndDecryptMessageMedia,
   friendlyRealtimeError,
   getRealtimeMessage,
+  MediaPayloadMissingError,
   publishRealtimeMessage,
   uploadEncryptedMediaChunks,
 } from './realtimeDb.ts';
@@ -39,7 +40,9 @@ function summarizeMessage(msg: {
   type: MessageType;
   text: string;
   linkHost: string | null;
+  deletedForEveryone?: boolean;
 }): string {
+  if (msg.deletedForEveryone) return 'This message was deleted';
   if (msg.type === 'photo') return msg.text || 'Photo';
   if (msg.type === 'voice') return 'Voice message';
   if (msg.type === 'link') return msg.linkHost || msg.text;
@@ -105,6 +108,8 @@ export async function dispatchOutgoingMessage(msg: LocalMessage): Promise<LocalM
       createdAt: msg.createdAt,
       deliveredAt: null,
       readAt: null,
+      ...(msg.forwarded ? { forwarded: true } : {}),
+      ...(msg.forwardedFrom ? { forwardedFrom: msg.forwardedFrom } : {}),
     };
 
     await publishRealtimeMessage(record);
@@ -138,6 +143,8 @@ export async function sendRealtimeChatMessage(params: {
   linkRaw?: string;
   audioBlob?: Blob | null;
   audioDurationSec?: number | null;
+  forwarded?: boolean;
+  forwardedFrom?: string | null;
 }): Promise<LocalMessage> {
   const msgId = createUniqueMessageId();
   let finalText = (params.text || '').trim();
@@ -204,6 +211,8 @@ export async function sendRealtimeChatMessage(params: {
     remoteSynced: false,
     deliveredAt: null,
     readAt: null,
+    forwarded: Boolean(params.forwarded),
+    forwardedFrom: params.forwardedFrom || null,
     createdAt: now,
   };
 
@@ -248,15 +257,57 @@ export async function ingestRealtimeMessage(
   try {
     const isRecipient = record.recipientId === myUid;
     const existing = await getMessageById(record.id);
+
+    // If sender deleted this message for everyone, immediately wipe local content & media
+    if (record.deletedForEveryone) {
+      const wiped = await upsertSyncedMessage({
+        id: record.id,
+        conversationId: record.conversationId,
+        senderId: record.senderId,
+        recipientId: record.recipientId,
+        type: record.type,
+        text: '',
+        linkUrl: null,
+        linkHost: null,
+        linkTitle: null,
+        mediaId: null,
+        audioDurationSec: null,
+        deliveryStatus: record.status,
+        errorReason: null,
+        remoteSynced: true,
+        deliveredAt: record.deliveredAt ?? null,
+        readAt: record.readAt ?? null,
+        deletedForEveryone: true,
+        deletedAt: record.deletedAt ?? Date.now(),
+        deletedBy: record.deletedBy ?? record.senderId,
+        createdAt: record.createdAt,
+      });
+      await upsertConversationSummary({
+        id: record.conversationId,
+        peerProfileId: isRecipient ? record.senderId : record.recipientId,
+        lastMessageText: 'This message was deleted',
+        lastMessageType: record.type,
+        lastMessageAt: record.createdAt,
+      });
+      broadcastUpdate('messages');
+      return wiped;
+    }
+
     const hasMedia = record.type === 'photo' || record.type === 'voice';
     const deterministicMediaId = hasMedia ? `media_${record.id}` : null;
 
     let resolvedMediaId = existing?.mediaId || null;
+    let mediaErrorReason: string | null = null;
 
-    // Fetch, verify, decrypt, and persist media locally BEFORE confirming delivery
+    // Fetch, verify, decrypt, and persist media locally BEFORE confirming delivery.
+    // Check deterministicMediaId directly in IndexedDB to avoid redundant downloads
+    // or false "payload missing" errors caused by concurrent ingest races.
     if (hasMedia && deterministicMediaId) {
-      const existingMedia = resolvedMediaId ? await getRawMediaBlob(resolvedMediaId) : null;
-      if (!existingMedia) {
+      const localLookupId = resolvedMediaId || deterministicMediaId;
+      const existingMedia = await getRawMediaBlob(localLookupId);
+      if (existingMedia) {
+        resolvedMediaId = localLookupId;
+      } else {
         try {
           const blob = await downloadAndDecryptMessageMedia(record);
           if (!blob || blob.size === 0) {
@@ -269,10 +320,14 @@ export async function ingestRealtimeMessage(
           );
           resolvedMediaId = deterministicMediaId;
         } catch (err) {
-          // If the recipient already confirmed delivery and cleaned up the relay payload,
-          // keep syncing message metadata on sender's other devices without failing.
-          if (isRecipient) {
+          if (err instanceof MediaPayloadMissingError && record.status !== 'sent') {
+            // Already delivered & cleared on another session/device — store metadata honestly
+            // and show a clean unavailable state inside the bubble instead of breaking the thread.
+            mediaErrorReason = 'Media is no longer available on this device.';
+          } else if (isRecipient) {
             throw err;
+          } else {
+            mediaErrorReason = 'Media is no longer available on this device.';
           }
         }
       }
@@ -291,10 +346,12 @@ export async function ingestRealtimeMessage(
       mediaId: resolvedMediaId,
       audioDurationSec: record.audioDurationSec ?? null,
       deliveryStatus: record.status,
-      errorReason: null,
+      errorReason: mediaErrorReason,
       remoteSynced: true,
       deliveredAt: record.deliveredAt ?? null,
       readAt: record.readAt ?? null,
+      forwarded: Boolean(record.forwarded),
+      forwardedFrom: record.forwardedFrom || null,
       createdAt: record.createdAt,
     });
 

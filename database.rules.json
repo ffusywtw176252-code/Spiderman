@@ -6,15 +6,152 @@
       ".read": "auth != null",
       "$uid": {
         ".write": "auth != null && auth.uid === $uid",
-        ".validate": "newData.hasChildren(['uid', 'displayName', 'username', 'searchName', 'updatedAt']) && newData.child('uid').val() === $uid && newData.child('displayName').isString() && newData.child('displayName').val().length >= 1 && newData.child('displayName').val().length <= 60 && newData.child('username').isString() && newData.child('username').val().matches(/^[a-z0-9_]{3,30}$/) && newData.child('searchName').isString() && newData.child('searchName').val().length <= 60 && (!newData.child('bio').exists() || (newData.child('bio').isString() && newData.child('bio').val().length <= 320)) && (!newData.child('photoURL').exists() || (newData.child('photoURL').isString() && (newData.child('photoURL').val() === '' || newData.child('photoURL').val().matches(/^https:\\/\\/.+/) ))) && newData.child('updatedAt').isNumber()"
+        ".validate": "newData.hasChildren(['uid', 'displayName', 'username', 'searchName', 'updatedAt']) && newData.child('uid').val() === $uid && newData.child('displayName').isString() && newData.child('displayName').val().length >= 1 && newData.child('displayName').val().length <= 60 && newData.child('username').isString() && newData.child('username').val().matches(/^[a-z0-9_]{3,30}$/) && newData.child('searchName').isString() && newData.child('searchName').val().length <= 60 && (!newData.child('email').exists() || (newData.child('email').isString() && newData.child('email').val().length <= 160)) && (!newData.child('bio').exists() || (newData.child('bio').isString() && newData.child('bio').val().length <= 320)) && (!newData.child('photoURL').exists() || (newData.child('photoURL').isString() && (newData.child('photoURL').val() === '' || newData.child('photoURL').val().matches(/^https:\\/\\/.+/)))) && (!newData.child('postPrivacy').exists() || newData.child('postPrivacy').val() === 'public' || newData.child('postPrivacy').val() === 'friends' || newData.child('postPrivacy').val() === 'only_me') && (!newData.child('profileTheme').exists() || (newData.child('profileTheme').isString() && (newData.child('profileTheme').val() === 'obsidian' || newData.child('profileTheme').val() === 'midnight' || newData.child('profileTheme').val() === 'crimson' || newData.child('profileTheme').val() === 'graphite' || newData.child('profileTheme').val() === 'gold'))) && (!newData.child('isSuperAdmin').exists()) && (!newData.child('isAdmin').exists()) && (!newData.child('role').exists()) && (!newData.child('isVerified').exists()) && (!newData.child('isPremium').exists()) && (!newData.child('suspended').exists()) && (!newData.child('createdAt').exists() || newData.child('createdAt').isNumber()) && newData.child('updatedAt').isNumber()"
       },
       ".indexOn": ["username", "searchName"]
     },
     "usernames": {
       ".read": "auth != null",
       "$username": {
+        ".read": true,
         ".write": "auth != null && (!data.exists() || data.val() === auth.uid) && $username.matches(/^[a-z0-9_]{3,30}$/)",
         ".validate": "!newData.exists() || newData.val() === auth.uid"
+      }
+    },
+    "presence": {
+      ".read": "auth != null && auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true))",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "!newData.exists() || (newData.hasChildren(['online', 'lastActiveAt']) && newData.child('online').isBoolean() && newData.child('lastActiveAt').isNumber())"
+      }
+    },
+    "superAdminRole": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true",
+      ".validate": "!newData.exists() || (newData.child('email').val() === 'asajim343@gmail.com' && newData.child('uid').isString() && newData.child('updatedAt').isNumber())"
+    },
+    "platformBadges": {
+      ".read": true,
+      "$uid": {
+        ".write": "auth != null && auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true",
+        ".validate": "!newData.exists() || (newData.hasChildren(['uid', 'updatedAt']) && newData.child('uid').val() === $uid && newData.child('updatedAt').isNumber() && (!newData.child('isSuperAdmin').exists() || newData.child('isSuperAdmin').isBoolean()) && (!newData.child('verified').exists() || newData.child('verified').isBoolean()) && (!newData.child('premium').exists() || newData.child('premium').isBoolean()) && (!newData.child('premiumPlan').exists() || newData.child('premiumPlan').val() === '' || newData.child('premiumPlan').val() === 'monthly' || newData.child('premiumPlan').val() === 'six_months' || newData.child('premiumPlan').val() === 'yearly') && (!newData.child('premiumExpiresAt').exists() || newData.child('premiumExpiresAt').isNumber()) && (!newData.child('verifiedAt').exists() || newData.child('verifiedAt').isNumber()) && (!newData.child('suspended').exists() || newData.child('suspended').isBoolean()))"
+      }
+    },
+    "userStatuses": {
+      ".read": "auth != null && auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true))",
+        ".write": "auth != null && auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true",
+        ".validate": "!newData.exists() || (newData.hasChildren(['suspended', 'updatedAt']) && newData.child('suspended').isBoolean() && (!newData.child('reason').exists() || (newData.child('reason').isString() && newData.child('reason').val().length <= 400)) && newData.child('updatedAt').isNumber())"
+      }
+    },
+    "platformConfig": {
+      ".read": true,
+      ".write": "auth != null && auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true",
+      ".validate": "newData.hasChildren(['pricing', 'updatedAt']) && newData.child('pricing/monthly').isNumber() && newData.child('pricing/monthly').val() >= 0 && newData.child('pricing/sixMonths').isNumber() && newData.child('pricing/sixMonths').val() >= 0 && newData.child('pricing/yearly').isNumber() && newData.child('pricing/yearly').val() >= 0 && newData.child('updatedAt').isNumber()"
+    },
+    "bannerAds": {
+      ".read": true,
+      "$adId": {
+        ".write": "auth != null && auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true",
+        ".validate": "!newData.exists() || (newData.hasChildren(['id', 'title', 'active', 'createdAt', 'updatedAt']) && newData.child('id').val() === $adId && newData.child('title').isString() && newData.child('title').val().length >= 1 && newData.child('title').val().length <= 120 && (!newData.child('description').exists() || (newData.child('description').isString() && newData.child('description').val().length <= 500)) && (!newData.child('imageUrl').exists() || newData.child('imageUrl').val() === '' || (newData.child('imageUrl').isString() && newData.child('imageUrl').val().matches(/^https:\\/\\/.+/))) && (!newData.child('linkUrl').exists() || newData.child('linkUrl').val() === '' || (newData.child('linkUrl').isString() && newData.child('linkUrl').val().matches(/^https?:\\/\\/.+/))) && newData.child('active').isBoolean() && (!newData.child('hasImage').exists() || newData.child('hasImage').isBoolean()) && (!newData.child('startDate').exists() || newData.child('startDate').isNumber()) && (!newData.child('endDate').exists() || newData.child('endDate').isNumber()) && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())"
+      }
+    },
+    "bannerAdMedia": {
+      "$adId": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true",
+        "chunks": {
+          "$chunkIndex": {
+            ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 262144)"
+          }
+        }
+      }
+    },
+    "bannerAdMetrics": {
+      ".read": "auth != null && auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true",
+      "$adId": {
+        ".read": "auth != null && auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true",
+        "impressions": {
+          ".write": "root.child('bannerAds/' + $adId).exists()",
+          ".validate": "newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"
+        },
+        "clicks": {
+          ".write": "root.child('bannerAds/' + $adId).exists()",
+          ".validate": "newData.isNumber() && ((!data.exists() && newData.val() === 1) || (data.exists() && newData.val() === data.val() + 1))"
+        }
+      }
+    },
+    "premiumApplications": {
+      ".read": "auth != null && ((auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true) || (query.orderByChild === 'userId' && query.equalTo === auth.uid))",
+      ".indexOn": ["userId", "status", "createdAt"],
+      "$appId": {
+        ".read": "auth != null && ((auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true) || data.child('userId').val() === auth.uid)",
+        ".write": "auth != null && ((auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true) || (!data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'pending'))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['id', 'userId', 'username', 'email', 'plan', 'amountUsd', 'durationDays', 'paymentMethod', 'transactionId', 'status', 'createdAt', 'updatedAt']) && newData.child('id').val() === $appId && newData.child('userId').isString() && newData.child('username').isString() && newData.child('username').val().length <= 40 && newData.child('email').isString() && newData.child('email').val().length <= 160 && (newData.child('plan').val() === 'monthly' || newData.child('plan').val() === 'six_months' || newData.child('plan').val() === 'yearly') && newData.child('amountUsd').isNumber() && newData.child('amountUsd').val() >= 0 && newData.child('durationDays').isNumber() && newData.child('durationDays').val() >= 1 && newData.child('paymentMethod').isString() && newData.child('paymentMethod').val().length >= 1 && newData.child('paymentMethod').val().length <= 80 && newData.child('transactionId').isString() && newData.child('transactionId').val().length >= 1 && newData.child('transactionId').val().length <= 140 && (newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved' || newData.child('status').val() === 'rejected') && (!newData.child('rejectReason').exists() || (newData.child('rejectReason').isString() && newData.child('rejectReason').val().length <= 400)) && (!newData.child('hasScreenshot').exists() || newData.child('hasScreenshot').isBoolean()) && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())"
+      }
+    },
+    "premiumAppScreenshots": {
+      "$appId": {
+        ".read": "auth != null && ((auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true) || root.child('premiumApplications/' + $appId + '/userId').val() === auth.uid)",
+        ".write": "auth != null && ((auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true) || (!root.child('premiumApplications/' + $appId).exists()))",
+        "chunks": {
+          "$chunkIndex": {
+            ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 262144)"
+          }
+        }
+      }
+    },
+    "verificationApplications": {
+      ".read": "auth != null && ((auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true) || (query.orderByChild === 'userId' && query.equalTo === auth.uid))",
+      ".indexOn": ["userId", "status", "createdAt"],
+      "$appId": {
+        ".read": "auth != null && ((auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true) || data.child('userId').val() === auth.uid)",
+        ".write": "auth != null && ((auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true) || (!data.exists() && newData.child('userId').val() === auth.uid && newData.child('status').val() === 'pending'))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['id', 'userId', 'username', 'email', 'paymentMethod', 'transactionId', 'status', 'createdAt', 'updatedAt']) && newData.child('id').val() === $appId && newData.child('userId').isString() && newData.child('username').isString() && newData.child('username').val().length <= 40 && newData.child('email').isString() && newData.child('email').val().length <= 160 && newData.child('paymentMethod').isString() && newData.child('paymentMethod').val().length >= 1 && newData.child('paymentMethod').val().length <= 80 && newData.child('transactionId').isString() && newData.child('transactionId').val().length >= 1 && newData.child('transactionId').val().length <= 140 && (!newData.child('note').exists() || (newData.child('note').isString() && newData.child('note').val().length <= 500)) && (newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved' || newData.child('status').val() === 'rejected') && (!newData.child('rejectReason').exists() || (newData.child('rejectReason').isString() && newData.child('rejectReason').val().length <= 400)) && (!newData.child('hasScreenshot').exists() || newData.child('hasScreenshot').isBoolean()) && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())"
+      }
+    },
+    "verificationAppScreenshots": {
+      "$appId": {
+        ".read": "auth != null && ((auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true) || root.child('verificationApplications/' + $appId + '/userId').val() === auth.uid)",
+        ".write": "auth != null && ((auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true) || (!root.child('verificationApplications/' + $appId).exists()))",
+        "chunks": {
+          "$chunkIndex": {
+            ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 262144)"
+          }
+        }
+      }
+    },
+    "memberships": {
+      ".read": "auth != null && auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true))",
+        ".write": "auth != null && auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true",
+        ".validate": "!newData.exists() || (newData.hasChildren(['uid', 'plan', 'status', 'startedAt', 'expiresAt', 'updatedAt']) && newData.child('uid').val() === $uid && (newData.child('plan').val() === 'monthly' || newData.child('plan').val() === 'six_months' || newData.child('plan').val() === 'yearly') && (newData.child('status').val() === 'active' || newData.child('status').val() === 'expired' || newData.child('status').val() === 'revoked') && newData.child('startedAt').isNumber() && newData.child('expiresAt').isNumber() && newData.child('updatedAt').isNumber())"
+      }
+    },
+    "notifications": {
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || (auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true))",
+        "$notifId": {
+          ".write": "auth != null && ((auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true) || (auth.uid === $uid && data.exists() && newData.exists() && newData.child('title').val() === data.child('title').val() && newData.child('message').val() === data.child('message').val() && newData.child('read').isBoolean()))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['id', 'title', 'message', 'read', 'createdAt']) && newData.child('id').val() === $notifId && newData.child('title').isString() && newData.child('title').val().length <= 120 && newData.child('message').isString() && newData.child('message').val().length <= 600 && newData.child('read').isBoolean() && newData.child('createdAt').isNumber())"
+        }
+      }
+    },
+    "reports": {
+      ".read": "auth != null && auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true",
+      "$reportId": {
+        ".write": "auth != null && ((auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true) || (!data.exists() && newData.child('reporterUid').val() === auth.uid && newData.child('status').val() === 'open'))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['id', 'reporterUid', 'targetType', 'targetId', 'reason', 'status', 'createdAt']) && newData.child('id').val() === $reportId && (newData.child('targetType').val() === 'user' || newData.child('targetType').val() === 'post') && newData.child('targetId').isString() && newData.child('targetId').val().length <= 120 && newData.child('reason').isString() && newData.child('reason').val().length >= 1 && newData.child('reason').val().length <= 160 && (!newData.child('details').exists() || (newData.child('details').isString() && newData.child('details').val().length <= 800)) && (newData.child('status').val() === 'open' || newData.child('status').val() === 'resolved' || newData.child('status').val() === 'dismissed') && newData.child('createdAt').isNumber())"
+      }
+    },
+    "adminLogs": {
+      ".read": "auth != null && auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true",
+      "$logId": {
+        ".write": "auth != null && auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true && !data.exists()",
+        ".validate": "newData.hasChildren(['id', 'action', 'details', 'actorEmail', 'createdAt']) && newData.child('id').val() === $logId && newData.child('actorEmail').val() === 'asajim343@gmail.com' && newData.child('action').isString() && newData.child('action').val().length <= 80 && newData.child('details').isString() && newData.child('details').val().length <= 600 && newData.child('createdAt').isNumber()"
       }
     },
     "friendRequests": {
@@ -56,19 +193,129 @@
         },
         "messages": {
           "$msgId": {
-            ".write": "auth != null && ($convId.beginsWith(auth.uid + '__') || $convId.endsWith('__' + auth.uid)) && ((!data.exists() && newData.child('senderId').val() === auth.uid && root.child('friends/' + auth.uid + '/' + newData.child('recipientId').val()).exists()) || (data.exists() && data.child('recipientId').val() === auth.uid) || (data.exists() && newData.exists() && data.child('senderId').val() === auth.uid && newData.child('status').val() === data.child('status').val()) || (!newData.exists() && data.child('senderId').val() === auth.uid))",
-            ".validate": "!newData.exists() || (newData.hasChildren(['id', 'conversationId', 'senderId', 'recipientId', 'type', 'status', 'createdAt']) && newData.child('id').val() === $msgId && newData.child('conversationId').val() === $convId && (!data.exists() || (newData.child('senderId').val() === data.child('senderId').val() && newData.child('recipientId').val() === data.child('recipientId').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.child('type').val() === data.child('type').val())) && (newData.child('type').val() === 'text' || newData.child('type').val() === 'photo' || newData.child('type').val() === 'link' || newData.child('type').val() === 'voice') && (newData.child('status').val() === 'sent' || newData.child('status').val() === 'delivered' || newData.child('status').val() === 'read') && (!newData.child('text').exists() || (newData.child('text').isString() && newData.child('text').val().length <= 2000)) && (!newData.child('linkUrl').exists() || newData.child('linkUrl').val() === null || (newData.child('linkUrl').isString() && newData.child('linkUrl').val().matches(/^https?:\\/\\/.+/))))"
+            ".write": "auth != null && ($convId.beginsWith(auth.uid + '__') || $convId.endsWith('__' + auth.uid)) && ((!data.exists() && newData.exists() && newData.child('senderId').val() === auth.uid && root.child('friends/' + auth.uid + '/' + newData.child('recipientId').val()).exists() && newData.child('deletedForEveryone').val() !== true) || (data.exists() && newData.exists() && data.child('recipientId').val() === auth.uid && (newData.child('status').val() === 'delivered' || newData.child('status').val() === 'read') && ((!data.child('text').exists() && !newData.child('text').exists()) || newData.child('text').val() === data.child('text').val()) && ((!data.child('linkUrl').exists() && !newData.child('linkUrl').exists()) || newData.child('linkUrl').val() === data.child('linkUrl').val()) && ((!data.child('linkHost').exists() && !newData.child('linkHost').exists()) || newData.child('linkHost').val() === data.child('linkHost').val()) && ((!data.child('linkTitle').exists() && !newData.child('linkTitle').exists()) || newData.child('linkTitle').val() === data.child('linkTitle').val()) && ((!data.child('mimeType').exists() && !newData.child('mimeType').exists()) || newData.child('mimeType').val() === data.child('mimeType').val()) && ((!data.child('mediaSize').exists() && !newData.child('mediaSize').exists()) || newData.child('mediaSize').val() === data.child('mediaSize').val()) && ((!data.child('mediaChunks').exists() && !newData.child('mediaChunks').exists()) || newData.child('mediaChunks').val() === data.child('mediaChunks').val()) && ((!data.child('audioDurationSec').exists() && !newData.child('audioDurationSec').exists()) || newData.child('audioDurationSec').val() === data.child('audioDurationSec').val()) && ((!data.child('encKey').exists() && !newData.child('encKey').exists()) || newData.child('encKey').val() === data.child('encKey').val()) && ((!data.child('encIv').exists() && !newData.child('encIv').exists()) || newData.child('encIv').val() === data.child('encIv').val()) && ((!data.child('forwarded').exists() && !newData.child('forwarded').exists()) || newData.child('forwarded').val() === data.child('forwarded').val()) && ((!data.child('forwardedFrom').exists() && !newData.child('forwardedFrom').exists()) || newData.child('forwardedFrom').val() === data.child('forwardedFrom').val()) && ((!data.child('deletedForEveryone').exists() && !newData.child('deletedForEveryone').exists()) || newData.child('deletedForEveryone').val() === data.child('deletedForEveryone').val()) && ((!data.child('deletedAt').exists() && !newData.child('deletedAt').exists()) || newData.child('deletedAt').val() === data.child('deletedAt').val()) && ((!data.child('deletedBy').exists() && !newData.child('deletedBy').exists()) || newData.child('deletedBy').val() === data.child('deletedBy').val())) || (data.exists() && newData.exists() && data.child('senderId').val() === auth.uid && newData.child('status').val() === data.child('status').val() && ((newData.child('deletedForEveryone').val() === true && newData.child('deletedBy').val() === auth.uid && newData.child('text').val() === '' && (!newData.child('linkUrl').exists() || newData.child('linkUrl').val() === null)) || ((!data.child('deletedForEveryone').exists() && !newData.child('deletedForEveryone').exists()) || newData.child('deletedForEveryone').val() === data.child('deletedForEveryone').val()))) || (!newData.exists() && data.child('senderId').val() === auth.uid))",
+            ".validate": "!newData.exists() || (newData.hasChildren(['id', 'conversationId', 'senderId', 'recipientId', 'type', 'status', 'createdAt']) && newData.child('id').val() === $msgId && newData.child('conversationId').val() === $convId && (!data.exists() || (newData.child('senderId').val() === data.child('senderId').val() && newData.child('recipientId').val() === data.child('recipientId').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.child('type').val() === data.child('type').val())) && (newData.child('type').val() === 'text' || newData.child('type').val() === 'photo' || newData.child('type').val() === 'link' || newData.child('type').val() === 'voice') && (newData.child('status').val() === 'sent' || newData.child('status').val() === 'delivered' || newData.child('status').val() === 'read') && (!newData.child('text').exists() || (newData.child('text').isString() && newData.child('text').val().length <= 2000)) && (!newData.child('linkUrl').exists() || newData.child('linkUrl').val() === null || (newData.child('linkUrl').isString() && newData.child('linkUrl').val().matches(/^https?:\\/\\/.+/))) && (!newData.child('forwarded').exists() || newData.child('forwarded').isBoolean()) && (!newData.child('forwardedFrom').exists() || newData.child('forwardedFrom').val() === null || (newData.child('forwardedFrom').isString() && newData.child('forwardedFrom').val().length <= 80)) && (!newData.child('deletedForEveryone').exists() || newData.child('deletedForEveryone').isBoolean()) && (!newData.child('deletedAt').exists() || newData.child('deletedAt').val() === null || newData.child('deletedAt').isNumber()) && (!newData.child('deletedBy').exists() || newData.child('deletedBy').val() === null || newData.child('deletedBy').isString()))"
           },
           ".indexOn": ["createdAt"]
         },
         "mediaPayloads": {
           "$msgId": {
             ".read": "auth != null && ($convId.beginsWith(auth.uid + '__') || $convId.endsWith('__' + auth.uid))",
-            ".write": "auth != null && ($convId.beginsWith(auth.uid + '__') || $convId.endsWith('__' + auth.uid))",
+            ".write": "auth != null && ($convId.beginsWith(auth.uid + '__') || $convId.endsWith('__' + auth.uid)) && (!root.child('conversations/' + $convId + '/messages/' + $msgId).exists() || root.child('conversations/' + $convId + '/messages/' + $msgId + '/senderId').val() === auth.uid || (!newData.exists() && root.child('conversations/' + $convId + '/messages/' + $msgId + '/recipientId').val() === auth.uid))",
             "chunks": {
               "$chunkIndex": {
                 ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 262144)"
               }
+            }
+          }
+        }
+      }
+    },
+    "messageHidden": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$scopeId": {
+          "$msgId": {
+            ".write": "auth != null && auth.uid === $uid",
+            ".validate": "!newData.exists() || newData.val() === true"
+          }
+        }
+      }
+    },
+    "postComments": {
+      "$authorUid": {
+        "$postId": {
+          ".read": "root.child('publicPosts/' + $postId).exists() || (auth != null && auth.uid === $authorUid && (root.child('userPrivatePosts/' + $authorUid + '/' + $postId).exists() || root.child('userFriendPosts/' + $authorUid + '/' + $postId).exists() || root.child('posts/' + $postId).exists())) || (auth != null && root.child('friends/' + $authorUid + '/' + auth.uid).exists() && root.child('userFriendPosts/' + $authorUid + '/' + $postId).exists()) || (auth != null && root.child('posts/' + $postId).exists() && (root.child('posts/' + $postId + '/privacy').val() === 'public' || (root.child('posts/' + $postId + '/privacy').val() === 'friends' && root.child('friends/' + $authorUid + '/' + auth.uid).exists())))",
+          ".write": "auth != null && auth.uid === $authorUid && !newData.exists() && !root.child('publicPosts/' + $postId).exists() && !root.child('userFriendPosts/' + $authorUid + '/' + $postId).exists() && !root.child('userPrivatePosts/' + $authorUid + '/' + $postId).exists() && !root.child('posts/' + $postId).exists()",
+          ".indexOn": ["createdAt"],
+          "$commentId": {
+            ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('authorId').val() === auth.uid && (root.child('publicPosts/' + $postId).exists() || (auth.uid === $authorUid && (root.child('userPrivatePosts/' + $authorUid + '/' + $postId).exists() || root.child('userFriendPosts/' + $authorUid + '/' + $postId).exists() || root.child('posts/' + $postId).exists())) || (root.child('friends/' + $authorUid + '/' + auth.uid).exists() && root.child('userFriendPosts/' + $authorUid + '/' + $postId).exists()) || (root.child('posts/' + $postId).exists() && (root.child('posts/' + $postId + '/privacy').val() === 'public' || (root.child('posts/' + $postId + '/privacy').val() === 'friends' && root.child('friends/' + $authorUid + '/' + auth.uid).exists()))))) || (data.exists() && !newData.exists() && data.child('authorId').val() === auth.uid))",
+            ".validate": "!newData.exists() || (newData.hasChildren(['id', 'postId', 'postAuthorId', 'authorId', 'authorName', 'authorUsername', 'content', 'createdAt', 'updatedAt']) && newData.child('id').val() === $commentId && newData.child('postId').val() === $postId && newData.child('postAuthorId').val() === $authorUid && newData.child('authorId').val() === auth.uid && newData.child('authorName').isString() && newData.child('authorName').val().length >= 1 && newData.child('authorName').val().length <= 60 && newData.child('authorUsername').isString() && newData.child('authorUsername').val().length >= 1 && newData.child('authorUsername').val().length <= 40 && (!newData.child('authorPhotoURL').exists() || newData.child('authorPhotoURL').val() === '' || (newData.child('authorPhotoURL').isString() && newData.child('authorPhotoURL').val().matches(/^https:\\/\\/.+/))) && newData.child('content').isString() && newData.child('content').val().length >= 1 && newData.child('content').val().length <= 1000 && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())"
+          }
+        }
+      }
+    },
+    "publicGroups": {
+      ".read": true,
+      "$groupId": {
+        ".write": "auth != null && ((!data.exists() && newData.child('creatorId').val() === auth.uid && newData.child('privacy').val() === 'public') || (data.exists() && root.child('groupMembers/' + $groupId + '/' + auth.uid + '/role').val() === 'admin'))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['id', 'name', 'privacy', 'creatorId', 'createdAt', 'updatedAt']) && newData.child('id').val() === $groupId && newData.child('privacy').val() === 'public' && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 80 && (!newData.child('description').exists() || (newData.child('description').isString() && newData.child('description').val().length <= 500)) && (!newData.child('requireApproval').exists() || newData.child('requireApproval').isBoolean()) && (!newData.child('hasPhoto').exists() || newData.child('hasPhoto').isBoolean()) && (!newData.child('memberCount').exists() || (newData.child('memberCount').isNumber() && newData.child('memberCount').val() >= 0)) && newData.child('creatorId').isString() && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())"
+      }
+    },
+    "groups": {
+      "$groupId": {
+        ".read": "data.child('privacy').val() === 'public' || (auth != null && root.child('groupMembers/' + $groupId + '/' + auth.uid).exists())",
+        ".write": "auth != null && ((!data.exists() && newData.child('creatorId').val() === auth.uid) || (data.exists() && root.child('groupMembers/' + $groupId + '/' + auth.uid + '/role').val() === 'admin'))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['id', 'name', 'privacy', 'creatorId', 'createdAt', 'updatedAt']) && newData.child('id').val() === $groupId && (newData.child('privacy').val() === 'public' || newData.child('privacy').val() === 'private') && newData.child('name').isString() && newData.child('name').val().length >= 1 && newData.child('name').val().length <= 80 && (!newData.child('description').exists() || (newData.child('description').isString() && newData.child('description').val().length <= 500)) && (!newData.child('requireApproval').exists() || newData.child('requireApproval').isBoolean()) && (!newData.child('hasPhoto').exists() || newData.child('hasPhoto').isBoolean()) && (!newData.child('photoMimeType').exists() || newData.child('photoMimeType').val() === null || newData.child('photoMimeType').isString()) && (!newData.child('photoChunks').exists() || newData.child('photoChunks').val() === null || newData.child('photoChunks').isNumber()) && (!newData.child('memberCount').exists() || (newData.child('memberCount').isNumber() && newData.child('memberCount').val() >= 0)) && newData.child('creatorId').isString() && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())"
+      }
+    },
+    "groupPhotos": {
+      "$groupId": {
+        ".read": "root.child('groups/' + $groupId + '/privacy').val() === 'public' || (auth != null && root.child('groupMembers/' + $groupId + '/' + auth.uid).exists())",
+        ".write": "auth != null && (!root.child('groups/' + $groupId).exists() || root.child('groups/' + $groupId + '/creatorId').val() === auth.uid || root.child('groupMembers/' + $groupId + '/' + auth.uid + '/role').val() === 'admin')",
+        "chunks": {
+          "$chunkIndex": {
+            ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 262144)"
+          }
+        }
+      }
+    },
+    "groupMembers": {
+      "$groupId": {
+        ".read": "root.child('groups/' + $groupId + '/privacy').val() === 'public' || (auth != null && root.child('groupMembers/' + $groupId + '/' + auth.uid).exists())",
+        ".write": "auth != null && !newData.exists() && root.child('groupMembers/' + $groupId + '/' + auth.uid + '/role').val() === 'admin'",
+        "$uid": {
+          ".write": "auth != null && ((!data.exists() && newData.exists() && ((root.child('groups/' + $groupId + '/creatorId').val() === auth.uid && ($uid === auth.uid || root.child('friends/' + auth.uid + '/' + $uid).exists())) || root.child('groupMembers/' + $groupId + '/' + auth.uid + '/role').val() === 'admin' || ($uid === auth.uid && newData.child('role').val() === 'member' && root.child('groups/' + $groupId + '/privacy').val() === 'public' && root.child('groups/' + $groupId + '/requireApproval').val() !== true) || (newData.child('role').val() === 'member' && root.child('groupMembers/' + $groupId + '/' + auth.uid).exists() && root.child('friends/' + auth.uid + '/' + $uid).exists()))) || (data.exists() && newData.exists() && root.child('groupMembers/' + $groupId + '/' + auth.uid + '/role').val() === 'admin') || (data.exists() && !newData.exists() && (auth.uid === $uid || root.child('groupMembers/' + $groupId + '/' + auth.uid + '/role').val() === 'admin')))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['uid', 'role', 'joinedAt', 'addedBy']) && newData.child('uid').val() === $uid && (newData.child('role').val() === 'admin' || newData.child('role').val() === 'member') && newData.child('joinedAt').isNumber() && newData.child('addedBy').isString())"
+        }
+      }
+    },
+    "groupMeta": {
+      "$groupId": {
+        ".read": "root.child('groups/' + $groupId + '/privacy').val() === 'public' || (auth != null && root.child('groupMembers/' + $groupId + '/' + auth.uid).exists())",
+        ".write": "auth != null && (root.child('groupMembers/' + $groupId + '/' + auth.uid).exists() || root.child('groups/' + $groupId + '/creatorId').val() === auth.uid)"
+      }
+    },
+    "userGroups": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$groupId": {
+          ".write": "auth != null && (auth.uid === $uid || root.child('groups/' + $groupId + '/creatorId').val() === auth.uid || root.child('groupMembers/' + $groupId + '/' + auth.uid + '/role').val() === 'admin' || (root.child('groupMembers/' + $groupId + '/' + auth.uid).exists() && root.child('friends/' + auth.uid + '/' + $uid).exists()))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['groupId', 'name', 'privacy', 'role', 'joinedAt']) && newData.child('groupId').val() === $groupId && newData.child('name').isString() && newData.child('name').val().length <= 80 && (newData.child('privacy').val() === 'public' || newData.child('privacy').val() === 'private') && (newData.child('role').val() === 'admin' || newData.child('role').val() === 'member') && newData.child('joinedAt').isNumber())"
+        }
+      }
+    },
+    "groupJoinRequests": {
+      "$groupId": {
+        ".read": "auth != null && root.child('groupMembers/' + $groupId + '/' + auth.uid + '/role').val() === 'admin'",
+        ".write": "auth != null && !newData.exists() && root.child('groupMembers/' + $groupId + '/' + auth.uid + '/role').val() === 'admin'",
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || root.child('groupMembers/' + $groupId + '/' + auth.uid + '/role').val() === 'admin')",
+          ".write": "auth != null && ((!data.exists() && newData.exists() && auth.uid === $uid && newData.child('status').val() === 'pending' && root.child('groups/' + $groupId + '/privacy').val() === 'public') || (data.exists() && root.child('groupMembers/' + $groupId + '/' + auth.uid + '/role').val() === 'admin') || (!newData.exists() && auth.uid === $uid))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['uid', 'groupId', 'displayName', 'username', 'status', 'createdAt', 'updatedAt']) && newData.child('uid').val() === $uid && newData.child('groupId').val() === $groupId && newData.child('displayName').isString() && newData.child('displayName').val().length <= 60 && newData.child('username').isString() && newData.child('username').val().length <= 40 && (newData.child('status').val() === 'pending' || newData.child('status').val() === 'approved' || newData.child('status').val() === 'rejected') && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())"
+        }
+      }
+    },
+    "groupMessages": {
+      "$groupId": {
+        ".read": "auth != null && root.child('groupMembers/' + $groupId + '/' + auth.uid).exists()",
+        ".write": "auth != null && !newData.exists() && root.child('groupMembers/' + $groupId + '/' + auth.uid + '/role').val() === 'admin'",
+        ".indexOn": ["createdAt"],
+        "$msgId": {
+          ".write": "auth != null && root.child('groupMembers/' + $groupId + '/' + auth.uid).exists() && ((!data.exists() && newData.exists() && newData.child('senderId').val() === auth.uid && newData.child('deletedForEveryone').val() !== true) || (data.exists() && newData.exists() && (data.child('senderId').val() === auth.uid || root.child('groupMembers/' + $groupId + '/' + auth.uid + '/role').val() === 'admin') && newData.child('deletedForEveryone').val() === true && newData.child('deletedBy').val() === auth.uid && newData.child('text').val() === '') || (!newData.exists() && (data.child('senderId').val() === auth.uid || root.child('groupMembers/' + $groupId + '/' + auth.uid + '/role').val() === 'admin')))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['id', 'groupId', 'senderId', 'senderName', 'type', 'createdAt']) && newData.child('id').val() === $msgId && newData.child('groupId').val() === $groupId && (!data.exists() || (newData.child('senderId').val() === data.child('senderId').val() && newData.child('createdAt').val() === data.child('createdAt').val() && newData.child('type').val() === data.child('type').val())) && (newData.child('type').val() === 'text' || newData.child('type').val() === 'photo' || newData.child('type').val() === 'link' || newData.child('type').val() === 'voice') && newData.child('senderName').isString() && newData.child('senderName').val().length <= 60 && (!newData.child('senderUsername').exists() || (newData.child('senderUsername').isString() && newData.child('senderUsername').val().length <= 40)) && (!newData.child('senderPhotoURL').exists() || newData.child('senderPhotoURL').val() === '' || (newData.child('senderPhotoURL').isString() && newData.child('senderPhotoURL').val().matches(/^https:\\/\\/.+/))) && (!newData.child('text').exists() || (newData.child('text').isString() && newData.child('text').val().length <= 2000)) && (!newData.child('linkUrl').exists() || newData.child('linkUrl').val() === null || (newData.child('linkUrl').isString() && newData.child('linkUrl').val().matches(/^https?:\\/\\/.+/))) && (!newData.child('forwarded').exists() || newData.child('forwarded').isBoolean()) && (!newData.child('forwardedFrom').exists() || newData.child('forwardedFrom').val() === null || (newData.child('forwardedFrom').isString() && newData.child('forwardedFrom').val().length <= 80)) && (!newData.child('deletedForEveryone').exists() || newData.child('deletedForEveryone').isBoolean()) && (!newData.child('deletedAt').exists() || newData.child('deletedAt').val() === null || newData.child('deletedAt').isNumber()) && (!newData.child('deletedBy').exists() || newData.child('deletedBy').val() === null || newData.child('deletedBy').isString()) && (!newData.child('hasMedia').exists() || newData.child('hasMedia').isBoolean()) && (!newData.child('mediaChunks').exists() || newData.child('mediaChunks').val() === null || newData.child('mediaChunks').isNumber()) && (!newData.child('mediaSize').exists() || newData.child('mediaSize').val() === null || newData.child('mediaSize').isNumber()) && (!newData.child('mimeType').exists() || newData.child('mimeType').val() === null || newData.child('mimeType').isString()) && (!newData.child('audioDurationSec').exists() || newData.child('audioDurationSec').val() === null || newData.child('audioDurationSec').isNumber()) && newData.child('createdAt').isNumber())"
+        }
+      }
+    },
+    "groupMessageMedia": {
+      "$groupId": {
+        ".read": "auth != null && root.child('groupMembers/' + $groupId + '/' + auth.uid).exists()",
+        ".write": "auth != null && !newData.exists() && root.child('groupMembers/' + $groupId + '/' + auth.uid + '/role').val() === 'admin'",
+        "$msgId": {
+          ".write": "auth != null && root.child('groupMembers/' + $groupId + '/' + auth.uid).exists() && (!root.child('groupMessages/' + $groupId + '/' + $msgId).exists() || root.child('groupMessages/' + $groupId + '/' + $msgId + '/senderId').val() === auth.uid || root.child('groupMembers/' + $groupId + '/' + auth.uid + '/role').val() === 'admin')",
+          "chunks": {
+            "$chunkIndex": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 262144)"
             }
           }
         }
@@ -79,8 +326,105 @@
         ".read": "auth != null && auth.uid === $recipientUid",
         "$msgId": {
           ".read": "auth != null && (auth.uid === $recipientUid || data.child('senderId').val() === auth.uid)",
-          ".write": "auth != null && ((auth.uid === $recipientUid && !newData.exists()) || (newData.exists() && newData.child('senderId').val() === auth.uid && root.child('friends/' + auth.uid + '/' + $recipientUid).exists()))",
+          ".write": "auth != null && ((auth.uid === $recipientUid && !newData.exists()) || (newData.exists() && newData.child('senderId').val() === auth.uid && root.child('friends/' + auth.uid + '/' + $recipientUid).exists()) || (!newData.exists() && data.child('senderId').val() === auth.uid))",
           ".validate": "!newData.exists() || (newData.hasChildren(['conversationId', 'senderId', 'msgId', 'type', 'createdAt']) && newData.child('msgId').val() === $msgId && newData.child('senderId').val() === auth.uid)"
+        }
+      }
+    },
+    "publicPosts": {
+      ".read": true,
+      "$postId": {
+        ".write": "auth != null && (((auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true) && !newData.exists()) || (!data.exists() && newData.child('authorId').val() === auth.uid) || (data.exists() && data.child('authorId').val() === auth.uid && (!newData.exists() || (newData.child('authorId').val() === data.child('authorId').val() && newData.child('privacy').val() === data.child('privacy').val()))))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['id', 'authorId', 'authorName', 'authorUsername', 'privacy', 'createdAt', 'updatedAt']) && newData.child('id').val() === $postId && newData.child('privacy').val() === 'public' && newData.child('authorName').isString() && newData.child('authorName').val().length <= 60 && newData.child('authorUsername').isString() && newData.child('authorUsername').val().length <= 40 && (!newData.child('title').exists() || (newData.child('title').isString() && newData.child('title').val().length <= 120)) && (!newData.child('description').exists() || (newData.child('description').isString() && newData.child('description').val().length <= 2500)) && (!newData.child('content').exists() || (newData.child('content').isString() && newData.child('content').val().length <= 2500)) && (!newData.child('authorPhotoURL').exists() || newData.child('authorPhotoURL').val() === '' || (newData.child('authorPhotoURL').isString() && newData.child('authorPhotoURL').val().matches(/^https:\\/\\/.+/))) && (!newData.child('hasPhoto').exists() || newData.child('hasPhoto').isBoolean()) && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())",
+        "music": {
+          ".validate": "!newData.exists() || (newData.hasChildren(['source', 'trackId', 'title', 'artist', 'streamUrl']) && (newData.child('source').val() === 'jamendo' || newData.child('source').val() === 'audius' || newData.child('source').val() === 'upload') && newData.child('trackId').isString() && newData.child('trackId').val().length >= 1 && newData.child('trackId').val().length <= 120 && newData.child('title').isString() && newData.child('title').val().length >= 1 && newData.child('title').val().length <= 120 && newData.child('artist').isString() && newData.child('artist').val().length >= 1 && newData.child('artist').val().length <= 120 && (!newData.child('album').exists() || (newData.child('album').isString() && newData.child('album').val().length <= 120)) && (!newData.child('artworkUrl').exists() || newData.child('artworkUrl').val() === '' || (newData.child('artworkUrl').isString() && newData.child('artworkUrl').val().matches(/^https:\\/\\/.+/))) && newData.child('streamUrl').isString() && (newData.child('streamUrl').val().matches(/^https:\\/\\/.+/) || newData.child('streamUrl').val().matches(/^\\/api\\/music\\/stream\\/(jamendo|audius)\\/[a-zA-Z0-9_-]+$/)) && (!newData.child('storagePath').exists() || (newData.child('storagePath').isString() && newData.child('storagePath').val().length <= 300)) && (!newData.child('mimeType').exists() || (newData.child('mimeType').isString() && newData.child('mimeType').val().length <= 80)) && (!newData.child('durationSec').exists() || (newData.child('durationSec').isNumber() && newData.child('durationSec').val() >= 0 && newData.child('durationSec').val() <= 7200)) && (!newData.child('licenseName').exists() || (newData.child('licenseName').isString() && newData.child('licenseName').val().length <= 120)) && (!newData.child('licenseUrl').exists() || newData.child('licenseUrl').val() === '' || (newData.child('licenseUrl').isString() && newData.child('licenseUrl').val().matches(/^https:\\/\\/.+/))) && (!newData.child('attributionUrl').exists() || newData.child('attributionUrl').val() === '' || (newData.child('attributionUrl').isString() && newData.child('attributionUrl').val().matches(/^https:\\/\\/.+/))) && (!newData.child('downloadAllowed').exists() || newData.child('downloadAllowed').isBoolean()) && (!newData.child('rightsConfirmed').exists() || newData.child('rightsConfirmed').isBoolean()))"
+        }
+      },
+      ".indexOn": ["createdAt", "authorId"]
+    },
+    "publicPostMedia": {
+      "$postId": {
+        ".read": true,
+        ".write": "auth != null && (((auth.token.email === 'asajim343@gmail.com' && auth.token.email_verified === true) && !newData.exists()) || !root.child('publicPosts/' + $postId).exists() || root.child('publicPosts/' + $postId + '/authorId').val() === auth.uid)",
+        "chunks": {
+          "$chunkIndex": {
+            ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 262144)"
+          }
+        }
+      }
+    },
+    "userFriendPosts": {
+      "$authorUid": {
+        ".read": "auth != null && (auth.uid === $authorUid || root.child('friends/' + $authorUid + '/' + auth.uid).exists())",
+        "$postId": {
+          ".write": "auth != null && auth.uid === $authorUid && (!data.exists() || data.child('authorId').val() === auth.uid)",
+          ".validate": "!newData.exists() || (newData.hasChildren(['id', 'authorId', 'authorName', 'authorUsername', 'privacy', 'createdAt', 'updatedAt']) && newData.child('id').val() === $postId && newData.child('authorId').val() === $authorUid && newData.child('privacy').val() === 'friends' && (!data.exists() || newData.child('privacy').val() === data.child('privacy').val()) && newData.child('authorName').isString() && newData.child('authorName').val().length <= 60 && newData.child('authorUsername').isString() && newData.child('authorUsername').val().length <= 40 && (!newData.child('title').exists() || (newData.child('title').isString() && newData.child('title').val().length <= 120)) && (!newData.child('description').exists() || (newData.child('description').isString() && newData.child('description').val().length <= 2500)) && (!newData.child('content').exists() || (newData.child('content').isString() && newData.child('content').val().length <= 2500)) && (!newData.child('authorPhotoURL').exists() || newData.child('authorPhotoURL').val() === '' || (newData.child('authorPhotoURL').isString() && newData.child('authorPhotoURL').val().matches(/^https:\\/\\/.+/))) && (!newData.child('hasPhoto').exists() || newData.child('hasPhoto').isBoolean()) && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())",
+          "music": {
+            ".validate": "!newData.exists() || (newData.hasChildren(['source', 'trackId', 'title', 'artist', 'streamUrl']) && (newData.child('source').val() === 'jamendo' || newData.child('source').val() === 'audius' || newData.child('source').val() === 'upload') && newData.child('trackId').isString() && newData.child('trackId').val().length >= 1 && newData.child('trackId').val().length <= 120 && newData.child('title').isString() && newData.child('title').val().length >= 1 && newData.child('title').val().length <= 120 && newData.child('artist').isString() && newData.child('artist').val().length >= 1 && newData.child('artist').val().length <= 120 && (!newData.child('album').exists() || (newData.child('album').isString() && newData.child('album').val().length <= 120)) && (!newData.child('artworkUrl').exists() || newData.child('artworkUrl').val() === '' || (newData.child('artworkUrl').isString() && newData.child('artworkUrl').val().matches(/^https:\\/\\/.+/))) && newData.child('streamUrl').isString() && (newData.child('streamUrl').val().matches(/^https:\\/\\/.+/) || newData.child('streamUrl').val().matches(/^\\/api\\/music\\/stream\\/(jamendo|audius)\\/[a-zA-Z0-9_-]+$/)) && (!newData.child('storagePath').exists() || (newData.child('storagePath').isString() && newData.child('storagePath').val().length <= 300)) && (!newData.child('mimeType').exists() || (newData.child('mimeType').isString() && newData.child('mimeType').val().length <= 80)) && (!newData.child('durationSec').exists() || (newData.child('durationSec').isNumber() && newData.child('durationSec').val() >= 0 && newData.child('durationSec').val() <= 7200)) && (!newData.child('licenseName').exists() || (newData.child('licenseName').isString() && newData.child('licenseName').val().length <= 120)) && (!newData.child('licenseUrl').exists() || newData.child('licenseUrl').val() === '' || (newData.child('licenseUrl').isString() && newData.child('licenseUrl').val().matches(/^https:\\/\\/.+/))) && (!newData.child('attributionUrl').exists() || newData.child('attributionUrl').val() === '' || (newData.child('attributionUrl').isString() && newData.child('attributionUrl').val().matches(/^https:\\/\\/.+/))) && (!newData.child('downloadAllowed').exists() || newData.child('downloadAllowed').isBoolean()) && (!newData.child('rightsConfirmed').exists() || newData.child('rightsConfirmed').isBoolean()))"
+          }
+        },
+        ".indexOn": ["createdAt"]
+      }
+    },
+    "friendPostMedia": {
+      "$authorUid": {
+        "$postId": {
+          ".read": "auth != null && (auth.uid === $authorUid || root.child('friends/' + $authorUid + '/' + auth.uid).exists())",
+          ".write": "auth != null && auth.uid === $authorUid",
+          "chunks": {
+            "$chunkIndex": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 262144)"
+            }
+          }
+        }
+      }
+    },
+    "userPrivatePosts": {
+      "$authorUid": {
+        ".read": "auth != null && auth.uid === $authorUid",
+        "$postId": {
+          ".write": "auth != null && auth.uid === $authorUid && (!data.exists() || data.child('authorId').val() === auth.uid)",
+          ".validate": "!newData.exists() || (newData.hasChildren(['id', 'authorId', 'authorName', 'authorUsername', 'privacy', 'createdAt', 'updatedAt']) && newData.child('id').val() === $postId && newData.child('authorId').val() === $authorUid && newData.child('privacy').val() === 'only_me' && (!data.exists() || newData.child('privacy').val() === data.child('privacy').val()) && newData.child('authorName').isString() && newData.child('authorName').val().length <= 60 && newData.child('authorUsername').isString() && newData.child('authorUsername').val().length <= 40 && (!newData.child('title').exists() || (newData.child('title').isString() && newData.child('title').val().length <= 120)) && (!newData.child('description').exists() || (newData.child('description').isString() && newData.child('description').val().length <= 2500)) && (!newData.child('content').exists() || (newData.child('content').isString() && newData.child('content').val().length <= 2500)) && (!newData.child('authorPhotoURL').exists() || newData.child('authorPhotoURL').val() === '' || (newData.child('authorPhotoURL').isString() && newData.child('authorPhotoURL').val().matches(/^https:\\/\\/.+/))) && (!newData.child('hasPhoto').exists() || newData.child('hasPhoto').isBoolean()) && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())",
+          "music": {
+            ".validate": "!newData.exists() || (newData.hasChildren(['source', 'trackId', 'title', 'artist', 'streamUrl']) && (newData.child('source').val() === 'jamendo' || newData.child('source').val() === 'audius' || newData.child('source').val() === 'upload') && newData.child('trackId').isString() && newData.child('trackId').val().length >= 1 && newData.child('trackId').val().length <= 120 && newData.child('title').isString() && newData.child('title').val().length >= 1 && newData.child('title').val().length <= 120 && newData.child('artist').isString() && newData.child('artist').val().length >= 1 && newData.child('artist').val().length <= 120 && (!newData.child('album').exists() || (newData.child('album').isString() && newData.child('album').val().length <= 120)) && (!newData.child('artworkUrl').exists() || newData.child('artworkUrl').val() === '' || (newData.child('artworkUrl').isString() && newData.child('artworkUrl').val().matches(/^https:\\/\\/.+/))) && newData.child('streamUrl').isString() && (newData.child('streamUrl').val().matches(/^https:\\/\\/.+/) || newData.child('streamUrl').val().matches(/^\\/api\\/music\\/stream\\/(jamendo|audius)\\/[a-zA-Z0-9_-]+$/)) && (!newData.child('storagePath').exists() || (newData.child('storagePath').isString() && newData.child('storagePath').val().length <= 300)) && (!newData.child('mimeType').exists() || (newData.child('mimeType').isString() && newData.child('mimeType').val().length <= 80)) && (!newData.child('durationSec').exists() || (newData.child('durationSec').isNumber() && newData.child('durationSec').val() >= 0 && newData.child('durationSec').val() <= 7200)) && (!newData.child('licenseName').exists() || (newData.child('licenseName').isString() && newData.child('licenseName').val().length <= 120)) && (!newData.child('licenseUrl').exists() || newData.child('licenseUrl').val() === '' || (newData.child('licenseUrl').isString() && newData.child('licenseUrl').val().matches(/^https:\\/\\/.+/))) && (!newData.child('attributionUrl').exists() || newData.child('attributionUrl').val() === '' || (newData.child('attributionUrl').isString() && newData.child('attributionUrl').val().matches(/^https:\\/\\/.+/))) && (!newData.child('downloadAllowed').exists() || newData.child('downloadAllowed').isBoolean()) && (!newData.child('rightsConfirmed').exists() || newData.child('rightsConfirmed').isBoolean()))"
+          }
+        },
+        ".indexOn": ["createdAt"]
+      }
+    },
+    "privatePostMedia": {
+      "$authorUid": {
+        "$postId": {
+          ".read": "auth != null && auth.uid === $authorUid",
+          ".write": "auth != null && auth.uid === $authorUid",
+          "chunks": {
+            "$chunkIndex": {
+              ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 262144)"
+            }
+          }
+        }
+      }
+    },
+    "posts": {
+      ".read": "auth != null && ((query.orderByChild === 'authorId' && query.equalTo === auth.uid) || (query.orderByChild === 'privacy' && query.equalTo === 'public'))",
+      "$postId": {
+        ".read": "auth != null && (data.child('authorId').val() === auth.uid || data.child('privacy').val() === 'public' || (data.child('privacy').val() === 'friends' && root.child('friends/' + data.child('authorId').val() + '/' + auth.uid).exists()))",
+        ".write": "auth != null && ((!data.exists() && newData.child('authorId').val() === auth.uid) || (data.exists() && data.child('authorId').val() === auth.uid && (!newData.exists() || (newData.child('authorId').val() === data.child('authorId').val() && ((!data.child('privacy').exists() && !newData.child('privacy').exists()) || newData.child('privacy').val() === data.child('privacy').val())))))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['id', 'authorId', 'authorName', 'authorUsername', 'createdAt', 'updatedAt']) && newData.child('id').val() === $postId && (!newData.child('privacy').exists() || newData.child('privacy').val() === 'public' || newData.child('privacy').val() === 'friends' || newData.child('privacy').val() === 'only_me') && newData.child('authorName').isString() && newData.child('authorName').val().length <= 60 && newData.child('authorUsername').isString() && newData.child('authorUsername').val().length <= 40 && (!newData.child('title').exists() || (newData.child('title').isString() && newData.child('title').val().length <= 120)) && (!newData.child('description').exists() || (newData.child('description').isString() && newData.child('description').val().length <= 2500)) && (!newData.child('content').exists() || (newData.child('content').isString() && newData.child('content').val().length <= 2500)) && (!newData.child('authorPhotoURL').exists() || newData.child('authorPhotoURL').val() === '' || (newData.child('authorPhotoURL').isString() && newData.child('authorPhotoURL').val().matches(/^https:\\/\\/.+/))) && (!newData.child('hasPhoto').exists() || newData.child('hasPhoto').isBoolean()) && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())",
+        "music": {
+          ".validate": "!newData.exists() || (newData.hasChildren(['source', 'trackId', 'title', 'artist', 'streamUrl']) && (newData.child('source').val() === 'jamendo' || newData.child('source').val() === 'audius' || newData.child('source').val() === 'upload') && newData.child('trackId').isString() && newData.child('trackId').val().length >= 1 && newData.child('trackId').val().length <= 120 && newData.child('title').isString() && newData.child('title').val().length >= 1 && newData.child('title').val().length <= 120 && newData.child('artist').isString() && newData.child('artist').val().length >= 1 && newData.child('artist').val().length <= 120 && (!newData.child('album').exists() || (newData.child('album').isString() && newData.child('album').val().length <= 120)) && (!newData.child('artworkUrl').exists() || newData.child('artworkUrl').val() === '' || (newData.child('artworkUrl').isString() && newData.child('artworkUrl').val().matches(/^https:\\/\\/.+/))) && newData.child('streamUrl').isString() && (newData.child('streamUrl').val().matches(/^https:\\/\\/.+/) || newData.child('streamUrl').val().matches(/^\\/api\\/music\\/stream\\/(jamendo|audius)\\/[a-zA-Z0-9_-]+$/)) && (!newData.child('storagePath').exists() || (newData.child('storagePath').isString() && newData.child('storagePath').val().length <= 300)) && (!newData.child('mimeType').exists() || (newData.child('mimeType').isString() && newData.child('mimeType').val().length <= 80)) && (!newData.child('durationSec').exists() || (newData.child('durationSec').isNumber() && newData.child('durationSec').val() >= 0 && newData.child('durationSec').val() <= 7200)) && (!newData.child('licenseName').exists() || (newData.child('licenseName').isString() && newData.child('licenseName').val().length <= 120)) && (!newData.child('licenseUrl').exists() || newData.child('licenseUrl').val() === '' || (newData.child('licenseUrl').isString() && newData.child('licenseUrl').val().matches(/^https:\\/\\/.+/))) && (!newData.child('attributionUrl').exists() || newData.child('attributionUrl').val() === '' || (newData.child('attributionUrl').isString() && newData.child('attributionUrl').val().matches(/^https:\\/\\/.+/))) && (!newData.child('downloadAllowed').exists() || newData.child('downloadAllowed').isBoolean()) && (!newData.child('rightsConfirmed').exists() || newData.child('rightsConfirmed').isBoolean()))"
+        }
+      },
+      ".indexOn": ["createdAt", "authorId", "privacy"]
+    },
+    "postMedia": {
+      "$postId": {
+        ".read": "auth != null && root.child('posts/' + $postId).exists() && (root.child('posts/' + $postId + '/authorId').val() === auth.uid || root.child('posts/' + $postId + '/privacy').val() === 'public' || (root.child('posts/' + $postId + '/privacy').val() === 'friends' && root.child('friends/' + root.child('posts/' + $postId + '/authorId').val() + '/' + auth.uid).exists()))",
+        ".write": "auth != null && (!root.child('posts/' + $postId).exists() || root.child('posts/' + $postId + '/authorId').val() === auth.uid)",
+        "chunks": {
+          "$chunkIndex": {
+            ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 262144)"
+          }
         }
       }
     }

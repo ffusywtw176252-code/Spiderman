@@ -926,7 +926,7 @@ export const FriendsView: React.FC<FriendsViewProps> = ({
 
               {!useRealtime && (
                 <p className="text-[11px] text-neutral-500 leading-relaxed">
-                  Sign in with Google to search registered users and send real-time friend requests.
+                  Sign in to search registered users and send real-time friend requests.
                 </p>
               )}
 

@@ -1,36 +1,42 @@
-import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import {
+  equalTo,
   get,
-  getDatabase,
   onValue,
+  orderByChild,
+  query,
   ref,
   remove,
+  set,
   update,
   type Database,
 } from 'firebase/database';
 import { firebaseConfig } from './firebaseConfig.ts';
-import { decryptChunkedBlob } from './mediaCrypto.ts';
+import { getSharedRtdb } from './firebaseRtdb.ts';
+import { base64ChunksToBlob, decryptChunkedBlob } from './mediaCrypto.ts';
+import { sanitizeMusicAttachmentForRtdb } from './musicApi.ts';
+import { resolvePostPrivacy } from './postPrivacy.ts';
 import type {
+  PostPrivacy,
+  PostStorageBucket,
+  RealtimeCommentRecord,
   RealtimeConversationMeta,
   RealtimeFriend,
   RealtimeFriendRequest,
   RealtimeMessageRecord,
   RealtimePendingInboxItem,
+  RealtimePostRecord,
   RealtimeUserProfile,
 } from './types.ts';
 
-let cachedApp: FirebaseApp | null = null;
-let cachedDb: Database | null = null;
+export class MediaPayloadMissingError extends Error {
+  constructor(message = 'Media payload is no longer available.') {
+    super(message);
+    this.name = 'MediaPayloadMissingError';
+  }
+}
 
 function getRtdb(): Database | null {
-  if (!firebaseConfig.databaseURL || !firebaseConfig.projectId) return null;
-  if (!cachedApp) {
-    cachedApp = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
-  }
-  if (!cachedDb) {
-    cachedDb = getDatabase(cachedApp, firebaseConfig.databaseURL);
-  }
-  return cachedDb;
+  return getSharedRtdb();
 }
 
 export function isRealtimeDbConfigured(): boolean {
@@ -75,18 +81,37 @@ function safeHttpsPhoto(url: string | undefined | null): string {
 // User Directory
 // ---------------------------------------------------------------------------
 
+export async function isUsernameAvailable(rawUsername: string): Promise<boolean | null> {
+  const db = getRtdb();
+  if (!db) return null;
+  const cleaned = rawUsername.trim().toLowerCase();
+  if (!/^[a-z0-9_]{3,30}$/.test(cleaned)) return false;
+  try {
+    const snap = await get(ref(db, `usernames/${cleaned}`));
+    return !snap.exists();
+  } catch {
+    // Return null if rules block unauthenticated reads; server-side auth check runs on registration
+    return null;
+  }
+}
+
 export async function upsertRealtimeUserProfile(params: {
   uid: string;
   displayName: string;
   username: string;
+  email?: string;
   bio: string;
   photoURL?: string;
+  createdAt?: number;
+  strictUsername?: boolean;
 }): Promise<RealtimeUserProfile> {
   const db = getRtdb();
   if (!db) throw new Error('Messaging service is not configured.');
 
   const safeDisplayName = params.displayName.trim().slice(0, 60) || 'Member';
-  const baseUsername = sanitizeUsernameCandidate(params.username, params.uid);
+  const baseUsername = params.strictUsername
+    ? params.username.trim().toLowerCase()
+    : sanitizeUsernameCandidate(params.username, params.uid);
 
   const userRef = ref(db, `users/${params.uid}`);
   const existingSnap = await get(userRef);
@@ -94,21 +119,28 @@ export async function upsertRealtimeUserProfile(params: {
 
   let finalUsername = baseUsername;
 
-  // Claim unique username cleanly; if taken by another user, append a short uid suffix
+  // Claim unique username cleanly; reject on strict registration, append suffix for legacy auto-sync
   const candidateSnap = await get(ref(db, `usernames/${finalUsername}`));
   if (candidateSnap.exists() && candidateSnap.val() !== params.uid) {
+    if (params.strictUsername) {
+      throw new Error('That username is already taken. Please choose another username.');
+    }
     const suffix = params.uid.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 5);
     finalUsername = `${baseUsername.slice(0, 24)}_${suffix}`;
   }
 
+  const now = Date.now();
+  const safeEmail = (params.email ?? existing?.email ?? '').trim().toLowerCase().slice(0, 160);
   const record: RealtimeUserProfile = {
     uid: params.uid,
     displayName: safeDisplayName,
     username: finalUsername,
     searchName: safeDisplayName.toLowerCase(),
-    bio: (params.bio || '').trim().slice(0, 320),
+    ...(safeEmail ? { email: safeEmail } : {}),
+    bio: (params.bio || existing?.bio || '').trim().slice(0, 320),
     photoURL: safeHttpsPhoto(params.photoURL ?? existing?.photoURL ?? ''),
-    updatedAt: Date.now(),
+    createdAt: existing?.createdAt ?? params.createdAt ?? now,
+    updatedAt: now,
   };
 
   const updates: Record<string, unknown> = {
@@ -474,14 +506,21 @@ export async function uploadEncryptedMediaChunks(
 ): Promise<void> {
   const db = getRtdb();
   if (!db) throw new Error('Messaging service is not configured.');
+  if (!Array.isArray(chunks) || chunks.length === 0) {
+    throw new Error('Selected media could not be prepared for upload.');
+  }
 
   // Sequential upload so interrupted connections can retry cleanly without partial commit
   for (let i = 0; i < chunks.length; i += 1) {
+    const chunk = chunks[i];
+    if (typeof chunk !== 'string' || chunk.length === 0 || chunk.length > 262144) {
+      throw new Error('Media chunk size exceeded the transfer limit. Please choose a smaller file.');
+    }
     let lastErr: unknown = null;
     for (let attempt = 0; attempt < 2; attempt += 1) {
       try {
         await update(ref(db, `conversations/${convId}/mediaPayloads/${msgId}/chunks`), {
-          [String(i)]: chunks[i],
+          [String(i)]: chunk,
         });
         lastErr = null;
         break;
@@ -548,22 +587,26 @@ export async function downloadAndDecryptMessageMedia(
   if (!db) throw new Error('Messaging service is not configured.');
 
   if (!record.encKey || !record.encIv || !record.mediaChunks || record.mediaChunks < 1) {
-    throw new Error('Media payload metadata is incomplete.');
+    throw new MediaPayloadMissingError('Media details are incomplete.');
   }
 
   const snap = await get(
     ref(db, `conversations/${record.conversationId}/mediaPayloads/${record.id}/chunks`),
   );
   if (!snap.exists()) {
-    throw new Error('Media payload is not available yet.');
+    throw new MediaPayloadMissingError(
+      record.status === 'sent'
+        ? 'Media is still uploading. Please try again in a moment.'
+        : 'This media is no longer available on this device.',
+    );
   }
 
-  const rawMap = snap.val() as Record<string, string>;
+  const rawVal = snap.val() as Record<string, string> | string[];
   const ordered: string[] = [];
   for (let i = 0; i < record.mediaChunks; i += 1) {
-    const piece = rawMap[String(i)];
+    const piece = Array.isArray(rawVal) ? rawVal[i] : rawVal?.[String(i)];
     if (typeof piece !== 'string' || piece.length === 0) {
-      throw new Error('Media download was interrupted. Will retry.');
+      throw new MediaPayloadMissingError('Media transfer was interrupted. Please retry.');
     }
     ordered.push(piece);
   }
@@ -623,5 +666,788 @@ export async function deleteRealtimeMessage(
   await remove(ref(db, `conversations/${convId}/mediaPayloads/${msgId}`)).catch(() => {});
   if (recipientId) {
     await remove(ref(db, `inboxPending/${recipientId}/${msgId}`)).catch(() => {});
+  }
+}
+
+export async function deleteRealtimeMessageForEveryone(params: {
+  convId: string;
+  msgId: string;
+  senderId: string;
+  recipientId: string;
+  isLastMessage?: boolean;
+}): Promise<number> {
+  const db = getRtdb();
+  if (!db) throw new Error('Database is not configured.');
+  const deletedAt = Date.now();
+  await update(ref(db, `conversations/${params.convId}/messages/${params.msgId}`), {
+    text: '',
+    linkUrl: null,
+    linkHost: null,
+    linkTitle: null,
+    mimeType: null,
+    mediaSize: null,
+    mediaChunks: null,
+    audioDurationSec: null,
+    encKey: null,
+    encIv: null,
+    deletedForEveryone: true,
+    deletedAt,
+    deletedBy: params.senderId,
+  });
+  await remove(ref(db, `conversations/${params.convId}/mediaPayloads/${params.msgId}`)).catch(
+    () => {},
+  );
+  if (params.recipientId) {
+    await remove(ref(db, `inboxPending/${params.recipientId}/${params.msgId}`)).catch(() => {});
+  }
+  if (params.isLastMessage) {
+    await update(ref(db, `conversations/${params.convId}/meta`), {
+      lastMessageText: 'This message was deleted',
+      participants: {
+        [params.senderId]: true,
+        [params.recipientId]: true,
+      },
+    }).catch(() => {});
+  }
+  return deletedAt;
+}
+
+export async function hideMessageForMe(
+  uid: string,
+  scopeId: string,
+  msgId: string,
+): Promise<void> {
+  const db = getRtdb();
+  if (!db || !uid || !scopeId || !msgId) return;
+  await set(ref(db, `messageHidden/${uid}/${scopeId}/${msgId}`), true);
+}
+
+export function subscribeHiddenMessages(
+  uid: string,
+  scopeId: string,
+  onUpdate: (hiddenIds: Set<string>) => void,
+): () => void {
+  const db = getRtdb();
+  if (!db || !uid || !scopeId) {
+    onUpdate(new Set());
+    return () => {};
+  }
+  const hiddenRef = ref(db, `messageHidden/${uid}/${scopeId}`);
+  return onValue(
+    hiddenRef,
+    (snap) => {
+      if (!snap.exists()) {
+        onUpdate(new Set());
+        return;
+      }
+      const val = snap.val() as Record<string, boolean>;
+      const next = new Set<string>();
+      for (const [k, v] of Object.entries(val || {})) {
+        if (v === true) next.add(k);
+      }
+      onUpdate(next);
+    },
+    () => {
+      onUpdate(new Set());
+    },
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Post Comments (Author-Only Delete Enforced in RTDB Rules)
+// ---------------------------------------------------------------------------
+
+export function subscribePostComments(
+  postAuthorId: string,
+  postId: string,
+  onUpdate: (comments: RealtimeCommentRecord[]) => void,
+  onError?: (err: unknown) => void,
+): () => void {
+  const db = getRtdb();
+  if (!db || !postAuthorId || !postId) {
+    onUpdate([]);
+    return () => {};
+  }
+  const commentsRef = ref(db, `postComments/${postAuthorId}/${postId}`);
+  return onValue(
+    commentsRef,
+    (snap) => {
+      if (!snap.exists()) {
+        onUpdate([]);
+        return;
+      }
+      const raw = snap.val() as Record<string, RealtimeCommentRecord>;
+      const list = Object.values(raw || {})
+        .filter((c) => Boolean(c && c.id && c.authorId))
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      onUpdate(list);
+    },
+    (err) => onError?.(err),
+  );
+}
+
+export async function publishPostComment(params: {
+  postAuthorId: string;
+  postId: string;
+  authorId: string;
+  authorName: string;
+  authorUsername: string;
+  authorPhotoURL?: string | null;
+  content: string;
+}): Promise<RealtimeCommentRecord> {
+  const db = getRtdb();
+  if (!db) throw new Error('Database is not configured.');
+  const commentId =
+    typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
+      ? `cmt_${crypto.randomUUID().replace(/-/g, '')}`
+      : `cmt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  const now = Date.now();
+  const record: RealtimeCommentRecord = {
+    id: commentId,
+    postId: params.postId,
+    postAuthorId: params.postAuthorId,
+    authorId: params.authorId,
+    authorName: params.authorName.trim().slice(0, 60) || 'Member',
+    authorUsername: params.authorUsername.trim().toLowerCase().slice(0, 40) || 'member',
+    authorPhotoURL: safeHttpsPhoto(params.authorPhotoURL || ''),
+    content: params.content.trim().slice(0, 1000),
+    createdAt: now,
+    updatedAt: now,
+  };
+  await set(ref(db, `postComments/${params.postAuthorId}/${params.postId}/${commentId}`), record);
+  return record;
+}
+
+export async function deleteRealtimePostComment(
+  postAuthorId: string,
+  postId: string,
+  commentId: string,
+): Promise<void> {
+  const db = getRtdb();
+  if (!db) throw new Error('Database is not configured.');
+  await remove(ref(db, `postComments/${postAuthorId}/${postId}/${commentId}`));
+}
+
+// ---------------------------------------------------------------------------
+// Home Feed Posts (Privacy-Enforced Buckets: public / friends / only_me / legacy)
+// ---------------------------------------------------------------------------
+
+function getPostPaths(params: {
+  id: string;
+  authorId: string;
+  privacy?: PostPrivacy;
+  storageBucket?: PostStorageBucket;
+}): { postPath: string; mediaBasePath: string; mediaChunksPath: string; bucket: PostStorageBucket } {
+  if (params.storageBucket === 'legacy') {
+    return {
+      postPath: `posts/${params.id}`,
+      mediaBasePath: `postMedia/${params.id}`,
+      mediaChunksPath: `postMedia/${params.id}/chunks`,
+      bucket: 'legacy',
+    };
+  }
+
+  const resolved: PostPrivacy =
+    params.storageBucket === 'public' ||
+    params.storageBucket === 'friends' ||
+    params.storageBucket === 'only_me'
+      ? params.storageBucket
+      : resolvePostPrivacy({ privacy: params.privacy });
+
+  if (resolved === 'public') {
+    return {
+      postPath: `publicPosts/${params.id}`,
+      mediaBasePath: `publicPostMedia/${params.id}`,
+      mediaChunksPath: `publicPostMedia/${params.id}/chunks`,
+      bucket: 'public',
+    };
+  }
+  if (resolved === 'friends') {
+    return {
+      postPath: `userFriendPosts/${params.authorId}/${params.id}`,
+      mediaBasePath: `friendPostMedia/${params.authorId}/${params.id}`,
+      mediaChunksPath: `friendPostMedia/${params.authorId}/${params.id}/chunks`,
+      bucket: 'friends',
+    };
+  }
+  return {
+    postPath: `userPrivatePosts/${params.authorId}/${params.id}`,
+    mediaBasePath: `privatePostMedia/${params.authorId}/${params.id}`,
+    mediaChunksPath: `privatePostMedia/${params.authorId}/${params.id}/chunks`,
+    bucket: 'only_me',
+  };
+}
+
+function tagPostsFromSnapshot(
+  rawVal: unknown,
+  bucket: PostStorageBucket,
+  requiredAuthorUid?: string,
+): RealtimePostRecord[] {
+  if (!rawVal || typeof rawVal !== 'object') return [];
+  const out: RealtimePostRecord[] = [];
+  for (const item of Object.values(rawVal as Record<string, RealtimePostRecord>)) {
+    if (!item || !item.id || !item.authorId) continue;
+    if (requiredAuthorUid && item.authorId !== requiredAuthorUid) continue;
+    const effectivePrivacy: PostPrivacy | undefined =
+      bucket === 'legacy'
+        ? item.privacy
+        : bucket;
+    out.push({
+      ...item,
+      privacy: effectivePrivacy,
+      storageBucket: bucket,
+    });
+  }
+  return out;
+}
+
+function mergeAndSortPosts(groups: RealtimePostRecord[][]): RealtimePostRecord[] {
+  const byId = new Map<string, RealtimePostRecord>();
+  for (const group of groups) {
+    for (const post of group) {
+      if (!post || !post.id || !post.authorId) continue;
+      if (!byId.has(post.id)) {
+        byId.set(post.id, post);
+      }
+    }
+  }
+  return Array.from(byId.values()).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+}
+
+function isMissingIndexError(err: unknown): boolean {
+  const msg = (err instanceof Error ? err.message : String(err || '')).toLowerCase();
+  return msg.includes('index not defined');
+}
+
+export async function updateRealtimeUserPostPrivacy(
+  uid: string,
+  postPrivacy: PostPrivacy,
+): Promise<void> {
+  const db = getRtdb();
+  if (!db || !uid) return;
+  await update(ref(db, `users/${uid}`), {
+    postPrivacy,
+    updatedAt: Date.now(),
+  });
+}
+
+export async function fetchRealtimeUserPostPrivacy(uid: string): Promise<PostPrivacy | null> {
+  const db = getRtdb();
+  if (!db || !uid) return null;
+  try {
+    const snap = await get(ref(db, `users/${uid}/postPrivacy`));
+    const val = snap.val();
+    if (val === 'public' || val === 'friends' || val === 'only_me') return val;
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export async function uploadPostMediaChunks(
+  postId: string,
+  chunks: string[],
+  options: { authorId: string; privacy: PostPrivacy },
+): Promise<void> {
+  const db = getRtdb();
+  if (!db) throw new Error('Database is not configured.');
+  if (!Array.isArray(chunks) || chunks.length === 0) {
+    throw new Error('Selected photo could not be prepared for upload.');
+  }
+
+  const { mediaChunksPath } = getPostPaths({
+    id: postId,
+    authorId: options.authorId,
+    privacy: options.privacy,
+    storageBucket: options.privacy,
+  });
+
+  for (let i = 0; i < chunks.length; i += 1) {
+    const chunk = chunks[i];
+    if (typeof chunk !== 'string' || chunk.length === 0 || chunk.length > 262144) {
+      throw new Error('Photo chunk exceeded the upload limit. Please choose a smaller photo.');
+    }
+    await update(ref(db, mediaChunksPath), {
+      [String(i)]: chunk,
+    });
+  }
+}
+
+export async function downloadPostMediaBlob(record: RealtimePostRecord): Promise<Blob> {
+  const db = getRtdb();
+  if (!db) throw new Error('Database is not configured.');
+  if (!record.hasPhoto || !record.mediaChunks || record.mediaChunks < 1) {
+    throw new MediaPayloadMissingError('Post photo details are incomplete.');
+  }
+  const { mediaChunksPath } = getPostPaths(record);
+  const snap = await get(ref(db, mediaChunksPath));
+  if (!snap.exists()) {
+    throw new MediaPayloadMissingError('Post photo is unavailable.');
+  }
+  const rawVal = snap.val() as Record<string, string> | string[];
+  const ordered: string[] = [];
+  for (let i = 0; i < record.mediaChunks; i += 1) {
+    const piece = Array.isArray(rawVal) ? rawVal[i] : rawVal?.[String(i)];
+    if (typeof piece !== 'string' || piece.length === 0) {
+      throw new MediaPayloadMissingError('Post photo is incomplete.');
+    }
+    ordered.push(piece);
+  }
+  return base64ChunksToBlob(ordered, record.mimeType || 'image/webp');
+}
+
+export async function publishRealtimePost(record: RealtimePostRecord): Promise<void> {
+  const db = getRtdb();
+  if (!db) throw new Error('Database is not configured.');
+  const privacy = resolvePostPrivacy(record);
+  const { postPath } = getPostPaths({
+    id: record.id,
+    authorId: record.authorId,
+    privacy,
+    storageBucket: privacy,
+  });
+  const safeRecord: RealtimePostRecord = {
+    ...record,
+    authorPhotoURL: safeHttpsPhoto(record.authorPhotoURL),
+    title: (record.title || '').trim().slice(0, 120),
+    description: (record.description || '').trim().slice(0, 2500),
+    content: (record.content || '').trim().slice(0, 2500),
+    privacy,
+    storageBucket: privacy,
+  };
+  const cleanMusic = sanitizeMusicAttachmentForRtdb(record.music);
+  if (cleanMusic) {
+    safeRecord.music = cleanMusic;
+  } else {
+    delete safeRecord.music;
+  }
+  await update(ref(db), {
+    [postPath]: safeRecord,
+  });
+}
+
+export async function updateRealtimePost(params: {
+  postId: string;
+  authorId: string;
+  privacy?: PostPrivacy;
+  storageBucket?: PostStorageBucket;
+  title: string;
+  description: string;
+  content: string;
+}): Promise<void> {
+  const db = getRtdb();
+  if (!db) throw new Error('Database is not configured.');
+  const { postPath } = getPostPaths({
+    id: params.postId,
+    authorId: params.authorId,
+    privacy: params.privacy,
+    storageBucket: params.storageBucket,
+  });
+  await update(ref(db, postPath), {
+    title: params.title.trim().slice(0, 120),
+    description: params.description.trim().slice(0, 2500),
+    content: params.content.trim().slice(0, 2500),
+    updatedAt: Date.now(),
+  });
+}
+
+export async function deleteRealtimePost(params: {
+  postId: string;
+  authorId: string;
+  privacy?: PostPrivacy;
+  storageBucket?: PostStorageBucket;
+}): Promise<void> {
+  const db = getRtdb();
+  if (!db) throw new Error('Database is not configured.');
+  const { postPath, mediaBasePath } = getPostPaths({
+    id: params.postId,
+    authorId: params.authorId,
+    privacy: params.privacy,
+    storageBucket: params.storageBucket,
+  });
+  await update(ref(db), {
+    [postPath]: null,
+    [mediaBasePath]: null,
+  });
+  // Clean up comments AFTER the post node is removed so RTDB rules verify post absence
+  await remove(ref(db, `postComments/${params.authorId}/${params.postId}`)).catch(() => {});
+}
+
+/**
+ * Subscribes strictly to the posts the viewer is authorized to read in Firebase RTDB:
+ * - publicPosts (readable by everyone, including signed-out visitors)
+ * - userFriendPosts/{viewerUid} + userFriendPosts/{acceptedFriendUid} (authenticated owner & accepted friends only)
+ * - userPrivatePosts/{viewerUid} (owner only)
+ * - legacy posts owned by viewerUid (owner only)
+ */
+export function subscribeAuthorizedFeedPosts(
+  viewerUid: string | null,
+  onUpdate: (posts: RealtimePostRecord[], friendUids: string[]) => void,
+  onError?: (err: unknown) => void,
+): () => void {
+  const db = getRtdb();
+  if (!db) {
+    onUpdate([], []);
+    return () => {};
+  }
+
+  let disposed = false;
+  let publicList: RealtimePostRecord[] = [];
+  let ownFriendList: RealtimePostRecord[] = [];
+  let ownPrivateList: RealtimePostRecord[] = [];
+  let ownLegacyList: RealtimePostRecord[] = [];
+  const friendPostsMap = new Map<string, RealtimePostRecord[]>();
+  const friendUnsubs = new Map<string, () => void>();
+  let currentFriendUids: string[] = [];
+
+  const emit = () => {
+    if (disposed) return;
+    const allGroups: RealtimePostRecord[][] = [
+      publicList,
+      ownFriendList,
+      ownPrivateList,
+      ownLegacyList,
+      ...Array.from(friendPostsMap.values()),
+    ];
+    onUpdate(mergeAndSortPosts(allGroups), [...currentFriendUids]);
+  };
+
+  const unsubs: Array<() => void> = [];
+
+  // 1. Public posts — readable by everyone (signed-in or signed-out)
+  unsubs.push(
+    onValue(
+      ref(db, 'publicPosts'),
+      (snap) => {
+        publicList = snap.exists() ? tagPostsFromSnapshot(snap.val(), 'public') : [];
+        emit();
+      },
+      (err) => onError?.(err),
+    ),
+  );
+
+  if (viewerUid) {
+    // 2. Own Friends-only posts
+    unsubs.push(
+      onValue(
+        ref(db, `userFriendPosts/${viewerUid}`),
+        (snap) => {
+          ownFriendList = snap.exists()
+            ? tagPostsFromSnapshot(snap.val(), 'friends', viewerUid)
+            : [];
+          emit();
+        },
+        () => {
+          ownFriendList = [];
+          emit();
+        },
+      ),
+    );
+
+    // 3. Own Only Me posts
+    unsubs.push(
+      onValue(
+        ref(db, `userPrivatePosts/${viewerUid}`),
+        (snap) => {
+          ownPrivateList = snap.exists()
+            ? tagPostsFromSnapshot(snap.val(), 'only_me', viewerUid)
+            : [];
+          emit();
+        },
+        () => {
+          ownPrivateList = [];
+          emit();
+        },
+      ),
+    );
+
+    // 4. Own legacy posts (from before privacy buckets)
+    const legacyQuery = query(
+      ref(db, 'posts'),
+      orderByChild('authorId'),
+      equalTo(viewerUid),
+    );
+    unsubs.push(
+      onValue(
+        legacyQuery,
+        (snap) => {
+          ownLegacyList = snap.exists()
+            ? tagPostsFromSnapshot(snap.val(), 'legacy', viewerUid)
+            : [];
+          emit();
+        },
+        () => {
+          ownLegacyList = [];
+          emit();
+        },
+      ),
+    );
+
+    // 5. Accepted friends list -> dynamically subscribe ONLY to accepted friends' userFriendPosts
+    unsubs.push(
+      onValue(
+        ref(db, `friends/${viewerUid}`),
+        (snap) => {
+          const nextFriends = snap.exists()
+            ? Object.values(snap.val() as Record<string, RealtimeFriend>)
+                .map((f) => f?.friendUid)
+                .filter((id): id is string => Boolean(id && id !== viewerUid))
+            : [];
+          const nextSet = new Set(nextFriends);
+          currentFriendUids = nextFriends;
+
+          // Unsubscribe removed friends immediately so their friends-only posts disappear
+          for (const [fUid, unsubFn] of friendUnsubs.entries()) {
+            if (!nextSet.has(fUid)) {
+              unsubFn();
+              friendUnsubs.delete(fUid);
+              friendPostsMap.delete(fUid);
+            }
+          }
+
+          // Subscribe newly accepted friends
+          for (const fUid of nextFriends) {
+            if (friendUnsubs.has(fUid)) continue;
+            const unsubFn = onValue(
+              ref(db, `userFriendPosts/${fUid}`),
+              (fSnap) => {
+                friendPostsMap.set(
+                  fUid,
+                  fSnap.exists() ? tagPostsFromSnapshot(fSnap.val(), 'friends', fUid) : [],
+                );
+                emit();
+              },
+              () => {
+                friendPostsMap.delete(fUid);
+                emit();
+              },
+            );
+            friendUnsubs.set(fUid, unsubFn);
+          }
+
+          emit();
+        },
+        () => {
+          emit();
+        },
+      ),
+    );
+  }
+
+  return () => {
+    disposed = true;
+    for (const u of unsubs) u();
+    for (const u of friendUnsubs.values()) u();
+    friendUnsubs.clear();
+  };
+}
+
+export async function fetchAuthorizedAuthorPosts(
+  authorUid: string,
+): Promise<RealtimePostRecord[]> {
+  const db = getRtdb();
+  if (!db || !authorUid) return [];
+
+  const readPublic = async () => {
+    const q = query(ref(db, 'publicPosts'), orderByChild('authorId'), equalTo(authorUid));
+    try {
+      const snap = await get(q);
+      return snap.exists() ? tagPostsFromSnapshot(snap.val(), 'public', authorUid) : [];
+    } catch (err) {
+      if (isMissingIndexError(err)) {
+        const snap = await get(ref(db, 'publicPosts'));
+        return snap.exists() ? tagPostsFromSnapshot(snap.val(), 'public', authorUid) : [];
+      }
+      return [];
+    }
+  };
+
+  const readFriends = async () => {
+    try {
+      const snap = await get(ref(db, `userFriendPosts/${authorUid}`));
+      return snap.exists() ? tagPostsFromSnapshot(snap.val(), 'friends', authorUid) : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const readPrivate = async () => {
+    try {
+      const snap = await get(ref(db, `userPrivatePosts/${authorUid}`));
+      return snap.exists() ? tagPostsFromSnapshot(snap.val(), 'only_me', authorUid) : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const readLegacy = async () => {
+    try {
+      const q = query(ref(db, 'posts'), orderByChild('authorId'), equalTo(authorUid));
+      const snap = await get(q);
+      return snap.exists() ? tagPostsFromSnapshot(snap.val(), 'legacy', authorUid) : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const [pub, fr, priv, leg] = await Promise.all([
+    readPublic(),
+    readFriends(),
+    readPrivate(),
+    readLegacy(),
+  ]);
+  return mergeAndSortPosts([pub, fr, priv, leg]);
+}
+
+export function subscribeAuthorizedAuthorPosts(
+  authorUid: string,
+  onPosts: (posts: RealtimePostRecord[]) => void,
+  onError?: (err: unknown) => void,
+): () => void {
+  const db = getRtdb();
+  if (!db || !authorUid) {
+    onPosts([]);
+    return () => {};
+  }
+
+  let disposed = false;
+  let pubList: RealtimePostRecord[] = [];
+  let frList: RealtimePostRecord[] = [];
+  let privList: RealtimePostRecord[] = [];
+  let legList: RealtimePostRecord[] = [];
+  let fallbackPubUnsub: (() => void) | null = null;
+
+  const emit = () => {
+    if (disposed) return;
+    onPosts(mergeAndSortPosts([pubList, frList, privList, legList]));
+  };
+
+  const pubQuery = query(ref(db, 'publicPosts'), orderByChild('authorId'), equalTo(authorUid));
+  const unsubPub = onValue(
+    pubQuery,
+    (snap) => {
+      pubList = snap.exists() ? tagPostsFromSnapshot(snap.val(), 'public', authorUid) : [];
+      emit();
+    },
+    (err) => {
+      if (disposed) return;
+      if (isMissingIndexError(err) && !fallbackPubUnsub) {
+        fallbackPubUnsub = onValue(
+          ref(db, 'publicPosts'),
+          (snap) => {
+            pubList = snap.exists() ? tagPostsFromSnapshot(snap.val(), 'public', authorUid) : [];
+            emit();
+          },
+          (fallbackErr) => onError?.(fallbackErr),
+        );
+        return;
+      }
+      onError?.(err);
+    },
+  );
+
+  const unsubFr = onValue(
+    ref(db, `userFriendPosts/${authorUid}`),
+    (snap) => {
+      frList = snap.exists() ? tagPostsFromSnapshot(snap.val(), 'friends', authorUid) : [];
+      emit();
+    },
+    () => {
+      frList = [];
+      emit();
+    },
+  );
+
+  const unsubPriv = onValue(
+    ref(db, `userPrivatePosts/${authorUid}`),
+    (snap) => {
+      privList = snap.exists() ? tagPostsFromSnapshot(snap.val(), 'only_me', authorUid) : [];
+      emit();
+    },
+    () => {
+      privList = [];
+      emit();
+    },
+  );
+
+  const legQuery = query(ref(db, 'posts'), orderByChild('authorId'), equalTo(authorUid));
+  const unsubLeg = onValue(
+    legQuery,
+    (snap) => {
+      legList = snap.exists() ? tagPostsFromSnapshot(snap.val(), 'legacy', authorUid) : [];
+      emit();
+    },
+    () => {
+      legList = [];
+      emit();
+    },
+  );
+
+  return () => {
+    disposed = true;
+    unsubPub();
+    if (fallbackPubUnsub) fallbackPubUnsub();
+    unsubFr();
+    unsubPriv();
+    unsubLeg();
+  };
+}
+
+/**
+ * Fetches posts for viewing another user's profile (or own profile modal),
+ * strictly requesting only the buckets the viewer is authorized to read.
+ */
+export async function fetchAuthorizedPostsForUser(
+  targetUid: string,
+  viewerUid: string | null,
+  isAcceptedFriend: boolean,
+): Promise<RealtimePostRecord[]> {
+  if (!targetUid) return [];
+  if (viewerUid && viewerUid === targetUid) {
+    return fetchAuthorizedAuthorPosts(targetUid);
+  }
+
+  const db = getRtdb();
+  if (!db) return [];
+
+  const readPublic = async () => {
+    const q = query(ref(db, 'publicPosts'), orderByChild('authorId'), equalTo(targetUid));
+    try {
+      const snap = await get(q);
+      return snap.exists() ? tagPostsFromSnapshot(snap.val(), 'public', targetUid) : [];
+    } catch (err) {
+      if (isMissingIndexError(err)) {
+        const snap = await get(ref(db, 'publicPosts'));
+        return snap.exists() ? tagPostsFromSnapshot(snap.val(), 'public', targetUid) : [];
+      }
+      return [];
+    }
+  };
+
+  if (!viewerUid || !isAcceptedFriend) {
+    return mergeAndSortPosts([await readPublic()]);
+  }
+
+  const readFriends = async () => {
+    try {
+      const snap = await get(ref(db, `userFriendPosts/${targetUid}`));
+      return snap.exists() ? tagPostsFromSnapshot(snap.val(), 'friends', targetUid) : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const [pub, fr] = await Promise.all([readPublic(), readFriends()]);
+  return mergeAndSortPosts([pub, fr]);
+}
+
+export async function isRealtimeFriend(myUid: string, otherUid: string): Promise<boolean> {
+  const db = getRtdb();
+  if (!db || !myUid || !otherUid || myUid === otherUid) return false;
+  try {
+    const snap = await get(ref(db, `friends/${myUid}/${otherUid}`));
+    return snap.exists();
+  } catch {
+    return false;
   }
 }

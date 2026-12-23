@@ -11,9 +11,10 @@ export const firebaseConfig = {
   authDomain:
     (import.meta.env.VITE_FIREBASE_AUTH_DOMAIN as string | undefined)?.trim() ||
     'gen-lang-client-0596830961.firebaseapp.com',
-  databaseURL:
+  databaseURL: (
     (import.meta.env.VITE_FIREBASE_DATABASE_URL as string | undefined)?.trim() ||
-    'https://gen-lang-client-0596830961-default-rtdb.firebaseio.com',
+    'https://gen-lang-client-0596830961-default-rtdb.firebaseio.com'
+  ).replace(/\/+$/, ''),
   projectId:
     (import.meta.env.VITE_FIREBASE_PROJECT_ID as string | undefined)?.trim() ||
     'gen-lang-client-0596830961',

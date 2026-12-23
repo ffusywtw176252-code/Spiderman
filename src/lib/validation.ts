@@ -7,6 +7,7 @@ export const MIN_USERNAME_LEN = 3;
 export const MAX_DISPLAY_NAME_LEN = 60;
 export const MAX_BIO_LEN = 320;
 export const MAX_LOCATION_LEN = 80;
+export const MAX_POST_TITLE_LEN = 120;
 export const MAX_POST_CONTENT_LEN = 2500;
 export const MAX_COMMENT_LEN = 1000;
 export const MAX_MESSAGE_LEN = 2000;
@@ -43,6 +44,66 @@ export const localFriendSchema = z.object({
     .regex(USERNAME_PATTERN, 'Use lowercase letters, numbers, and underscores only'),
   bio: z.string().trim().max(MAX_BIO_LEN),
 });
+
+export const passwordRequirementSchema = z
+  .string()
+  .min(8, 'Password must be at least 8 characters')
+  .max(128, 'Password is too long')
+  .regex(/[A-Za-z]/, 'Password must include at least one letter')
+  .regex(/[0-9]/, 'Password must include at least one number');
+
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Enter a valid email address'),
+  password: z.string().min(1, 'Password is required'),
+});
+
+export const signupSchema = z
+  .object({
+    fullName: z.string().trim().min(1, 'Full name is required').max(MAX_DISPLAY_NAME_LEN),
+    username: z
+      .string()
+      .trim()
+      .toLowerCase()
+      .min(MIN_USERNAME_LEN, 'Username must be at least 3 characters')
+      .max(MAX_USERNAME_LEN, 'Username must be 30 characters or fewer')
+      .regex(USERNAME_PATTERN, 'Use lowercase letters, numbers, and underscores only'),
+    email: z.string().trim().toLowerCase().email('Enter a valid email address'),
+    password: passwordRequirementSchema,
+    confirmPassword: z.string().min(1, 'Please confirm your password'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
+
+export const resetEmailSchema = z.object({
+  email: z.string().trim().toLowerCase().email('Enter a valid email address'),
+});
+
+export const linkPasswordSchema = z
+  .object({
+    password: passwordRequirementSchema,
+    confirmPassword: z.string().min(1, 'Please confirm your password'),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
+
+export const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, 'Current password is required'),
+    newPassword: passwordRequirementSchema,
+    confirmPassword: z.string().min(1, 'Please confirm your new password'),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  })
+  .refine((data) => data.currentPassword !== data.newPassword, {
+    message: 'New password must be different from your current password',
+    path: ['newPassword'],
+  });
 
 export function validateImageFile(file: File): string | null {
   if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {

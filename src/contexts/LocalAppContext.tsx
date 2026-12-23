@@ -1,9 +1,15 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { subscribeUpdates } from '../lib/backgroundSync.ts';
 import {
+  changeCurrentUserPassword,
   getMissingFirebaseEnvVars,
   isFirebaseAuthConfigured,
-  signInWithFirebaseGoogle,
+  linkEmailPasswordToCurrentUser,
+  registerWithEmailPassword,
+  reloadCurrentAuthUser,
+  sendPasswordReset,
+  sendVerificationEmail,
+  signInWithEmailPassword,
   signOutFromFirebase,
   subscribeToAuthState,
 } from '../lib/firebaseAuth.ts';
@@ -25,6 +31,7 @@ interface LocalAppContextValue {
   missingEnvVars: string[];
   authBusy: boolean;
   authError: string | null;
+  authNotice: string | null;
   enteredApp: boolean;
   ready: boolean;
   initError: string | null;
@@ -32,9 +39,21 @@ interface LocalAppContextValue {
   setIncomingCount: (count: number) => void;
   refreshIncomingCount: () => Promise<void>;
   refreshLocalState: () => Promise<void>;
-  signInWithGoogle: () => Promise<void>;
+  signInWithEmail: (email: string, password: string) => Promise<boolean>;
+  registerAccount: (params: {
+    fullName: string;
+    username: string;
+    email: string;
+    password: string;
+  }) => Promise<{ ok: boolean; verificationSent?: boolean; warning?: string }>;
+  requestPasswordReset: (email: string) => Promise<boolean>;
+  resendVerificationEmail: () => Promise<boolean>;
+  refreshAuthUser: () => Promise<AuthUserSession | null>;
+  linkPasswordToAccount: (newPassword: string) => Promise<boolean>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<boolean>;
   signOut: () => Promise<void>;
   clearAuthError: () => void;
+  clearAuthNotice: () => void;
   enterApp: () => void;
   saveProfile: (updates: {
     displayName?: string;
@@ -60,6 +79,7 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [dbReady, setDbReady] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
   const [enteredApp, setEnteredApp] = useState(false);
   const [initError, setInitError] = useState<string | null>(null);
   const [incomingCount, setIncomingCount] = useState(0);
@@ -113,19 +133,19 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return unsub;
   }, []);
 
-  // Sync signed-in Firebase Google profile info onto local display profile
-  // Never overwrite a manually uploaded avatarMediaId with the Google photo.
+  // Sync authenticated Firebase profile info onto local display profile.
+  // Never overwrite a manually uploaded avatarMediaId or existing custom name.
   useEffect(() => {
     if (!authUser || !profile) return;
     const needsName = profile.displayName === 'You' || !profile.displayName;
-    const canSyncGooglePhoto =
+    const canSyncRemotePhoto =
       !profile.avatarMediaId &&
       Boolean(authUser.photoURL) &&
       profile.avatarRemoteUrl !== authUser.photoURL;
 
-    if (!needsName && !canSyncGooglePhoto) return;
+    if (!needsName && !canSyncRemotePhoto) return;
 
-    const cleanUsername = authUser.email
+    const cleanUsername = (authUser.email || '')
       .split('@')[0]
       .toLowerCase()
       .replace(/[^a-z0-9_]/g, '')
@@ -139,12 +159,12 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
     if (needsName) {
       updates.displayName = authUser.displayName;
-      if (cleanUsername.length >= 3) {
+      if (profile.username === 'member' && cleanUsername.length >= 3) {
         updates.username = cleanUsername;
       }
     }
 
-    if (canSyncGooglePhoto) {
+    if (canSyncRemotePhoto) {
       updates.avatarRemoteUrl = authUser.photoURL;
     }
 
@@ -153,7 +173,7 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       .catch(() => {});
   }, [authUser, profile]);
 
-  // Publish authenticated user's profile to Firebase Realtime Database directory
+  // Publish authenticated user's profile to Firebase Realtime Database directory (NO passwords)
   useEffect(() => {
     if (!authUser || !profile) return;
     if (profile.displayName === 'You' && authUser.displayName && authUser.displayName !== 'You') {
@@ -167,6 +187,7 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           uid: authUser.uid,
           displayName: profile.displayName || authUser.displayName,
           username: profile.username || authUser.email.split('@')[0] || 'member',
+          email: authUser.email || '',
           bio: profile.bio || '',
           photoURL: authUser.photoURL || profile.avatarRemoteUrl || '',
         });
@@ -179,6 +200,33 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     };
   }, [authUser, profile?.displayName, profile?.username, profile?.bio, profile?.avatarRemoteUrl]);
 
+  // Hydrate the user's saved default Post Privacy from Realtime Database across devices.
+  // Never mutates any existing post's saved privacy.
+  useEffect(() => {
+    if (!authUser?.uid || !dbReady) return;
+    let cancelled = false;
+    void import('../lib/realtimeDb.ts')
+      .then(async ({ isRealtimeDbConfigured, fetchRealtimeUserPostPrivacy }) => {
+        if (cancelled || !isRealtimeDbConfigured()) return;
+        const remotePrivacy = await fetchRealtimeUserPostPrivacy(authUser.uid);
+        if (cancelled || !remotePrivacy) return;
+        const current = settings?.postPrivacy;
+        if (current === remotePrivacy) return;
+        const updated = await updateSettings({ postPrivacy: remotePrivacy });
+        if (!cancelled) {
+          setSettings(updated);
+        }
+      })
+      .catch(() => {
+        // Silent if RTDB is unavailable
+      });
+    return () => {
+      cancelled = true;
+    };
+    // Intentionally scoped to authUser?.uid and dbReady so local edits don't trigger a stale overwrite
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authUser?.uid, dbReady]);
+
   // Keep Friend badge in sync with real-time incoming requests when signed in
   useEffect(() => {
     if (!authUser) return;
@@ -190,9 +238,7 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       unsub = subscribeIncomingRequests(
         authUser.uid,
         (requests) => setIncomingCount(requests.length),
-        () => {
-          // Silent fallback if Realtime Database isn't ready
-        },
+        () => {},
       );
     });
 
@@ -225,9 +271,7 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
             for (const item of items) {
               void sync
                 .processPendingInboxItem(item.conversationId, item.msgId, authUser.uid)
-                .catch(() => {
-                  // Keep item in pending inbox until successfully fetched & saved
-                });
+                .catch(() => {});
             }
           },
           () => {},
@@ -261,24 +305,149 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     });
   }, [authUser, refreshIncomingCount, refreshLocalState]);
 
-  const signInWithGoogle = useCallback(async () => {
+  const signInWithEmail = useCallback(async (email: string, password: string): Promise<boolean> => {
     setAuthBusy(true);
     setAuthError(null);
+    setAuthNotice(null);
     try {
-      const user = await signInWithFirebaseGoogle();
-      if (user) {
-        setAuthUser(user);
-        setEnteredApp(true);
-      }
+      const user = await signInWithEmailPassword(email, password);
+      setAuthUser(user);
+      setEnteredApp(true);
+      return true;
     } catch (err) {
       setAuthError(extractErrorMessage(err));
+      return false;
     } finally {
       setAuthBusy(false);
     }
   }, []);
 
+  const registerAccount = useCallback(
+    async (params: {
+      fullName: string;
+      username: string;
+      email: string;
+      password: string;
+    }): Promise<{ ok: boolean; verificationSent?: boolean; warning?: string }> => {
+      setAuthBusy(true);
+      setAuthError(null);
+      setAuthNotice(null);
+      try {
+        const res = await registerWithEmailPassword(params);
+        await updateSelfProfile({
+          displayName: params.fullName.trim(),
+          username: params.username.trim().toLowerCase(),
+        })
+          .then((updated) => setProfile(updated))
+          .catch(() => {});
+        setAuthUser(res.user);
+        setEnteredApp(true);
+        if (res.verificationSent) {
+          setAuthNotice(
+            `Account created. A verification link has been sent to ${res.user.email}.`,
+          );
+        }
+        return { ok: true, verificationSent: res.verificationSent, warning: res.profileWarning };
+      } catch (err) {
+        setAuthError(extractErrorMessage(err));
+        return { ok: false };
+      } finally {
+        setAuthBusy(false);
+      }
+    },
+    [],
+  );
+
+  const requestPasswordReset = useCallback(async (email: string): Promise<boolean> => {
+    setAuthBusy(true);
+    setAuthError(null);
+    setAuthNotice(null);
+    try {
+      await sendPasswordReset(email);
+      setAuthNotice(
+        `If an account exists for ${email.trim()}, a password reset link has been sent.`,
+      );
+      return true;
+    } catch (err) {
+      setAuthError(extractErrorMessage(err));
+      return false;
+    } finally {
+      setAuthBusy(false);
+    }
+  }, []);
+
+  const resendVerificationEmail = useCallback(async (): Promise<boolean> => {
+    setAuthBusy(true);
+    setAuthError(null);
+    setAuthNotice(null);
+    try {
+      await sendVerificationEmail();
+      setAuthNotice('Verification email sent. Please check your inbox.');
+      return true;
+    } catch (err) {
+      setAuthError(extractErrorMessage(err));
+      return false;
+    } finally {
+      setAuthBusy(false);
+    }
+  }, []);
+
+  const refreshAuthUser = useCallback(async (): Promise<AuthUserSession | null> => {
+    setAuthBusy(true);
+    setAuthError(null);
+    try {
+      const updated = await reloadCurrentAuthUser();
+      if (updated) {
+        setAuthUser(updated);
+      }
+      return updated;
+    } catch (err) {
+      setAuthError(extractErrorMessage(err));
+      return null;
+    } finally {
+      setAuthBusy(false);
+    }
+  }, []);
+
+  const linkPasswordToAccount = useCallback(async (newPassword: string): Promise<boolean> => {
+    setAuthBusy(true);
+    setAuthError(null);
+    setAuthNotice(null);
+    try {
+      const updated = await linkEmailPasswordToCurrentUser(newPassword);
+      setAuthUser(updated);
+      setAuthNotice('Email and password login has been linked to your account.');
+      return true;
+    } catch (err) {
+      setAuthError(extractErrorMessage(err));
+      return false;
+    } finally {
+      setAuthBusy(false);
+    }
+  }, []);
+
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string): Promise<boolean> => {
+      setAuthBusy(true);
+      setAuthError(null);
+      setAuthNotice(null);
+      try {
+        await changeCurrentUserPassword(currentPassword, newPassword);
+        setAuthNotice('Your password has been updated.');
+        return true;
+      } catch (err) {
+        setAuthError(extractErrorMessage(err));
+        return false;
+      } finally {
+        setAuthBusy(false);
+      }
+    },
+    [],
+  );
+
   const signOut = useCallback(async () => {
     setAuthError(null);
+    setAuthNotice(null);
     try {
       await signOutFromFirebase();
     } catch (err) {
@@ -290,6 +459,7 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   }, []);
 
   const clearAuthError = useCallback(() => setAuthError(null), []);
+  const clearAuthNotice = useCallback(() => setAuthNotice(null), []);
   const enterApp = useCallback(() => setEnteredApp(true), []);
 
   const saveProfile = useCallback(
@@ -334,6 +504,7 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         missingEnvVars,
         authBusy,
         authError,
+        authNotice,
         enteredApp,
         ready: dbReady && authReady,
         initError,
@@ -341,9 +512,16 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         setIncomingCount,
         refreshIncomingCount,
         refreshLocalState,
-        signInWithGoogle,
+        signInWithEmail,
+        registerAccount,
+        requestPasswordReset,
+        resendVerificationEmail,
+        refreshAuthUser,
+        linkPasswordToAccount,
+        changePassword,
         signOut,
         clearAuthError,
+        clearAuthNotice,
         enterApp,
         saveProfile,
         saveSettings,

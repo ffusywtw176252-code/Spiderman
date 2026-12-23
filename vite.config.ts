@@ -106,11 +106,20 @@ export default defineConfig(() => {
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff,woff2}'],
           globIgnores: ['**/version.json', '**/android-release.json', '**/*.apk'],
           navigateFallback: 'index.html',
-          navigateFallbackDenylist: [/\/version\.json$/, /\/android-release\.json$/, /\.apk$/i],
+          navigateFallbackDenylist: [
+            /\/version\.json$/,
+            /\/android-release\.json$/,
+            /\.apk$/i,
+            /^\/api\//,
+          ],
           cleanupOutdatedCaches: true,
           runtimeCaching: [
             {
               urlPattern: /\/(version|android-release)\.json(\?.*)?$/i,
+              handler: 'NetworkOnly',
+            },
+            {
+              urlPattern: /\/api\/music\//i,
               handler: 'NetworkOnly',
             },
           ],
