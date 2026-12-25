@@ -88,6 +88,7 @@ export interface LocalSettings {
   allowFriendRequests: boolean;
   showActivityStatus: boolean;
   notificationsEnabled: boolean;
+  screenshotProtection?: boolean;
   seeded: boolean;
   updatedAt: number;
 }
@@ -207,6 +208,7 @@ export interface RealtimeUserProfile {
   profileVisibility?: ProfileVisibility;
   allowFriendRequests?: boolean;
   postPrivacy?: PostPrivacy;
+  screenshotProtection?: boolean;
   profileTheme?: ProfileThemeId;
   createdAt?: number;
   updatedAt: number;

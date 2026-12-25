@@ -164,6 +164,9 @@ export async function upsertRealtimeUserProfile(params: {
       ? { allowFriendRequests: existing.allowFriendRequests }
       : {}),
     ...(existing?.postPrivacy ? { postPrivacy: existing.postPrivacy } : {}),
+    ...(existing?.screenshotProtection !== undefined
+      ? { screenshotProtection: existing.screenshotProtection }
+      : {}),
     ...(existing?.profileTheme ? { profileTheme: existing.profileTheme } : {}),
     createdAt: existing?.createdAt ?? params.createdAt ?? now,
     updatedAt: now,
@@ -1843,31 +1846,58 @@ export async function updateRealtimeUserAllowFriendRequests(
   });
 }
 
+export async function updateRealtimeUserScreenshotProtection(
+  uid: string,
+  screenshotProtection: boolean,
+): Promise<void> {
+  const db = getRtdb();
+  if (!db) throw new Error('Database is not configured.');
+  if (!uid) throw new Error('Please sign in to save this setting.');
+  await update(ref(db, `users/${uid}`), {
+    screenshotProtection: Boolean(screenshotProtection),
+    updatedAt: Date.now(),
+  });
+}
+
 export async function fetchRealtimeUserPrivacySettings(uid: string): Promise<{
   postPrivacy: PostPrivacy | null;
   profileVisibility: ProfileVisibility | null;
   allowFriendRequests: boolean | null;
+  screenshotProtection: boolean | null;
 }> {
   const db = getRtdb();
   if (!db || !uid) {
-    return { postPrivacy: null, profileVisibility: null, allowFriendRequests: null };
+    return {
+      postPrivacy: null,
+      profileVisibility: null,
+      allowFriendRequests: null,
+      screenshotProtection: null,
+    };
   }
   try {
-    const [postSnap, visSnap, reqSnap] = await Promise.all([
+    const [postSnap, visSnap, reqSnap, shotSnap] = await Promise.all([
       get(ref(db, `users/${uid}/postPrivacy`)),
       get(ref(db, `users/${uid}/profileVisibility`)),
       get(ref(db, `users/${uid}/allowFriendRequests`)),
+      get(ref(db, `users/${uid}/screenshotProtection`)),
     ]);
     const pp = postSnap.val();
     const pv = visSnap.val();
     const ar = reqSnap.val();
+    const sp = shotSnap.val();
     return {
       postPrivacy: pp === 'public' || pp === 'friends' || pp === 'only_me' ? pp : null,
       profileVisibility: pv === 'public' || pv === 'friends' || pv === 'private' ? pv : null,
       allowFriendRequests: typeof ar === 'boolean' ? ar : null,
+      screenshotProtection: typeof sp === 'boolean' ? sp : null,
     };
   } catch {
-    return { postPrivacy: null, profileVisibility: null, allowFriendRequests: null };
+    return {
+      postPrivacy: null,
+      profileVisibility: null,
+      allowFriendRequests: null,
+      screenshotProtection: null,
+    };
   }
 }
 

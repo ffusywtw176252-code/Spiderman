@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Flag, Globe, Loader2, Lock, MessageSquare, Pencil, Share2, Trash2, Users } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Flag, Globe, Loader2, Lock, MessageSquare, Pencil, Share2, Shield, Trash2, Users } from 'lucide-react';
 import { Avatar } from './Avatar.tsx';
 import { CachedImage } from './CachedImage.tsx';
 import { PostMusicPlayer } from './PostMusicPlayer.tsx';
@@ -11,6 +11,8 @@ import { UserBadges } from './UserBadges.tsx';
 import { useLocalApp } from '../contexts/LocalAppContext.tsx';
 import { usePlatform } from '../contexts/PlatformContext.tsx';
 import { useLiveUser } from '../contexts/UserDirectoryContext.tsx';
+import { useScreenshotProtectionLock } from '../contexts/ScreenshotProtectionContext.tsx';
+import { PROTECTED_CONTENT_CLASS } from '../lib/screenshotProtection.ts';
 import { deletePostAudioFile } from '../lib/firebaseStorage.ts';
 import { getPostPrivacyLabel, resolvePostPrivacy } from '../lib/postPrivacy.ts';
 import { REACTION_BY_TYPE, summarizeReactions } from '../lib/reactions.ts';
@@ -78,6 +80,33 @@ export const PostCard: React.FC<PostCardProps> = ({
   const isOwner = authUser
     ? post.authorId === authUser.uid || (!post.remoteSynced && post.authorId === currentProfile.id)
     : post.authorId === currentProfile.id;
+  const isProtectedPost = !isOwner && Boolean(liveAuthor?.screenshotProtection);
+  const articleRef = useRef<HTMLElement | null>(null);
+  const [inViewport, setInViewport] = useState(true);
+
+  useEffect(() => {
+    if (!isProtectedPost) {
+      setInViewport(false);
+      return undefined;
+    }
+    const node = articleRef.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      setInViewport(true);
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        setInViewport(Boolean(entry?.isIntersecting));
+      },
+      { threshold: 0.05 },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [isProtectedPost]);
+
+  useScreenshotProtectionLock(`post:${post.id}`, isProtectedPost && inViewport);
+
   const authorDisplayName = liveAuthor?.displayName || post.authorName;
   const authorDisplayUsername = liveAuthor?.username || post.authorUsername;
   const postPrivacy = resolvePostPrivacy(post);
@@ -398,7 +427,10 @@ export const PostCard: React.FC<PostCardProps> = ({
   };
 
   return (
-    <article className="border-b border-neutral-900 px-4 py-4 sm:px-5 space-y-3 bg-black">
+    <article
+      ref={articleRef}
+      className="border-b border-neutral-900 px-4 py-4 sm:px-5 space-y-3 bg-black"
+    >
       {/* Header */}
       <div className="flex items-start justify-between gap-3">
         <button
@@ -542,7 +574,10 @@ export const PostCard: React.FC<PostCardProps> = ({
         </div>
       ) : (
         (post.title || post.description || post.content) && (
-          <div className="space-y-1.5">
+          <div
+            className={`space-y-1.5 ${isProtectedPost ? PROTECTED_CONTENT_CLASS : ''}`}
+            onContextMenu={isProtectedPost ? (e) => e.preventDefault() : undefined}
+          >
             {post.title && (
               <h3 className="text-base font-semibold text-white break-words leading-snug">
                 {post.title}
@@ -559,13 +594,26 @@ export const PostCard: React.FC<PostCardProps> = ({
 
       {/* Uploaded Photo */}
       {post.mediaId && (
-        <div className="rounded-xl overflow-hidden border border-neutral-900 bg-neutral-950">
+        <div
+          className={`rounded-xl overflow-hidden border border-neutral-900 bg-neutral-950 ${
+            isProtectedPost ? PROTECTED_CONTENT_CLASS : ''
+          }`}
+          onContextMenu={isProtectedPost ? (e) => e.preventDefault() : undefined}
+          onDragStart={isProtectedPost ? (e) => e.preventDefault() : undefined}
+        >
           <CachedImage
             mediaId={post.mediaId}
             alt={post.title || `Photo by ${post.authorName}`}
             className="w-full max-h-[520px] object-cover"
           />
         </div>
+      )}
+
+      {isProtectedPost && (
+        <p className="inline-flex items-center gap-1 text-[10px] text-neutral-500">
+          <Shield className="w-3 h-3 shrink-0" />
+          <span>Screenshot protection active</span>
+        </p>
       )}
 
       {/* Attached Music Player */}

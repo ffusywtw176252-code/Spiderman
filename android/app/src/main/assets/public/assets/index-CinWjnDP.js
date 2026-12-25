@@ -11674,7 +11674,7 @@ var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = require_react_jsx_runtime_production();
 })))();
 var APP_VERSION = "1.1.0";
-var APP_BUILD_ID = "1.1.0-20261225113232";
+var APP_BUILD_ID = "1.1.0-20261225123948";
 var PWAContext = import_react$1.createContext(null);
 function detectStandalone() {
 	if (typeof window === "undefined") return false;
@@ -13474,6 +13474,19 @@ var Users = createLucideIcon("users", [
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Volume1 = createLucideIcon("volume-1", [["path", {
+	d: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z",
+	key: "uqj9uw"
+}], ["path", {
+	d: "M16 9a5 5 0 0 1 0 6",
+	key: "1q6k2b"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Volume2 = createLucideIcon("volume-2", [
 	["path", {
 		d: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z",
@@ -14504,7 +14517,7 @@ function stringify(data) {
 * - May return with invalid / incomplete claims if there's no native base64 decoding support.
 * - Doesn't check if the token is actually valid.
 */
-var decode$1 = function(token) {
+var decode$2 = function(token) {
 	let header = {}, claims = {}, data = {}, signature = "";
 	try {
 		const parts = token.split(".");
@@ -14529,7 +14542,7 @@ var decode$1 = function(token) {
 * - Doesn't check if the token is actually valid.
 */
 var isValidFormat = function(token) {
-	const claims = decode$1(token).claims;
+	const claims = decode$2(token).claims;
 	return !!claims && typeof claims === "object" && claims.hasOwnProperty("iat");
 };
 /**
@@ -14540,7 +14553,7 @@ var isValidFormat = function(token) {
 * - Doesn't check if the token is actually valid.
 */
 var isAdmin = function(token) {
-	const claims = decode$1(token).claims;
+	const claims = decode$2(token).claims;
 	return typeof claims === "object" && claims["admin"] === true;
 };
 /**
@@ -28839,8 +28852,8 @@ var parse = /* @__PURE__ */ _parse(ZodRealError);
 var parseAsync = /* @__PURE__ */ _parseAsync(ZodRealError);
 var safeParse = /* @__PURE__ */ _safeParse(ZodRealError);
 var safeParseAsync = /* @__PURE__ */ _safeParseAsync(ZodRealError);
-var encode = /* @__PURE__ */ _encode(ZodRealError);
-var decode = /* @__PURE__ */ _decode(ZodRealError);
+var encode$1 = /* @__PURE__ */ _encode(ZodRealError);
+var decode$1 = /* @__PURE__ */ _decode(ZodRealError);
 var encodeAsync = /* @__PURE__ */ _encodeAsync(ZodRealError);
 var decodeAsync = /* @__PURE__ */ _decodeAsync(ZodRealError);
 var safeEncode = /* @__PURE__ */ _safeEncode(ZodRealError);
@@ -28990,10 +29003,10 @@ var ZodType = /*@__PURE__*/ $constructor("ZodType", (inst, def) => {
 		return validateAsync$1(this, data, params);
 	},
 	encode: function _encode(data, params) {
-		return encode(this, data, params, { callee: _encode });
+		return encode$1(this, data, params, { callee: _encode });
 	},
 	decode: function _decode(data, params) {
-		return decode(this, data, params, { callee: _decode });
+		return decode$1(this, data, params, { callee: _decode });
 	},
 	encodeAsync: async function _encodeAsync(data, params) {
 		return await encodeAsync(this, data, params, { callee: _encodeAsync });
@@ -30692,6 +30705,7 @@ var LocalAppProvider = ({ children }) => {
 			if (remote.postPrivacy && settings?.postPrivacy !== remote.postPrivacy) patch.postPrivacy = remote.postPrivacy;
 			if (remote.profileVisibility && settings?.profileVisibility !== remote.profileVisibility) patch.profileVisibility = remote.profileVisibility;
 			if (typeof remote.allowFriendRequests === "boolean" && settings?.allowFriendRequests !== remote.allowFriendRequests) patch.allowFriendRequests = remote.allowFriendRequests;
+			if (typeof remote.screenshotProtection === "boolean" && Boolean(settings?.screenshotProtection) !== remote.screenshotProtection) patch.screenshotProtection = remote.screenshotProtection;
 			if (Object.keys(patch).length === 0) return;
 			const updated = await updateSettings(patch);
 			if (!cancelled) setSettings(updated);
@@ -42703,6 +42717,7 @@ var realtimeDb_exports = /* @__PURE__ */ __exportAll({
 	updateRealtimeUserAllowFriendRequests: () => updateRealtimeUserAllowFriendRequests,
 	updateRealtimeUserPostPrivacy: () => updateRealtimeUserPostPrivacy,
 	updateRealtimeUserProfileVisibility: () => updateRealtimeUserProfileVisibility,
+	updateRealtimeUserScreenshotProtection: () => updateRealtimeUserScreenshotProtection,
 	uploadEncryptedMediaChunks: () => uploadEncryptedMediaChunks,
 	uploadPostMediaChunks: () => uploadPostMediaChunks,
 	uploadUserAvatar: () => uploadUserAvatar,
@@ -42788,6 +42803,7 @@ async function upsertRealtimeUserProfile(params) {
 		...existing?.profileVisibility ? { profileVisibility: existing.profileVisibility } : {},
 		...existing?.allowFriendRequests !== void 0 ? { allowFriendRequests: existing.allowFriendRequests } : {},
 		...existing?.postPrivacy ? { postPrivacy: existing.postPrivacy } : {},
+		...existing?.screenshotProtection !== void 0 ? { screenshotProtection: existing.screenshotProtection } : {},
 		...existing?.profileTheme ? { profileTheme: existing.profileTheme } : {},
 		createdAt: existing?.createdAt ?? params.createdAt ?? now,
 		updatedAt: now
@@ -43886,32 +43902,46 @@ async function updateRealtimeUserAllowFriendRequests(uid, allowFriendRequests) {
 		updatedAt: Date.now()
 	});
 }
+async function updateRealtimeUserScreenshotProtection(uid, screenshotProtection) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Database is not configured.");
+	if (!uid) throw new Error("Please sign in to save this setting.");
+	await update(ref$2(db, `users/${uid}`), {
+		screenshotProtection: Boolean(screenshotProtection),
+		updatedAt: Date.now()
+	});
+}
 async function fetchRealtimeUserPrivacySettings(uid) {
 	const db = getRtdb$2();
 	if (!db || !uid) return {
 		postPrivacy: null,
 		profileVisibility: null,
-		allowFriendRequests: null
+		allowFriendRequests: null,
+		screenshotProtection: null
 	};
 	try {
-		const [postSnap, visSnap, reqSnap] = await Promise.all([
+		const [postSnap, visSnap, reqSnap, shotSnap] = await Promise.all([
 			get(ref$2(db, `users/${uid}/postPrivacy`)),
 			get(ref$2(db, `users/${uid}/profileVisibility`)),
-			get(ref$2(db, `users/${uid}/allowFriendRequests`))
+			get(ref$2(db, `users/${uid}/allowFriendRequests`)),
+			get(ref$2(db, `users/${uid}/screenshotProtection`))
 		]);
 		const pp = postSnap.val();
 		const pv = visSnap.val();
 		const ar = reqSnap.val();
+		const sp = shotSnap.val();
 		return {
 			postPrivacy: pp === "public" || pp === "friends" || pp === "only_me" ? pp : null,
 			profileVisibility: pv === "public" || pv === "friends" || pv === "private" ? pv : null,
-			allowFriendRequests: typeof ar === "boolean" ? ar : null
+			allowFriendRequests: typeof ar === "boolean" ? ar : null,
+			screenshotProtection: typeof sp === "boolean" ? sp : null
 		};
 	} catch {
 		return {
 			postPrivacy: null,
 			profileVisibility: null,
-			allowFriendRequests: null
+			allowFriendRequests: null,
+			screenshotProtection: null
 		};
 	}
 }
@@ -44266,6 +44296,561 @@ function useLiveUser(uid) {
 		version
 	]);
 }
+// node_modules/@capacitor/core/dist/index.js
+/*! Capacitor: https://capacitorjs.com/ - MIT License */
+var ExceptionCode;
+(function(ExceptionCode) {
+	/**
+	* API is not implemented.
+	*
+	* This usually means the API can't be used because it is not implemented for
+	* the current platform.
+	*/
+	ExceptionCode["Unimplemented"] = "UNIMPLEMENTED";
+	/**
+	* API is not available.
+	*
+	* This means the API can't be used right now because:
+	*   - it is currently missing a prerequisite, such as network connectivity
+	*   - it requires a particular platform or browser version
+	*/
+	ExceptionCode["Unavailable"] = "UNAVAILABLE";
+})(ExceptionCode || (ExceptionCode = {}));
+var CapacitorException = class extends Error {
+	constructor(message, code, data) {
+		super(message);
+		this.message = message;
+		this.code = code;
+		this.data = data;
+	}
+};
+var getPlatformId = (win) => {
+	var _a, _b;
+	if (win === null || win === void 0 ? void 0 : win.androidBridge) return "android";
+	else if ((_b = (_a = win === null || win === void 0 ? void 0 : win.webkit) === null || _a === void 0 ? void 0 : _a.messageHandlers) === null || _b === void 0 ? void 0 : _b.bridge) return "ios";
+	else return "web";
+};
+var createCapacitor = (win) => {
+	const capCustomPlatform = win.CapacitorCustomPlatform || null;
+	const cap = win.Capacitor || {};
+	const Plugins = cap.Plugins = cap.Plugins || {};
+	const getPlatform = () => {
+		return capCustomPlatform !== null ? capCustomPlatform.name : getPlatformId(win);
+	};
+	const isNativePlatform = () => getPlatform() !== "web";
+	const isPluginAvailable = (pluginName) => {
+		const plugin = registeredPlugins.get(pluginName);
+		if (plugin === null || plugin === void 0 ? void 0 : plugin.platforms.has(getPlatform())) return true;
+		if (getPluginHeader(pluginName)) return true;
+		return false;
+	};
+	const getPluginHeader = (pluginName) => {
+		var _a;
+		return (_a = cap.PluginHeaders) === null || _a === void 0 ? void 0 : _a.find((h) => h.name === pluginName);
+	};
+	const handleError = (err) => win.console.error(err);
+	const registeredPlugins = /* @__PURE__ */ new Map();
+	const registerPlugin = (pluginName, jsImplementations = {}) => {
+		const registeredPlugin = registeredPlugins.get(pluginName);
+		if (registeredPlugin) {
+			console.warn(`Capacitor plugin "${pluginName}" already registered. Cannot register plugins twice.`);
+			return registeredPlugin.proxy;
+		}
+		const platform = getPlatform();
+		const pluginHeader = getPluginHeader(pluginName);
+		let jsImplementation;
+		const loadPluginImplementation = async () => {
+			if (!jsImplementation && platform in jsImplementations) jsImplementation = typeof jsImplementations[platform] === "function" ? jsImplementation = await jsImplementations[platform]() : jsImplementation = jsImplementations[platform];
+			else if (capCustomPlatform !== null && !jsImplementation && "web" in jsImplementations) jsImplementation = typeof jsImplementations["web"] === "function" ? jsImplementation = await jsImplementations["web"]() : jsImplementation = jsImplementations["web"];
+			return jsImplementation;
+		};
+		const createPluginMethod = (impl, prop) => {
+			var _a, _b;
+			if (pluginHeader) {
+				const methodHeader = pluginHeader === null || pluginHeader === void 0 ? void 0 : pluginHeader.methods.find((m) => prop === m.name);
+				if (methodHeader) {
+					if (methodHeader.rtype === "promise") return (options) => cap.nativePromise(pluginName, prop.toString(), options);
+					else return (options, callback) => cap.nativeCallback(pluginName, prop.toString(), options, callback);
+				} else if (impl) return (_a = impl[prop]) === null || _a === void 0 ? void 0 : _a.bind(impl);
+			} else if (impl) return (_b = impl[prop]) === null || _b === void 0 ? void 0 : _b.bind(impl);
+			else throw new CapacitorException(`"${pluginName}" plugin is not implemented on ${platform}`, ExceptionCode.Unimplemented);
+		};
+		const createPluginMethodWrapper = (prop) => {
+			let remove;
+			const wrapper = (...args) => {
+				const p = loadPluginImplementation().then((impl) => {
+					const fn = createPluginMethod(impl, prop);
+					if (fn) {
+						const p = fn(...args);
+						remove = p === null || p === void 0 ? void 0 : p.remove;
+						return p;
+					} else throw new CapacitorException(`"${pluginName}.${prop}()" is not implemented on ${platform}`, ExceptionCode.Unimplemented);
+				});
+				if (prop === "addListener") p.remove = async () => remove();
+				return p;
+			};
+			wrapper.toString = () => `${prop.toString()}() { [capacitor code] }`;
+			Object.defineProperty(wrapper, "name", {
+				value: prop,
+				writable: false,
+				configurable: false
+			});
+			return wrapper;
+		};
+		const addListener = createPluginMethodWrapper("addListener");
+		const removeListener = createPluginMethodWrapper("removeListener");
+		const addListenerNative = (eventName, callback) => {
+			const call = addListener({ eventName }, callback);
+			const remove = async () => {
+				const callbackId = await call;
+				removeListener({
+					eventName,
+					callbackId
+				}, callback);
+			};
+			const p = new Promise((resolve) => call.then(() => resolve({ remove })));
+			p.remove = async () => {
+				console.warn(`Using addListener() without 'await' is deprecated.`);
+				await remove();
+			};
+			return p;
+		};
+		const proxy = new Proxy({}, { get(_, prop) {
+			switch (prop) {
+				case "$$typeof": return;
+				case "toJSON": return () => ({});
+				case "addListener": return pluginHeader ? addListenerNative : addListener;
+				case "removeListener": return removeListener;
+				default: return createPluginMethodWrapper(prop);
+			}
+		} });
+		Plugins[pluginName] = proxy;
+		registeredPlugins.set(pluginName, {
+			name: pluginName,
+			proxy,
+			platforms: /* @__PURE__ */ new Set([...Object.keys(jsImplementations), ...pluginHeader ? [platform] : []])
+		});
+		return proxy;
+	};
+	if (!cap.convertFileSrc) cap.convertFileSrc = (filePath) => filePath;
+	cap.getPlatform = getPlatform;
+	cap.handleError = handleError;
+	cap.isNativePlatform = isNativePlatform;
+	cap.isPluginAvailable = isPluginAvailable;
+	cap.registerPlugin = registerPlugin;
+	cap.Exception = CapacitorException;
+	cap.DEBUG = !!cap.DEBUG;
+	cap.isLoggingEnabled = !!cap.isLoggingEnabled;
+	return cap;
+};
+var initCapacitorGlobal = (win) => win.Capacitor = createCapacitor(win);
+var Capacitor = /*#__PURE__*/ initCapacitorGlobal(typeof globalThis !== "undefined" ? globalThis : typeof self !== "undefined" ? self : typeof window !== "undefined" ? window : typeof global !== "undefined" ? global : {});
+var registerPlugin = Capacitor.registerPlugin;
+/**
+* Base class web plugins should extend.
+*/
+var WebPlugin = class {
+	constructor() {
+		this.listeners = {};
+		this.retainedEventArguments = {};
+		this.windowListeners = {};
+	}
+	addListener(eventName, listenerFunc) {
+		let firstListener = false;
+		if (!this.listeners[eventName]) {
+			this.listeners[eventName] = [];
+			firstListener = true;
+		}
+		this.listeners[eventName].push(listenerFunc);
+		const windowListener = this.windowListeners[eventName];
+		if (windowListener && !windowListener.registered) this.addWindowListener(windowListener);
+		if (firstListener) this.sendRetainedArgumentsForEvent(eventName);
+		const remove = async () => this.removeListener(eventName, listenerFunc);
+		return Promise.resolve({ remove });
+	}
+	async removeAllListeners() {
+		this.listeners = {};
+		for (const listener in this.windowListeners) this.removeWindowListener(this.windowListeners[listener]);
+		this.windowListeners = {};
+	}
+	notifyListeners(eventName, data, retainUntilConsumed) {
+		const listeners = this.listeners[eventName];
+		if (!listeners) {
+			if (retainUntilConsumed) {
+				let args = this.retainedEventArguments[eventName];
+				if (!args) args = [];
+				args.push(data);
+				this.retainedEventArguments[eventName] = args;
+			}
+			return;
+		}
+		listeners.forEach((listener) => listener(data));
+	}
+	hasListeners(eventName) {
+		var _a;
+		return !!((_a = this.listeners[eventName]) === null || _a === void 0 ? void 0 : _a.length);
+	}
+	registerWindowListener(windowEventName, pluginEventName) {
+		this.windowListeners[pluginEventName] = {
+			registered: false,
+			windowEventName,
+			pluginEventName,
+			handler: (event) => {
+				this.notifyListeners(pluginEventName, event);
+			}
+		};
+	}
+	unimplemented(msg = "not implemented") {
+		return new Capacitor.Exception(msg, ExceptionCode.Unimplemented);
+	}
+	unavailable(msg = "not available") {
+		return new Capacitor.Exception(msg, ExceptionCode.Unavailable);
+	}
+	async removeListener(eventName, listenerFunc) {
+		const listeners = this.listeners[eventName];
+		if (!listeners) return;
+		const index = listeners.indexOf(listenerFunc);
+		this.listeners[eventName].splice(index, 1);
+		if (!this.listeners[eventName].length) this.removeWindowListener(this.windowListeners[eventName]);
+	}
+	addWindowListener(handle) {
+		window.addEventListener(handle.windowEventName, handle.handler);
+		handle.registered = true;
+	}
+	removeWindowListener(handle) {
+		if (!handle) return;
+		window.removeEventListener(handle.windowEventName, handle.handler);
+		handle.registered = false;
+	}
+	sendRetainedArgumentsForEvent(eventName) {
+		const args = this.retainedEventArguments[eventName];
+		if (!args) return;
+		delete this.retainedEventArguments[eventName];
+		args.forEach((arg) => {
+			this.notifyListeners(eventName, arg);
+		});
+	}
+};
+/******** END WEB VIEW PLUGIN ********/
+/******** COOKIES PLUGIN ********/
+/**
+* Safely web encode a string value (inspired by js-cookie)
+* @param str The string value to encode
+*/
+var encode = (str) => encodeURIComponent(str).replace(/%(2[346B]|5E|60|7C)/g, decodeURIComponent).replace(/[()]/g, escape);
+/**
+* Safely web decode a string value (inspired by js-cookie)
+* @param str The string value to decode
+*/
+var decode = (str) => str.replace(/(%[\dA-F]{2})+/gi, decodeURIComponent);
+var CapacitorCookiesPluginWeb = class extends WebPlugin {
+	async getCookies() {
+		const cookies = document.cookie;
+		const cookieMap = {};
+		cookies.split(";").forEach((cookie) => {
+			if (cookie.length <= 0) return;
+			let [key, value] = cookie.replace(/=/, "CAP_COOKIE").split("CAP_COOKIE");
+			key = decode(key).trim();
+			value = decode(value).trim();
+			cookieMap[key] = value;
+		});
+		return cookieMap;
+	}
+	async setCookie(options) {
+		try {
+			const encodedKey = encode(options.key);
+			const encodedValue = encode(options.value);
+			const expires = options.expires ? `; expires=${options.expires.replace("expires=", "")}` : "";
+			const path = (options.path || "/").replace("path=", "");
+			const domain = options.url != null && options.url.length > 0 ? `domain=${options.url}` : "";
+			document.cookie = `${encodedKey}=${encodedValue || ""}${expires}; path=${path}; ${domain};`;
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+	async deleteCookie(options) {
+		try {
+			document.cookie = `${options.key}=; Max-Age=0`;
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+	async clearCookies() {
+		try {
+			const cookies = document.cookie.split(";") || [];
+			for (const cookie of cookies) document.cookie = cookie.replace(/^ +/, "").replace(/=.*/, `=;expires=${(/* @__PURE__ */ new Date()).toUTCString()};path=/`);
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+	async clearAllCookies() {
+		try {
+			await this.clearCookies();
+		} catch (error) {
+			return Promise.reject(error);
+		}
+	}
+};
+registerPlugin("CapacitorCookies", { web: () => new CapacitorCookiesPluginWeb() });
+/**
+* Read in a Blob value and return it as a base64 string
+* @param blob The blob value to convert to a base64 string
+*/
+var readBlobAsBase64 = async (blob) => new Promise((resolve, reject) => {
+	const reader = new FileReader();
+	reader.onload = () => {
+		const base64String = reader.result;
+		resolve(base64String.indexOf(",") >= 0 ? base64String.split(",")[1] : base64String);
+	};
+	reader.onerror = (error) => reject(error);
+	reader.readAsDataURL(blob);
+});
+/**
+* Normalize an HttpHeaders map by lowercasing all of the values
+* @param headers The HttpHeaders object to normalize
+*/
+var normalizeHttpHeaders = (headers = {}) => {
+	const originalKeys = Object.keys(headers);
+	return Object.keys(headers).map((k) => k.toLocaleLowerCase()).reduce((acc, key, index) => {
+		acc[key] = headers[originalKeys[index]];
+		return acc;
+	}, {});
+};
+/**
+* Builds a string of url parameters that
+* @param params A map of url parameters
+* @param shouldEncode true if you should encodeURIComponent() the values (true by default)
+*/
+var buildUrlParams = (params, shouldEncode = true) => {
+	if (!params) return null;
+	return Object.entries(params).reduce((accumulator, entry) => {
+		const [key, value] = entry;
+		let encodedValue;
+		let item;
+		if (Array.isArray(value)) {
+			item = "";
+			value.forEach((str) => {
+				encodedValue = shouldEncode ? encodeURIComponent(str) : str;
+				item += `${key}=${encodedValue}&`;
+			});
+			item.slice(0, -1);
+		} else {
+			encodedValue = shouldEncode ? encodeURIComponent(value) : value;
+			item = `${key}=${encodedValue}`;
+		}
+		return `${accumulator}&${item}`;
+	}, "").substr(1);
+};
+/**
+* Build the RequestInit object based on the options passed into the initial request
+* @param options The Http plugin options
+* @param extra Any extra RequestInit values
+*/
+var buildRequestInit = (options, extra = {}) => {
+	const output = Object.assign({
+		method: options.method || "GET",
+		headers: options.headers
+	}, extra);
+	const type = normalizeHttpHeaders(options.headers)["content-type"] || "";
+	if (typeof options.data === "string") output.body = options.data;
+	else if (type.includes("application/x-www-form-urlencoded")) {
+		const params = new URLSearchParams();
+		for (const [key, value] of Object.entries(options.data || {})) params.set(key, value);
+		output.body = params.toString();
+	} else if (type.includes("multipart/form-data") || options.data instanceof FormData) {
+		const form = new FormData();
+		if (options.data instanceof FormData) options.data.forEach((value, key) => {
+			form.append(key, value);
+		});
+		else for (const key of Object.keys(options.data)) form.append(key, options.data[key]);
+		output.body = form;
+		const headers = new Headers(output.headers);
+		headers.delete("content-type");
+		output.headers = headers;
+	} else if (type.includes("application/json") || typeof options.data === "object") output.body = JSON.stringify(options.data);
+	return output;
+};
+var CapacitorHttpPluginWeb = class extends WebPlugin {
+	/**
+	* Perform an Http request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async request(options) {
+		const requestInit = buildRequestInit(options, options.webFetchExtra);
+		const urlParams = buildUrlParams(options.params, options.shouldEncodeUrlParams);
+		const url = urlParams ? `${options.url}?${urlParams}` : options.url;
+		const response = await fetch(url, requestInit);
+		const contentType = response.headers.get("content-type") || "";
+		let { responseType = "text" } = response.ok ? options : {};
+		if (contentType.includes("application/json")) responseType = "json";
+		let data;
+		let blob;
+		switch (responseType) {
+			case "arraybuffer":
+			case "blob":
+				blob = await response.blob();
+				data = await readBlobAsBase64(blob);
+				break;
+			case "json":
+				data = await response.json();
+				break;
+			default: data = await response.text();
+		}
+		const headers = {};
+		response.headers.forEach((value, key) => {
+			headers[key] = value;
+		});
+		return {
+			data,
+			headers,
+			status: response.status,
+			url: response.url
+		};
+	}
+	/**
+	* Perform an Http GET request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async get(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "GET" }));
+	}
+	/**
+	* Perform an Http POST request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async post(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "POST" }));
+	}
+	/**
+	* Perform an Http PUT request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async put(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "PUT" }));
+	}
+	/**
+	* Perform an Http PATCH request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async patch(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "PATCH" }));
+	}
+	/**
+	* Perform an Http DELETE request given a set of options
+	* @param options Options to build the HTTP request
+	*/
+	async delete(options) {
+		return this.request(Object.assign(Object.assign({}, options), { method: "DELETE" }));
+	}
+};
+registerPlugin("CapacitorHttp", { web: () => new CapacitorHttpPluginWeb() });
+// src/lib/screenshotProtection.ts
+var nativePlugin = registerPlugin("ScreenshotProtection");
+function isNativeAndroidScreenshotProtectionSupported() {
+	try {
+		return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+	} catch {
+		return false;
+	}
+}
+/**
+* Applies or clears Android FLAG_SECURE via the native Capacitor plugin.
+* No-ops gracefully on web browsers and PWAs, where OS-level screenshot blocking
+* is not exposed to JavaScript.
+*/
+async function applyNativeScreenshotProtection(enabled) {
+	if (!isNativeAndroidScreenshotProtectionSupported()) return false;
+	try {
+		const res = await nativePlugin.setEnabled({ enabled });
+		return Boolean(res?.supported && res?.enabled === enabled);
+	} catch {
+		return false;
+	}
+}
+/**
+* Tailwind classes that gently deter casual saving/long-press copy of protected
+* content on browsers. These do NOT prevent OS-level screenshots or cameras.
+*/
+var PROTECTED_CONTENT_CLASS = "select-none [-webkit-touch-callout:none]";
+// src/contexts/ScreenshotProtectionContext.tsx
+var ScreenshotProtectionContext = import_react$1.createContext({
+	acquireLock: () => {},
+	releaseLock: () => {},
+	isProtectedActive: false,
+	isNativeAndroid: false
+});
+var ScreenshotProtectionProvider = ({ children }) => {
+	const locksRef = import_react$1.useRef(/* @__PURE__ */ new Set());
+	const appliedStateRef = import_react$1.useRef(false);
+	const [lockCount, setLockCount] = import_react$1.useState(0);
+	const isNativeAndroid = import_react$1.useMemo(() => isNativeAndroidScreenshotProtectionSupported(), []);
+	const syncNativeFlag = import_react$1.useCallback((active) => {
+		if (appliedStateRef.current === active) return;
+		appliedStateRef.current = active;
+		applyNativeScreenshotProtection(active);
+	}, []);
+	const acquireLock = import_react$1.useCallback((key) => {
+		if (!key) return;
+		if (locksRef.current.has(key)) return;
+		locksRef.current.add(key);
+		const count = locksRef.current.size;
+		setLockCount(count);
+		syncNativeFlag(count > 0);
+	}, [syncNativeFlag]);
+	const releaseLock = import_react$1.useCallback((key) => {
+		if (!key) return;
+		if (!locksRef.current.delete(key)) return;
+		const count = locksRef.current.size;
+		setLockCount(count);
+		syncNativeFlag(count > 0);
+	}, [syncNativeFlag]);
+	import_react$1.useEffect(() => {
+		return () => {
+			locksRef.current.clear();
+			if (appliedStateRef.current) {
+				appliedStateRef.current = false;
+				applyNativeScreenshotProtection(false);
+			}
+		};
+	}, []);
+	const value = import_react$1.useMemo(() => ({
+		acquireLock,
+		releaseLock,
+		isProtectedActive: lockCount > 0,
+		isNativeAndroid
+	}), [
+		acquireLock,
+		releaseLock,
+		lockCount,
+		isNativeAndroid
+	]);
+	return /* @__PURE__ */ import_jsx_runtime.jsx(ScreenshotProtectionContext.Provider, {
+		value,
+		children
+	});
+};
+function useScreenshotProtection() {
+	return import_react$1.useContext(ScreenshotProtectionContext);
+}
+/**
+* Acquires a reference-counted screenshot protection lock while `active` is true
+* and automatically releases it when `active` turns false or the component unmounts.
+*/
+function useScreenshotProtectionLock(lockKey, active) {
+	const { acquireLock, releaseLock } = useScreenshotProtection();
+	import_react$1.useEffect(() => {
+		if (!active || !lockKey) return;
+		acquireLock(lockKey);
+		return () => {
+			releaseLock(lockKey);
+		};
+	}, [
+		acquireLock,
+		releaseLock,
+		lockKey,
+		active
+	]);
+}
 // src/lib/audioCall.ts
 /**
 * STRICT DIRECT P2P ONLY:
@@ -44613,6 +45198,7 @@ var CallContext = import_react$1.createContext({
 	rejectIncomingCall: async () => {},
 	endActiveCall: async () => {},
 	toggleMute: () => {},
+	toggleSpeaker: async () => {},
 	dismissCallOverlay: () => {}
 });
 var CallProvider = ({ children }) => {
@@ -44639,6 +45225,8 @@ var CallProvider = ({ children }) => {
 	const durationTimerRef = import_react$1.useRef(null);
 	const heartbeatTimerRef = import_react$1.useRef(null);
 	const autoDismissTimerRef = import_react$1.useRef(null);
+	const speakerNoticeTimerRef = import_react$1.useRef(null);
+	const speakerOnRef = import_react$1.useRef(false);
 	const addedCandidateKeysRef = import_react$1.useRef(/* @__PURE__ */ new Set());
 	const queuedCandidatesRef = import_react$1.useRef([]);
 	const remoteDescSetRef = import_react$1.useRef(false);
@@ -44671,6 +45259,10 @@ var CallProvider = ({ children }) => {
 			window.clearTimeout(autoDismissTimerRef.current);
 			autoDismissTimerRef.current = null;
 		}
+		if (speakerNoticeTimerRef.current !== null) {
+			window.clearTimeout(speakerNoticeTimerRef.current);
+			speakerNoticeTimerRef.current = null;
+		}
 	}, []);
 	const teardownMediaAndConnections = import_react$1.useCallback(async (opts) => {
 		stopRingtone();
@@ -44700,7 +45292,10 @@ var CallProvider = ({ children }) => {
 		if (remoteAudioRef.current) try {
 			remoteAudioRef.current.pause();
 			remoteAudioRef.current.srcObject = null;
+			const sinkAudio = remoteAudioRef.current;
+			if (speakerOnRef.current && typeof sinkAudio.setSinkId === "function") sinkAudio.setSinkId("").catch(() => {});
 		} catch {}
+		speakerOnRef.current = false;
 		remoteStreamRef.current = null;
 		addedCandidateKeysRef.current.clear();
 		queuedCandidatesRef.current = [];
@@ -44954,6 +45549,8 @@ var CallProvider = ({ children }) => {
 				statusLabel: "Incoming audio call…",
 				errorMessage: null,
 				isMuted: false,
+				isSpeakerOn: false,
+				speakerNotice: null,
 				durationSec: 0,
 				isDirectVerified: false,
 				remoteSpeaking: false
@@ -45007,6 +45604,8 @@ var CallProvider = ({ children }) => {
 				statusLabel: "Unavailable",
 				errorMessage: "Please sign in to place audio calls.",
 				isMuted: false,
+				isSpeakerOn: false,
+				speakerNotice: null,
 				durationSec: 0,
 				isDirectVerified: false,
 				remoteSpeaking: false
@@ -45036,6 +45635,8 @@ var CallProvider = ({ children }) => {
 			statusLabel: "Calling…",
 			errorMessage: null,
 			isMuted: false,
+			isSpeakerOn: false,
+			speakerNotice: null,
 			durationSec: 0,
 			isDirectVerified: false,
 			remoteSpeaking: false
@@ -45056,6 +45657,8 @@ var CallProvider = ({ children }) => {
 					statusLabel: "User is busy on another call",
 					errorMessage: null,
 					isMuted: false,
+					isSpeakerOn: false,
+					speakerNotice: null,
 					durationSec: 0,
 					isDirectVerified: false,
 					remoteSpeaking: false
@@ -45194,6 +45797,8 @@ var CallProvider = ({ children }) => {
 				statusLabel: "Call could not start",
 				errorMessage: message,
 				isMuted: false,
+				isSpeakerOn: false,
+				speakerNotice: null,
 				durationSec: 0,
 				isDirectVerified: false,
 				remoteSpeaking: false
@@ -45353,6 +45958,67 @@ var CallProvider = ({ children }) => {
 			isMuted: nextMuted
 		} : null);
 	}, []);
+	const showSpeakerNotice = import_react$1.useCallback((message) => {
+		if (speakerNoticeTimerRef.current !== null) window.clearTimeout(speakerNoticeTimerRef.current);
+		setCallState((prev) => prev ? {
+			...prev,
+			speakerNotice: message
+		} : null);
+		speakerNoticeTimerRef.current = window.setTimeout(() => {
+			setCallState((prev) => prev ? {
+				...prev,
+				speakerNotice: null
+			} : null);
+			speakerNoticeTimerRef.current = null;
+		}, 4500);
+	}, []);
+	const toggleSpeaker = import_react$1.useCallback(async () => {
+		const audioEl = remoteAudioRef.current;
+		if (!audioEl || typeof audioEl.setSinkId !== "function") {
+			showSpeakerNotice("Speaker switching isn’t supported in this browser. Use your device’s audio output control instead.");
+			return;
+		}
+		const nextSpeakerOn = !speakerOnRef.current;
+		let devices = [];
+		try {
+			if (navigator.mediaDevices && typeof navigator.mediaDevices.enumerateDevices === "function") devices = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audiooutput");
+		} catch {
+			devices = [];
+		}
+		try {
+			if (nextSpeakerOn) {
+				const labeledOutputs = devices.filter((d) => d.label.trim().length > 0);
+				if (labeledOutputs.length === 0) {
+					showSpeakerNotice("Speaker switching isn’t available on this device right now. Use your phone’s speaker control if needed.");
+					return;
+				}
+				const speakerDevice = labeledOutputs.find((d) => /speaker|loudspeaker|built-in/i.test(d.label) && !/earpiece|handset|receiver|headphone|headset|bluetooth|airpod|communications/i.test(d.label)) || labeledOutputs.find((d) => d.deviceId !== "default" && d.deviceId !== "communications" && !/earpiece|handset|receiver|headphone|headset|bluetooth|airpod/i.test(d.label));
+				if (!speakerDevice) {
+					showSpeakerNotice("No separate loudspeaker output was found on this device. Use your device’s audio control instead.");
+					return;
+				}
+				await audioEl.setSinkId(speakerDevice.deviceId);
+				speakerOnRef.current = true;
+			} else {
+				const earpieceDevice = devices.find((d) => /earpiece|handset|receiver/i.test(d.label));
+				await audioEl.setSinkId(earpieceDevice?.deviceId || "");
+				speakerOnRef.current = false;
+			}
+			audioEl.muted = false;
+			if (remoteStreamRef.current && audioEl.paused) await audioEl.play().catch(() => {});
+			if (speakerNoticeTimerRef.current !== null) {
+				window.clearTimeout(speakerNoticeTimerRef.current);
+				speakerNoticeTimerRef.current = null;
+			}
+			setCallState((prev) => prev ? {
+				...prev,
+				isSpeakerOn: speakerOnRef.current,
+				speakerNotice: null
+			} : null);
+		} catch {
+			showSpeakerNotice("Could not switch audio output on this device. Use your device’s audio controls instead.");
+		}
+	}, [showSpeakerNotice]);
 	const dismissCallOverlay = import_react$1.useCallback(() => {
 		if (autoDismissTimerRef.current !== null) {
 			window.clearTimeout(autoDismissTimerRef.current);
@@ -45372,6 +46038,7 @@ var CallProvider = ({ children }) => {
 		rejectIncomingCall,
 		endActiveCall,
 		toggleMute,
+		toggleSpeaker,
 		dismissCallOverlay
 	}), [
 		acceptIncomingCall,
@@ -45381,7 +46048,8 @@ var CallProvider = ({ children }) => {
 		isBusy,
 		rejectIncomingCall,
 		startAudioCall,
-		toggleMute
+		toggleMute,
+		toggleSpeaker
 	]);
 	return /* @__PURE__ */ import_jsx_runtime.jsxs(CallContext.Provider, {
 		value,
@@ -45520,8 +46188,10 @@ function formatCallDuration(totalSec) {
 	return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 var AudioCallOverlay = () => {
-	const { callState, acceptIncomingCall, rejectIncomingCall, endActiveCall, toggleMute, dismissCallOverlay } = useCall();
+	const { callState, acceptIncomingCall, rejectIncomingCall, endActiveCall, toggleMute, toggleSpeaker, dismissCallOverlay } = useCall();
 	const { user: peerUser } = useLiveUser(callState?.peerUid || null);
+	const isProtectedPeer = Boolean(callState && callState.phase !== "idle" && peerUser?.screenshotProtection);
+	useScreenshotProtectionLock(callState?.callId ? `call:${callState.callId}` : "", isProtectedPeer);
 	if (!callState || callState.phase === "idle") return null;
 	const displayName = peerUser?.displayName || callState.peerNameFallback || "Member";
 	const username = peerUser?.username || callState.peerUsernameFallback || callState.peerUid.slice(0, 8);
@@ -45535,20 +46205,19 @@ var AudioCallOverlay = () => {
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-label": `Audio call with ${displayName}`,
-		className: "fixed inset-0 z-[70] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-between px-6 py-10 sm:py-14 text-white",
+		className: `fixed inset-0 z-[70] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-between px-6 py-10 sm:py-14 text-white ${isProtectedPeer ? PROTECTED_CONTENT_CLASS : ""}`,
+		onContextMenu: isProtectedPeer ? (e) => e.preventDefault() : void 0,
+		onDragStart: isProtectedPeer ? (e) => e.preventDefault() : void 0,
 		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "w-full max-w-sm flex items-center justify-between",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "inline-flex items-center gap-1.5 text-[11px] font-medium text-neutral-400",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-3.5 h-3.5 text-emerald-400 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Direct P2P Audio" })]
-				}), (isEnded || isError) && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "w-full max-w-sm flex items-center justify-end min-h-[40px]",
+				children: (isEnded || isError) && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
 					onClick: dismissCallOverlay,
 					"aria-label": "Close call screen",
 					className: "p-2 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-900 transition-colors",
 					children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-5 h-5" })
-				})]
+				})
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex flex-col items-center text-center space-y-6 my-auto",
@@ -45586,9 +46255,15 @@ var AudioCallOverlay = () => {
 								className: "text-2xl font-mono font-medium tracking-wider text-white tabular-nums",
 								children: formatCallDuration(callState.durationSec)
 							}),
-							callState.isMuted && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "text-[11px] text-amber-300",
-								children: "Microphone muted"
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center justify-center gap-x-3 gap-y-1 min-h-[16px]",
+								children: [callState.isMuted && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[11px] text-amber-300",
+									children: "Microphone muted"
+								}), callState.isSpeakerOn && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[11px] text-emerald-300",
+									children: "Speaker On"
+								})]
 							})
 						] }) : isConnecting ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "inline-flex items-center gap-2 text-sm text-neutral-300",
@@ -45619,62 +46294,87 @@ var AudioCallOverlay = () => {
 					})
 				]
 			}),
-			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "w-full max-w-sm flex items-center justify-center gap-6 pb-[env(safe-area-inset-bottom)]",
-				children: callState.phase === "incoming" ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-col items-center gap-2",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "w-full max-w-sm flex flex-col items-center gap-4 pb-[env(safe-area-inset-bottom)]",
+				children: [callState.speakerNotice && !isEnded && !isError && callState.phase !== "incoming" && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					role: "status",
+					className: "w-full max-w-xs text-center text-xs text-amber-200 bg-neutral-950 border border-amber-500/30 rounded-xl px-3.5 py-2.5 leading-relaxed",
+					children: callState.speakerNotice
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "w-full flex items-center justify-center gap-5 sm:gap-7",
+					children: callState.phase === "incoming" ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-col items-center gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => void rejectIncomingCall(),
+							"aria-label": "Reject call",
+							className: "w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 active:scale-95 flex items-center justify-center text-white shadow-lg shadow-rose-950/50 transition-all duration-200",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(PhoneOff, { className: "w-6 h-6" })
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "text-xs text-neutral-400",
+							children: "Reject"
+						})]
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-col items-center gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: () => void acceptIncomingCall(),
+							"aria-label": "Accept call",
+							className: "w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 flex items-center justify-center text-black shadow-lg shadow-emerald-950/50 transition-all duration-200",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(Phone, { className: "w-6 h-6" })
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "text-xs text-neutral-300",
+							children: "Accept"
+						})]
+					})] }) : isEnded || isError ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
-						onClick: () => void rejectIncomingCall(),
-						"aria-label": "Reject call",
-						className: "w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 active:scale-95 flex items-center justify-center text-white shadow-lg shadow-rose-950/50 transition-all",
-						children: /* @__PURE__ */ import_jsx_runtime.jsx(PhoneOff, { className: "w-6 h-6" })
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: "text-xs text-neutral-400",
-						children: "Reject"
-					})]
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-col items-center gap-2",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: () => void acceptIncomingCall(),
-						"aria-label": "Accept call",
-						className: "w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 flex items-center justify-center text-black shadow-lg shadow-emerald-950/50 transition-all",
-						children: /* @__PURE__ */ import_jsx_runtime.jsx(Phone, { className: "w-6 h-6" })
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: "text-xs text-neutral-300",
-						children: "Accept"
-					})]
-				})] }) : isEnded || isError ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-					type: "button",
-					onClick: dismissCallOverlay,
-					className: "min-h-[46px] px-8 py-2.5 rounded-full bg-white text-black text-sm font-semibold hover:bg-neutral-200 transition-colors",
-					children: "Close"
-				}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-col items-center gap-2",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: toggleMute,
-						"aria-label": callState.isMuted ? "Unmute microphone" : "Mute microphone",
-						className: `w-14 h-14 rounded-full border flex items-center justify-center active:scale-95 transition-all ${callState.isMuted ? "bg-white text-black border-white" : "bg-neutral-900 text-white border-neutral-700 hover:bg-neutral-800"}`,
-						children: callState.isMuted ? /* @__PURE__ */ import_jsx_runtime.jsx(MicOff, { className: "w-5 h-5" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Mic, { className: "w-5 h-5" })
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: "text-xs text-neutral-400",
-						children: callState.isMuted ? "Unmute" : "Mute"
-					})]
-				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-					className: "flex flex-col items-center gap-2",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-						type: "button",
-						onClick: () => void endActiveCall(),
-						"aria-label": "End call",
-						className: "w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 active:scale-95 flex items-center justify-center text-white shadow-lg shadow-rose-950/50 transition-all",
-						children: /* @__PURE__ */ import_jsx_runtime.jsx(PhoneOff, { className: "w-6 h-6" })
-					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-						className: "text-xs text-neutral-400",
-						children: "End Call"
-					})]
-				})] })
+						onClick: dismissCallOverlay,
+						className: "min-h-[46px] px-8 py-2.5 rounded-full bg-white text-black text-sm font-semibold hover:bg-neutral-200 transition-colors",
+						children: "Close"
+					}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-col items-center gap-2 w-20",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: toggleMute,
+								"aria-pressed": callState.isMuted,
+								"aria-label": callState.isMuted ? "Unmute microphone" : "Mute microphone",
+								className: `w-15 h-15 sm:w-16 sm:h-16 rounded-full border flex items-center justify-center active:scale-95 transition-all duration-200 ${callState.isMuted ? "bg-white text-black border-white shadow-lg shadow-white/10" : "bg-neutral-900 text-white border-neutral-700 hover:bg-neutral-800"}`,
+								children: callState.isMuted ? /* @__PURE__ */ import_jsx_runtime.jsx(MicOff, { className: "w-6 h-6" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Mic, { className: "w-6 h-6" })
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: `text-xs ${callState.isMuted ? "text-white font-medium" : "text-neutral-400"}`,
+								children: callState.isMuted ? "Unmute" : "Mute"
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-col items-center gap-2 w-20",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => void toggleSpeaker(),
+								"aria-pressed": callState.isSpeakerOn,
+								"aria-label": callState.isSpeakerOn ? "Turn speaker off" : "Turn speaker on",
+								className: `w-15 h-15 sm:w-16 sm:h-16 rounded-full border flex items-center justify-center active:scale-95 transition-all duration-200 ${callState.isSpeakerOn ? "bg-white text-black border-white shadow-lg shadow-white/10" : "bg-neutral-900 text-white border-neutral-700 hover:bg-neutral-800"}`,
+								children: callState.isSpeakerOn ? /* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "w-6 h-6" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Volume1, { className: "w-6 h-6" })
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: `text-xs whitespace-nowrap ${callState.isSpeakerOn ? "text-white font-medium" : "text-neutral-400"}`,
+								children: callState.isSpeakerOn ? "Speaker On" : "Speaker Off"
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex flex-col items-center gap-2 w-20",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => void endActiveCall(),
+								"aria-label": "End call",
+								className: "w-15 h-15 sm:w-16 sm:h-16 rounded-full bg-rose-600 hover:bg-rose-500 active:scale-95 flex items-center justify-center text-white shadow-lg shadow-rose-950/50 transition-all duration-200",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(PhoneOff, { className: "w-6 h-6" })
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-xs text-neutral-400 whitespace-nowrap",
+								children: "End Call"
+							})]
+						})
+					] })
+				})]
 			})
 		]
 	});
@@ -50064,36 +50764,26 @@ var PostComposer = ({ profile, onPostCreated }) => {
 							className: "flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-900/80",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex flex-wrap items-center gap-1.5 min-w-0",
-								children: [
-									/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-										type: "button",
-										onClick: () => {
-											setError(null);
-											setNotice(null);
-											if (content.trim() && !description.trim()) {
-												setDescription(content.trim());
-												setContent("");
-											}
-											setPhotoMode(true);
-											setMusicPickerOpen(false);
-										},
-										disabled: submitting,
-										className: "min-h-[40px] inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium text-neutral-300 hover:text-white hover:bg-neutral-900 transition-colors whitespace-nowrap shrink-0",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Image$1, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Photo Upload" })]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-										type: "button",
-										onClick: () => setMusicPickerOpen(true),
-										disabled: submitting,
-										className: "min-h-[40px] inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium text-neutral-300 hover:text-white hover:bg-neutral-900 transition-colors whitespace-nowrap shrink-0",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Music2, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: selectedMusic ? "Change Music" : "Add Music" })]
-									}),
-									/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-										title: `New post visibility: ${privacyLabel}`,
-										className: "inline-flex items-center gap-1 text-[11px] text-neutral-500 whitespace-nowrap shrink-0 pl-1",
-										children: [privacyIcon, /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: privacyLabel })]
-									})
-								]
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => {
+										setError(null);
+										setNotice(null);
+										if (content.trim() && !description.trim()) {
+											setDescription(content.trim());
+											setContent("");
+										}
+										setPhotoMode(true);
+										setMusicPickerOpen(false);
+									},
+									disabled: submitting,
+									className: "min-h-[40px] inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium text-neutral-300 hover:text-white hover:bg-neutral-900 transition-colors whitespace-nowrap shrink-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Image$1, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Photo Upload" })]
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+									title: `New post visibility: ${privacyLabel}`,
+									className: "inline-flex items-center gap-1 text-[11px] text-neutral-500 whitespace-nowrap shrink-0 pl-1",
+									children: [privacyIcon, /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: privacyLabel })]
+								})]
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "submit",
 								disabled: !canPublish,
@@ -51413,6 +52103,27 @@ var PostCard = ({ post, currentProfile, onOpenProfile, onPostUpdated, onPostDele
 	const useRealtimeComments = Boolean(authUser && isRealtimeDbConfigured() && post.remoteSynced);
 	const useRealtimeReactions = Boolean(isRealtimeDbConfigured() && post.remoteSynced);
 	const isOwner = authUser ? post.authorId === authUser.uid || !post.remoteSynced && post.authorId === currentProfile.id : post.authorId === currentProfile.id;
+	const isProtectedPost = !isOwner && Boolean(liveAuthor?.screenshotProtection);
+	const articleRef = import_react$1.useRef(null);
+	const [inViewport, setInViewport] = import_react$1.useState(true);
+	import_react$1.useEffect(() => {
+		if (!isProtectedPost) {
+			setInViewport(false);
+			return;
+		}
+		const node = articleRef.current;
+		if (!node || typeof IntersectionObserver === "undefined") {
+			setInViewport(true);
+			return;
+		}
+		const observer = new IntersectionObserver((entries) => {
+			const entry = entries[0];
+			setInViewport(Boolean(entry?.isIntersecting));
+		}, { threshold: .05 });
+		observer.observe(node);
+		return () => observer.disconnect();
+	}, [isProtectedPost]);
+	useScreenshotProtectionLock(`post:${post.id}`, isProtectedPost && inViewport);
 	const authorDisplayName = liveAuthor?.displayName || post.authorName;
 	const authorDisplayUsername = liveAuthor?.username || post.authorUsername;
 	const postPrivacy = resolvePostPrivacy(post);
@@ -51676,6 +52387,7 @@ var PostCard = ({ post, currentProfile, onOpenProfile, onPostUpdated, onPostDele
 		}
 	};
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
+		ref: articleRef,
 		className: "border-b border-neutral-900 px-4 py-4 sm:px-5 space-y-3 bg-black",
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -51821,7 +52533,8 @@ var PostCard = ({ post, currentProfile, onOpenProfile, onPostUpdated, onPostDele
 					})
 				]
 			}) : (post.title || post.description || post.content) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "space-y-1.5",
+				className: `space-y-1.5 ${isProtectedPost ? "select-none [-webkit-touch-callout:none]" : ""}`,
+				onContextMenu: isProtectedPost ? (e) => e.preventDefault() : void 0,
 				children: [post.title && /* @__PURE__ */ import_jsx_runtime.jsx("h3", {
 					className: "text-base font-semibold text-white break-words leading-snug",
 					children: post.title
@@ -51831,12 +52544,18 @@ var PostCard = ({ post, currentProfile, onOpenProfile, onPostUpdated, onPostDele
 				})]
 			}),
 			post.mediaId && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "rounded-xl overflow-hidden border border-neutral-900 bg-neutral-950",
+				className: `rounded-xl overflow-hidden border border-neutral-900 bg-neutral-950 ${isProtectedPost ? "select-none [-webkit-touch-callout:none]" : ""}`,
+				onContextMenu: isProtectedPost ? (e) => e.preventDefault() : void 0,
+				onDragStart: isProtectedPost ? (e) => e.preventDefault() : void 0,
 				children: /* @__PURE__ */ import_jsx_runtime.jsx(CachedImage, {
 					mediaId: post.mediaId,
 					alt: post.title || `Photo by ${post.authorName}`,
 					className: "w-full max-h-[520px] object-cover"
 				})
+			}),
+			isProtectedPost && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+				className: "inline-flex items-center gap-1 text-[10px] text-neutral-500",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx(Shield, { className: "w-3 h-3 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Screenshot protection active" })]
 			}),
 			post.music && /* @__PURE__ */ import_jsx_runtime.jsx(PostMusicPlayer, { music: post.music }),
 			actionError && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
@@ -54781,7 +55500,7 @@ var VoiceAudioPlayer = ({ mediaId, previewUrl, durationSec, inverted = false }) 
 	});
 };
 // src/components/GroupChatView.tsx
-var GroupMediaImage = ({ msg }) => {
+var GroupMediaImage = ({ msg, protectedContent = false }) => {
 	const [url, setUrl] = import_react$1.useState(null);
 	const [failed, setFailed] = import_react$1.useState(false);
 	import_react$1.useEffect(() => {
@@ -54814,10 +55533,13 @@ var GroupMediaImage = ({ msg }) => {
 		children: /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 text-neutral-500 animate-spin" })
 	});
 	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-		className: "rounded-xl overflow-hidden -mx-1 -mt-0.5",
+		className: `rounded-xl overflow-hidden -mx-1 -mt-0.5 ${protectedContent ? PROTECTED_CONTENT_CLASS : ""}`,
+		onContextMenu: protectedContent ? (e) => e.preventDefault() : void 0,
+		onDragStart: protectedContent ? (e) => e.preventDefault() : void 0,
 		children: /* @__PURE__ */ import_jsx_runtime.jsx("img", {
 			src: url,
 			alt: "Shared group photo",
+			draggable: !protectedContent,
 			className: "w-full max-h-72 object-cover"
 		})
 	});
@@ -55195,6 +55917,8 @@ var GroupChatView = ({ groupId, myUid, currentProfile, friends, usersById, onEns
 		}
 	};
 	const visibleMessages = messages.filter((m) => !hiddenIds.has(m.id));
+	const hasProtectedSender = isMember && visibleMessages.some((m) => m.senderId !== myUid && Boolean(usersById[m.senderId]?.screenshotProtection));
+	useScreenshotProtectionLock(`group:${groupId}`, hasProtectedSender);
 	const canSend = !sending && !isRecording && Boolean(voiceBlob || photoFile || showLinkInput && linkInput.trim() || text.trim());
 	if (loading) return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "flex-1 flex items-center justify-center gap-2 text-xs text-neutral-500",
@@ -55326,6 +56050,10 @@ var GroupChatView = ({ groupId, myUid, currentProfile, friends, usersById, onEns
 						className: "sticky top-0 z-10 mx-auto w-fit px-3 py-1 rounded-full bg-neutral-800 text-[11px] text-white",
 						children: copyNote
 					}),
+					hasProtectedSender && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "mx-auto w-fit inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-neutral-800 bg-neutral-950 text-[11px] text-neutral-400",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Shield, { className: "w-3 h-3 text-neutral-500 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Screenshot protection active for protected members" })]
+					}),
 					visibleMessages.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "py-10 text-center text-xs text-neutral-500",
 						children: "No messages yet. Say hello to the group."
@@ -55333,6 +56061,7 @@ var GroupChatView = ({ groupId, myUid, currentProfile, friends, usersById, onEns
 						const isMine = msg.senderId === myUid;
 						const isDeleted = Boolean(msg.deletedForEveryone);
 						const senderProfile = usersById[msg.senderId];
+						const isProtectedMsg = !isMine && Boolean(senderProfile?.screenshotProtection);
 						const senderName = senderProfile?.displayName || msg.senderName || "Member";
 						const senderPhoto = senderProfile?.photoURL || msg.senderPhotoURL || null;
 						return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -55373,7 +56102,9 @@ var GroupChatView = ({ groupId, myUid, currentProfile, friends, usersById, onEns
 											longPressTimerRef.current = null;
 										}
 									},
-									className: `max-w-[80%] sm:max-w-[72%] rounded-2xl px-3.5 py-2.5 space-y-1.5 select-text ${isDeleted ? "bg-neutral-950 border border-neutral-900 text-neutral-500 italic" : isMine ? "bg-white text-black rounded-br-sm" : "bg-neutral-900 text-neutral-100 border border-neutral-800 rounded-bl-sm"}`,
+									onContextMenu: isProtectedMsg ? (e) => e.preventDefault() : void 0,
+									onDragStart: isProtectedMsg ? (e) => e.preventDefault() : void 0,
+									className: `max-w-[80%] sm:max-w-[72%] rounded-2xl px-3.5 py-2.5 space-y-1.5 ${isProtectedMsg ? PROTECTED_CONTENT_CLASS : "select-text"} ${isDeleted ? "bg-neutral-950 border border-neutral-900 text-neutral-500 italic" : isMine ? "bg-white text-black rounded-br-sm" : "bg-neutral-900 text-neutral-100 border border-neutral-800 rounded-bl-sm"}`,
 									children: [
 										!isMine && !isDeleted && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
@@ -55389,7 +56120,10 @@ var GroupChatView = ({ groupId, myUid, currentProfile, friends, usersById, onEns
 											className: "flex items-center gap-1.5 text-xs",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Ban, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "This message was deleted" })]
 										}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
-											msg.type === "photo" && msg.hasMedia && /* @__PURE__ */ import_jsx_runtime.jsx(GroupMediaImage, { msg }),
+											msg.type === "photo" && msg.hasMedia && /* @__PURE__ */ import_jsx_runtime.jsx(GroupMediaImage, {
+												msg,
+												protectedContent: isProtectedMsg
+											}),
 											msg.type === "voice" && msg.hasMedia && /* @__PURE__ */ import_jsx_runtime.jsx(GroupMediaVoice, {
 												msg,
 												inverted: isMine
@@ -56689,6 +57423,10 @@ var MessagesView = ({ currentProfile, initialPeerId, onClearInitialPeer, onOpenP
 			remoteUrl: localPeer.avatarRemoteUrl || null
 		};
 	})() : null;
+	const peerUidForProtection = activeConvId && liveActivePeer?.isRealtime ? liveActivePeer.id : null;
+	const { user: liveChatPeer } = useLiveUser(peerUidForProtection);
+	const isProtectedChat = Boolean(peerUidForProtection && peerUidForProtection !== authUser?.uid && (liveChatPeer?.screenshotProtection ?? rtUsersById[peerUidForProtection]?.screenshotProtection));
+	useScreenshotProtectionLock(activeConvId ? `chat:${activeConvId}` : "", isProtectedChat);
 	const visibleMessages = messages.filter((m) => !hiddenIds.has(m.id));
 	const joinedGroupIds = new Set(userGroups.map((g) => g.groupId));
 	const discoverableGroups = publicGroups.filter((g) => !joinedGroupIds.has(g.id));
@@ -57022,8 +57760,14 @@ var MessagesView = ({ currentProfile, initialPeerId, onClearInitialPeer, onOpenP
 						]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 sm:px-4 py-4 space-y-3 w-full",
+						className: `flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 sm:px-4 py-4 space-y-3 w-full ${isProtectedChat ? PROTECTED_CONTENT_CLASS : ""}`,
+						onContextMenu: isProtectedChat ? (e) => e.preventDefault() : void 0,
+						onDragStart: isProtectedChat ? (e) => e.preventDefault() : void 0,
 						children: [
+							isProtectedChat && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "mx-auto w-fit inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-neutral-800 bg-neutral-950 text-[11px] text-neutral-400",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Shield, { className: "w-3 h-3 text-neutral-500 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Screenshot protection is active for this chat" })]
+							}),
 							copyToast && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 								className: "sticky top-0 z-10 mx-auto w-fit px-3 py-1 rounded-full bg-neutral-800 text-[11px] text-white",
 								children: copyToast
@@ -61491,6 +62235,7 @@ var SettingsView = ({ initialSection, onConsumedInitialSection, onOpenProfile, o
 	const { currentVersion, latestVersion, isInstalled, updateAvailable, updating, checkingUpdate, updateCheckMessage, apkRelease, apkAvailable, apkUpdateAvailable, checkForUpdates, applyUpdate } = usePWA();
 	const { isSuperAdmin, getBadge, notifications, unreadNotifCount } = usePlatform();
 	const { setLocalAvatarOverride } = useUserDirectory();
+	const { isNativeAndroid } = useScreenshotProtection();
 	const { user: liveSelfUser } = useLiveUser(authUser?.uid);
 	const [activeSection, setActiveSection] = import_react$1.useState("menu");
 	const [musicStatus, setMusicStatus] = import_react$1.useState(null);
@@ -61545,6 +62290,8 @@ var SettingsView = ({ initialSection, onConsumedInitialSection, onOpenProfile, o
 	const [coverNotice, setCoverNotice] = import_react$1.useState(null);
 	const [coverError, setCoverError] = import_react$1.useState(null);
 	const [toggleNotice, setToggleNotice] = import_react$1.useState(null);
+	const [screenshotSaving, setScreenshotSaving] = import_react$1.useState(false);
+	const [screenshotError, setScreenshotError] = import_react$1.useState(null);
 	const [showRealInstall, setShowRealInstall] = import_react$1.useState(false);
 	const [showLogoutConfirm, setShowLogoutConfirm] = import_react$1.useState(false);
 	const [loggingOut, setLoggingOut] = import_react$1.useState(false);
@@ -61830,6 +62577,25 @@ var SettingsView = ({ initialSection, onConsumedInitialSection, onOpenProfile, o
 		await saveSettings({ postPrivacy: nextPrivacy });
 		if (authUser && isRealtimeDbConfigured()) await updateRealtimeUserPostPrivacy(authUser.uid, nextPrivacy).catch(() => {});
 		setToggleNotice(`Default post privacy set to ${getPostPrivacyLabel(nextPrivacy)}. Existing posts keep their original privacy.`);
+	};
+	const handleToggleScreenshotProtection = async () => {
+		setScreenshotError(null);
+		setToggleNotice(null);
+		if (!authUser || !isRealtimeDbConfigured()) {
+			setScreenshotError("Please sign in to save Screenshot Protection to your account.");
+			return;
+		}
+		const nextVal = !Boolean(settings.screenshotProtection);
+		setScreenshotSaving(true);
+		try {
+			await updateRealtimeUserScreenshotProtection(authUser.uid, nextVal);
+			await saveSettings({ screenshotProtection: nextVal });
+			setToggleNotice(nextVal ? "Screenshot Protection is ON. Other viewers will have protection enabled on your profile, photos, posts, and messages." : "Screenshot Protection is OFF.");
+		} catch (err) {
+			setScreenshotError(extractErrorMessage(err));
+		} finally {
+			setScreenshotSaving(false);
+		}
 	};
 	const handleConfirmReset = async () => {
 		setResetBusy(true);
@@ -62721,9 +63487,57 @@ var SettingsView = ({ initialSection, onConsumedInitialSection, onOpenProfile, o
 							})
 						]
 					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+						className: "border border-neutral-900 rounded-xl overflow-hidden bg-neutral-950 p-4 space-y-3",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-start justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-start gap-3 min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "mt-0.5 text-neutral-300 shrink-0",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-4 h-4" })
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "space-y-1 min-w-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "flex items-center gap-2 flex-wrap",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+												className: "text-sm font-semibold text-white",
+												children: "Screenshot Protection"
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: `text-[10px] font-medium px-1.5 py-0.5 rounded border ${settings.screenshotProtection ? "border-emerald-500/40 bg-emerald-950/40 text-emerald-300" : "border-neutral-800 bg-black text-neutral-500"}`,
+												children: settings.screenshotProtection ? "ON" : "OFF"
+											})]
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+											className: "text-xs text-neutral-400 leading-relaxed",
+											children: "When enabled, other users viewing your profile, profile photo, cover photo, posts, photos, messages, or audio calls trigger screenshot and screen-recording protection where supported. Your own view stays unaffected."
+										})]
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									role: "switch",
+									"aria-checked": Boolean(settings.screenshotProtection),
+									"aria-label": "Toggle Screenshot Protection",
+									disabled: screenshotSaving,
+									onClick: () => void handleToggleScreenshotProtection(),
+									className: `mt-0.5 w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 disabled:opacity-50 ${settings.screenshotProtection ? "bg-white" : "bg-neutral-800"}`,
+									children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: `block w-5 h-5 rounded-full transition-transform ${settings.screenshotProtection ? "translate-x-5 bg-black" : "translate-x-0 bg-neutral-400"}` })
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "rounded-lg border border-neutral-900 bg-black px-3 py-2.5 text-[11px] text-neutral-500 leading-relaxed space-y-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", { children: isNativeAndroid ? "Android app detected: OS-level screenshot and screen-recording blocking activates automatically when another user views protected content." : "Android APK blocks OS screenshots and screen recordings natively. Web browsers and PWAs cannot fully prevent OS-level screenshots, so only basic save/copy deterrents apply in browsers." }), /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: "No software can prevent another camera or device from photographing the screen." })]
+							}),
+							screenshotError && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								role: "alert",
+								className: "text-xs text-rose-300 bg-rose-950/30 border border-rose-500/30 rounded-lg px-3 py-2",
+								children: screenshotError
+							})
+						]
+					}),
 					toggleNotice && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 						className: "text-xs text-emerald-300 flex items-center gap-1.5 px-1",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: toggleNotice })]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: toggleNotice })]
 					})
 				]
 			})] }),
@@ -63387,6 +64201,8 @@ var UserProfileModal = ({ targetId, currentProfile, onClose, onMessagePeer, onOp
 		isSelf
 	]);
 	const effectiveVisibility = rtUser?.profileVisibility || "public";
+	const isProtectedProfile = !isSelf && Boolean(rtUser?.screenshotProtection);
+	useScreenshotProtectionLock(`profile:${targetId}`, isProtectedProfile);
 	const canViewProtectedProfile = import_react$1.useMemo(() => {
 		if (isSelf || isSuperAdmin) return true;
 		if (effectiveVisibility === "public") return true;
@@ -63798,10 +64614,13 @@ var UserProfileModal = ({ targetId, currentProfile, onClose, onMessagePeer, onOp
 				className: "flex-1",
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: `h-36 sm:h-44 bg-gradient-to-b ${themeMeta.headerAccentClass} border-b border-neutral-900 overflow-hidden`,
+						className: `h-36 sm:h-44 bg-gradient-to-b ${themeMeta.headerAccentClass} border-b border-neutral-900 overflow-hidden ${isProtectedProfile ? PROTECTED_CONTENT_CLASS : ""}`,
+						onContextMenu: isProtectedProfile ? (e) => e.preventDefault() : void 0,
+						onDragStart: isProtectedProfile ? (e) => e.preventDefault() : void 0,
 						children: canViewProtectedProfile && coverUrl ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
 							src: coverUrl,
 							alt: "Cover",
+							draggable: !isProtectedProfile,
 							className: "w-full h-full object-cover opacity-90"
 						}) : /* @__PURE__ */ import_jsx_runtime.jsx(CachedImage, {
 							mediaId: canViewProtectedProfile ? profile?.coverMediaId : null,
@@ -63815,13 +64634,18 @@ var UserProfileModal = ({ targetId, currentProfile, onClose, onMessagePeer, onOp
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "-mt-10 flex items-end justify-between gap-3 flex-wrap",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
-									userId: targetId,
-									mediaId: isSelf ? currentProfile.avatarMediaId : profile?.avatarMediaId,
-									remoteUrl: isSelf ? currentProfile.avatarRemoteUrl : profile?.avatarRemoteUrl || null,
-									name: displayName,
-									size: "xl",
-									className: `border-4 border-black ${targetPremiumActive ? `ring-2 ${themeMeta.ringClass}` : ""}`
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: isProtectedProfile ? PROTECTED_CONTENT_CLASS : void 0,
+									onContextMenu: isProtectedProfile ? (e) => e.preventDefault() : void 0,
+									onDragStart: isProtectedProfile ? (e) => e.preventDefault() : void 0,
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+										userId: targetId,
+										mediaId: isSelf ? currentProfile.avatarMediaId : profile?.avatarMediaId,
+										remoteUrl: isSelf ? currentProfile.avatarRemoteUrl : profile?.avatarRemoteUrl || null,
+										name: displayName,
+										size: "xl",
+										className: `border-4 border-black ${targetPremiumActive ? `ring-2 ${themeMeta.ringClass}` : ""}`
+									})
 								}), renderFriendshipActions()]
 							}),
 							actionError && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
@@ -63853,6 +64677,10 @@ var UserProfileModal = ({ targetId, currentProfile, onClose, onMessagePeer, onOp
 									className: "min-h-[34px] inline-flex items-center gap-1.5 px-3 rounded-lg border border-neutral-800 text-xs text-neutral-400 hover:text-amber-300 hover:border-amber-500/40 shrink-0",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Flag, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Report" })]
 								})]
+							}),
+							isProtectedProfile && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+								className: "inline-flex items-center gap-1.5 text-[11px] text-neutral-400",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Shield, { className: "w-3.5 h-3.5 text-neutral-500 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Screenshot protection is enabled for this profile." })]
 							}),
 							!canViewProtectedProfile ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex items-start gap-2.5 rounded-xl border border-neutral-800 bg-neutral-950 px-3.5 py-3 text-xs text-neutral-400",
@@ -64203,7 +65031,7 @@ var AppShell = () => {
 	});
 };
 function App() {
-	return /* @__PURE__ */ import_jsx_runtime.jsx(ErrorBoundary, { children: /* @__PURE__ */ import_jsx_runtime.jsx(LocalAppProvider, { children: /* @__PURE__ */ import_jsx_runtime.jsx(PlatformProvider, { children: /* @__PURE__ */ import_jsx_runtime.jsx(UserDirectoryProvider, { children: /* @__PURE__ */ import_jsx_runtime.jsx(CallProvider, { children: /* @__PURE__ */ import_jsx_runtime.jsx(AppShell, {}) }) }) }) }) });
+	return /* @__PURE__ */ import_jsx_runtime.jsx(ErrorBoundary, { children: /* @__PURE__ */ import_jsx_runtime.jsx(LocalAppProvider, { children: /* @__PURE__ */ import_jsx_runtime.jsx(PlatformProvider, { children: /* @__PURE__ */ import_jsx_runtime.jsx(UserDirectoryProvider, { children: /* @__PURE__ */ import_jsx_runtime.jsx(ScreenshotProtectionProvider, { children: /* @__PURE__ */ import_jsx_runtime.jsx(CallProvider, { children: /* @__PURE__ */ import_jsx_runtime.jsx(AppShell, {}) }) }) }) }) }) });
 }
 // src/main.tsx
 if (typeof document !== "undefined") {

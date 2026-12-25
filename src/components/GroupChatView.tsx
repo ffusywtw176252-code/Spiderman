@@ -13,6 +13,7 @@ import {
   Mic,
   MoreVertical,
   Send,
+  Shield,
   Square,
   Trash2,
   X,
@@ -35,6 +36,8 @@ import {
   subscribeGroupMessages,
   subscribeMyJoinRequest,
 } from '../lib/groupsDb.ts';
+import { useScreenshotProtectionLock } from '../contexts/ScreenshotProtectionContext.tsx';
+import { PROTECTED_CONTENT_CLASS } from '../lib/screenshotProtection.ts';
 import { hideMessageForMe, subscribeHiddenMessages } from '../lib/realtimeDb.ts';
 import type {
   GroupJoinRequestRecord,
@@ -60,7 +63,10 @@ interface GroupChatViewProps {
   onOpenProfile?: (uid: string) => void;
 }
 
-const GroupMediaImage: React.FC<{ msg: GroupMessageRecord }> = ({ msg }) => {
+const GroupMediaImage: React.FC<{ msg: GroupMessageRecord; protectedContent?: boolean }> = ({
+  msg,
+  protectedContent = false,
+}) => {
   const [url, setUrl] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -97,8 +103,19 @@ const GroupMediaImage: React.FC<{ msg: GroupMessageRecord }> = ({ msg }) => {
     );
   }
   return (
-    <div className="rounded-xl overflow-hidden -mx-1 -mt-0.5">
-      <img src={url} alt="Shared group photo" className="w-full max-h-72 object-cover" />
+    <div
+      className={`rounded-xl overflow-hidden -mx-1 -mt-0.5 ${
+        protectedContent ? PROTECTED_CONTENT_CLASS : ''
+      }`}
+      onContextMenu={protectedContent ? (e) => e.preventDefault() : undefined}
+      onDragStart={protectedContent ? (e) => e.preventDefault() : undefined}
+    >
+      <img
+        src={url}
+        alt="Shared group photo"
+        draggable={!protectedContent}
+        className="w-full max-h-72 object-cover"
+      />
     </div>
   );
 };
@@ -503,6 +520,12 @@ export const GroupChatView: React.FC<GroupChatViewProps> = ({
   };
 
   const visibleMessages = messages.filter((m) => !hiddenIds.has(m.id));
+  const hasProtectedSender =
+    isMember &&
+    visibleMessages.some(
+      (m) => m.senderId !== myUid && Boolean(usersById[m.senderId]?.screenshotProtection),
+    );
+  useScreenshotProtectionLock(`group:${groupId}`, hasProtectedSender);
   const canSend =
     !sending &&
     !isRecording &&
@@ -642,6 +665,13 @@ export const GroupChatView: React.FC<GroupChatViewProps> = ({
               </div>
             )}
 
+            {hasProtectedSender && (
+              <div className="mx-auto w-fit inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-neutral-800 bg-neutral-950 text-[11px] text-neutral-400">
+                <Shield className="w-3 h-3 text-neutral-500 shrink-0" />
+                <span>Screenshot protection active for protected members</span>
+              </div>
+            )}
+
             {visibleMessages.length === 0 ? (
               <p className="py-10 text-center text-xs text-neutral-500">
                 No messages yet. Say hello to the group.
@@ -651,6 +681,7 @@ export const GroupChatView: React.FC<GroupChatViewProps> = ({
                 const isMine = msg.senderId === myUid;
                 const isDeleted = Boolean(msg.deletedForEveryone);
                 const senderProfile = usersById[msg.senderId];
+                const isProtectedMsg = !isMine && Boolean(senderProfile?.screenshotProtection);
                 const senderName = senderProfile?.displayName || msg.senderName || 'Member';
                 const senderPhoto = senderProfile?.photoURL || msg.senderPhotoURL || null;
 
@@ -702,7 +733,11 @@ export const GroupChatView: React.FC<GroupChatViewProps> = ({
                           longPressTimerRef.current = null;
                         }
                       }}
-                      className={`max-w-[80%] sm:max-w-[72%] rounded-2xl px-3.5 py-2.5 space-y-1.5 select-text ${
+                      onContextMenu={isProtectedMsg ? (e) => e.preventDefault() : undefined}
+                      onDragStart={isProtectedMsg ? (e) => e.preventDefault() : undefined}
+                      className={`max-w-[80%] sm:max-w-[72%] rounded-2xl px-3.5 py-2.5 space-y-1.5 ${
+                        isProtectedMsg ? PROTECTED_CONTENT_CLASS : 'select-text'
+                      } ${
                         isDeleted
                           ? 'bg-neutral-950 border border-neutral-900 text-neutral-500 italic'
                           : isMine
@@ -738,7 +773,9 @@ export const GroupChatView: React.FC<GroupChatViewProps> = ({
                         </div>
                       ) : (
                         <>
-                          {msg.type === 'photo' && msg.hasMedia && <GroupMediaImage msg={msg} />}
+                          {msg.type === 'photo' && msg.hasMedia && (
+                            <GroupMediaImage msg={msg} protectedContent={isProtectedMsg} />
+                          )}
                           {msg.type === 'voice' && msg.hasMedia && (
                             <GroupMediaVoice msg={msg} inverted={isMine} />
                           )}

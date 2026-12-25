@@ -6,12 +6,15 @@ import {
   MicOff,
   Phone,
   PhoneOff,
-  ShieldCheck,
+  Volume1,
+  Volume2,
   X,
 } from 'lucide-react';
 import { Avatar } from './Avatar.tsx';
 import { useCall } from '../contexts/CallContext.tsx';
 import { useLiveUser } from '../contexts/UserDirectoryContext.tsx';
+import { useScreenshotProtectionLock } from '../contexts/ScreenshotProtectionContext.tsx';
+import { PROTECTED_CONTENT_CLASS } from '../lib/screenshotProtection.ts';
 
 function formatCallDuration(totalSec: number): string {
   const mins = Math.floor(totalSec / 60);
@@ -26,9 +29,14 @@ export const AudioCallOverlay: React.FC = () => {
     rejectIncomingCall,
     endActiveCall,
     toggleMute,
+    toggleSpeaker,
     dismissCallOverlay,
   } = useCall();
   const { user: peerUser } = useLiveUser(callState?.peerUid || null);
+  const isProtectedPeer = Boolean(
+    callState && callState.phase !== 'idle' && peerUser?.screenshotProtection,
+  );
+  useScreenshotProtectionLock(callState?.callId ? `call:${callState.callId}` : '', isProtectedPeer);
 
   if (!callState || callState.phase === 'idle') return null;
 
@@ -53,15 +61,14 @@ export const AudioCallOverlay: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-label={`Audio call with ${displayName}`}
-      className="fixed inset-0 z-[70] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-between px-6 py-10 sm:py-14 text-white"
+      className={`fixed inset-0 z-[70] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-between px-6 py-10 sm:py-14 text-white ${
+        isProtectedPeer ? PROTECTED_CONTENT_CLASS : ''
+      }`}
+      onContextMenu={isProtectedPeer ? (e) => e.preventDefault() : undefined}
+      onDragStart={isProtectedPeer ? (e) => e.preventDefault() : undefined}
     >
       {/* Top Bar */}
-      <div className="w-full max-w-sm flex items-center justify-between">
-        <div className="inline-flex items-center gap-1.5 text-[11px] font-medium text-neutral-400">
-          <ShieldCheck className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-          <span>Direct P2P Audio</span>
-        </div>
-
+      <div className="w-full max-w-sm flex items-center justify-end min-h-[40px]">
         {(isEnded || isError) && (
           <button
             type="button"
@@ -119,9 +126,14 @@ export const AudioCallOverlay: React.FC = () => {
               <div className="text-2xl font-mono font-medium tracking-wider text-white tabular-nums">
                 {formatCallDuration(callState.durationSec)}
               </div>
-              {callState.isMuted && (
-                <span className="text-[11px] text-amber-300">Microphone muted</span>
-              )}
+              <div className="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 min-h-[16px]">
+                {callState.isMuted && (
+                  <span className="text-[11px] text-amber-300">Microphone muted</span>
+                )}
+                {callState.isSpeakerOn && (
+                  <span className="text-[11px] text-emerald-300">Speaker On</span>
+                )}
+              </div>
             </>
           ) : isConnecting ? (
             <div className="inline-flex items-center gap-2 text-sm text-neutral-300">
@@ -167,74 +179,113 @@ export const AudioCallOverlay: React.FC = () => {
       </div>
 
       {/* Bottom Controls */}
-      <div className="w-full max-w-sm flex items-center justify-center gap-6 pb-[env(safe-area-inset-bottom)]">
-        {callState.phase === 'incoming' ? (
-          <>
-            <div className="flex flex-col items-center gap-2">
-              <button
-                type="button"
-                onClick={() => void rejectIncomingCall()}
-                aria-label="Reject call"
-                className="w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 active:scale-95 flex items-center justify-center text-white shadow-lg shadow-rose-950/50 transition-all"
-              >
-                <PhoneOff className="w-6 h-6" />
-              </button>
-              <span className="text-xs text-neutral-400">Reject</span>
-            </div>
-
-            <div className="flex flex-col items-center gap-2">
-              <button
-                type="button"
-                onClick={() => void acceptIncomingCall()}
-                aria-label="Accept call"
-                className="w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 flex items-center justify-center text-black shadow-lg shadow-emerald-950/50 transition-all"
-              >
-                <Phone className="w-6 h-6" />
-              </button>
-              <span className="text-xs text-neutral-300">Accept</span>
-            </div>
-          </>
-        ) : isEnded || isError ? (
-          <button
-            type="button"
-            onClick={dismissCallOverlay}
-            className="min-h-[46px] px-8 py-2.5 rounded-full bg-white text-black text-sm font-semibold hover:bg-neutral-200 transition-colors"
+      <div className="w-full max-w-sm flex flex-col items-center gap-4 pb-[env(safe-area-inset-bottom)]">
+        {callState.speakerNotice && !isEnded && !isError && callState.phase !== 'incoming' && (
+          <p
+            role="status"
+            className="w-full max-w-xs text-center text-xs text-amber-200 bg-neutral-950 border border-amber-500/30 rounded-xl px-3.5 py-2.5 leading-relaxed"
           >
-            Close
-          </button>
-        ) : (
-          <>
-            <div className="flex flex-col items-center gap-2">
-              <button
-                type="button"
-                onClick={toggleMute}
-                aria-label={callState.isMuted ? 'Unmute microphone' : 'Mute microphone'}
-                className={`w-14 h-14 rounded-full border flex items-center justify-center active:scale-95 transition-all ${
-                  callState.isMuted
-                    ? 'bg-white text-black border-white'
-                    : 'bg-neutral-900 text-white border-neutral-700 hover:bg-neutral-800'
-                }`}
-              >
-                {callState.isMuted ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
-              </button>
-              <span className="text-xs text-neutral-400">
-                {callState.isMuted ? 'Unmute' : 'Mute'}
-              </span>
-            </div>
-
-            <div className="flex flex-col items-center gap-2">
-              <button
-                type="button"
-                onClick={() => void endActiveCall()}
-                aria-label="End call"
-                className="w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 active:scale-95 flex items-center justify-center text-white shadow-lg shadow-rose-950/50 transition-all"
-              >
-                <PhoneOff className="w-6 h-6" />
-              </button>
-              <span className="text-xs text-neutral-400">End Call</span>
-            </div>
-          </>
+            {callState.speakerNotice}
+          </p>
         )}
+
+        <div className="w-full flex items-center justify-center gap-5 sm:gap-7">
+          {callState.phase === 'incoming' ? (
+            <>
+              <div className="flex flex-col items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void rejectIncomingCall()}
+                  aria-label="Reject call"
+                  className="w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 active:scale-95 flex items-center justify-center text-white shadow-lg shadow-rose-950/50 transition-all duration-200"
+                >
+                  <PhoneOff className="w-6 h-6" />
+                </button>
+                <span className="text-xs text-neutral-400">Reject</span>
+              </div>
+
+              <div className="flex flex-col items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void acceptIncomingCall()}
+                  aria-label="Accept call"
+                  className="w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 flex items-center justify-center text-black shadow-lg shadow-emerald-950/50 transition-all duration-200"
+                >
+                  <Phone className="w-6 h-6" />
+                </button>
+                <span className="text-xs text-neutral-300">Accept</span>
+              </div>
+            </>
+          ) : isEnded || isError ? (
+            <button
+              type="button"
+              onClick={dismissCallOverlay}
+              className="min-h-[46px] px-8 py-2.5 rounded-full bg-white text-black text-sm font-semibold hover:bg-neutral-200 transition-colors"
+            >
+              Close
+            </button>
+          ) : (
+            <>
+              <div className="flex flex-col items-center gap-2 w-20">
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  aria-pressed={callState.isMuted}
+                  aria-label={callState.isMuted ? 'Unmute microphone' : 'Mute microphone'}
+                  className={`w-15 h-15 sm:w-16 sm:h-16 rounded-full border flex items-center justify-center active:scale-95 transition-all duration-200 ${
+                    callState.isMuted
+                      ? 'bg-white text-black border-white shadow-lg shadow-white/10'
+                      : 'bg-neutral-900 text-white border-neutral-700 hover:bg-neutral-800'
+                  }`}
+                >
+                  {callState.isMuted ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
+                </button>
+                <span className={`text-xs ${callState.isMuted ? 'text-white font-medium' : 'text-neutral-400'}`}>
+                  {callState.isMuted ? 'Unmute' : 'Mute'}
+                </span>
+              </div>
+
+              <div className="flex flex-col items-center gap-2 w-20">
+                <button
+                  type="button"
+                  onClick={() => void toggleSpeaker()}
+                  aria-pressed={callState.isSpeakerOn}
+                  aria-label={callState.isSpeakerOn ? 'Turn speaker off' : 'Turn speaker on'}
+                  className={`w-15 h-15 sm:w-16 sm:h-16 rounded-full border flex items-center justify-center active:scale-95 transition-all duration-200 ${
+                    callState.isSpeakerOn
+                      ? 'bg-white text-black border-white shadow-lg shadow-white/10'
+                      : 'bg-neutral-900 text-white border-neutral-700 hover:bg-neutral-800'
+                  }`}
+                >
+                  {callState.isSpeakerOn ? (
+                    <Volume2 className="w-6 h-6" />
+                  ) : (
+                    <Volume1 className="w-6 h-6" />
+                  )}
+                </button>
+                <span
+                  className={`text-xs whitespace-nowrap ${
+                    callState.isSpeakerOn ? 'text-white font-medium' : 'text-neutral-400'
+                  }`}
+                >
+                  {callState.isSpeakerOn ? 'Speaker On' : 'Speaker Off'}
+                </span>
+              </div>
+
+              <div className="flex flex-col items-center gap-2 w-20">
+                <button
+                  type="button"
+                  onClick={() => void endActiveCall()}
+                  aria-label="End call"
+                  className="w-15 h-15 sm:w-16 sm:h-16 rounded-full bg-rose-600 hover:bg-rose-500 active:scale-95 flex items-center justify-center text-white shadow-lg shadow-rose-950/50 transition-all duration-200"
+                >
+                  <PhoneOff className="w-6 h-6" />
+                </button>
+                <span className="text-xs text-neutral-400 whitespace-nowrap">End Call</span>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );

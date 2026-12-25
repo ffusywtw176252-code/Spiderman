@@ -41,6 +41,7 @@ import { useLocalApp } from '../contexts/LocalAppContext.tsx';
 import { usePlatform } from '../contexts/PlatformContext.tsx';
 import { usePWA } from '../contexts/PWAContext.tsx';
 import { useLiveUser, useUserDirectory } from '../contexts/UserDirectoryContext.tsx';
+import { useScreenshotProtection } from '../contexts/ScreenshotProtectionContext.tsx';
 import { getMediaObjectUrl, saveMediaBlob } from '../lib/localDb.ts';
 import { fetchMusicStatus, getProviderDisplayName } from '../lib/musicApi.ts';
 import { markNotificationRead } from '../lib/platformDb.ts';
@@ -56,6 +57,7 @@ import {
   updateRealtimeUserAllowFriendRequests,
   updateRealtimeUserPostPrivacy,
   updateRealtimeUserProfileVisibility,
+  updateRealtimeUserScreenshotProtection,
   uploadUserAvatar,
   uploadUserCover,
 } from '../lib/realtimeDb.ts';
@@ -156,6 +158,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   const { isSuperAdmin, getBadge, notifications, unreadNotifCount } = usePlatform();
   const { setLocalAvatarOverride } = useUserDirectory();
+  const { isNativeAndroid } = useScreenshotProtection();
   const { user: liveSelfUser } = useLiveUser(authUser?.uid);
   const [activeSection, setActiveSection] = useState<SettingsSection>('menu');
   const [musicStatus, setMusicStatus] = useState<MusicConfigStatus | null>(null);
@@ -227,6 +230,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
 
   // Privacy / Notifications feedback
   const [toggleNotice, setToggleNotice] = useState<string | null>(null);
+  const [screenshotSaving, setScreenshotSaving] = useState(false);
+  const [screenshotError, setScreenshotError] = useState<string | null>(null);
 
   // Modals
   const [showRealInstall, setShowRealInstall] = useState(false);
@@ -584,6 +589,30 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     setToggleNotice(
       `Default post privacy set to ${getPostPrivacyLabel(nextPrivacy)}. Existing posts keep their original privacy.`,
     );
+  };
+
+  const handleToggleScreenshotProtection = async () => {
+    setScreenshotError(null);
+    setToggleNotice(null);
+    if (!authUser || !isRealtimeDbConfigured()) {
+      setScreenshotError('Please sign in to save Screenshot Protection to your account.');
+      return;
+    }
+    const nextVal = !Boolean(settings.screenshotProtection);
+    setScreenshotSaving(true);
+    try {
+      await updateRealtimeUserScreenshotProtection(authUser.uid, nextVal);
+      await saveSettings({ screenshotProtection: nextVal });
+      setToggleNotice(
+        nextVal
+          ? 'Screenshot Protection is ON. Other viewers will have protection enabled on your profile, photos, posts, and messages.'
+          : 'Screenshot Protection is OFF.',
+      );
+    } catch (err) {
+      setScreenshotError(extractErrorMessage(err));
+    } finally {
+      setScreenshotSaving(false);
+    }
   };
 
   const handleConfirmReset = async () => {
@@ -1648,9 +1677,76 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
             </section>
 
+            {/* Screenshot Protection */}
+            <section className="border border-neutral-900 rounded-xl overflow-hidden bg-neutral-950 p-4 space-y-3">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3 min-w-0">
+                  <span className="mt-0.5 text-neutral-300 shrink-0">
+                    <ShieldCheck className="w-4 h-4" />
+                  </span>
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h2 className="text-sm font-semibold text-white">Screenshot Protection</h2>
+                      <span
+                        className={`text-[10px] font-medium px-1.5 py-0.5 rounded border ${
+                          settings.screenshotProtection
+                            ? 'border-emerald-500/40 bg-emerald-950/40 text-emerald-300'
+                            : 'border-neutral-800 bg-black text-neutral-500'
+                        }`}
+                      >
+                        {settings.screenshotProtection ? 'ON' : 'OFF'}
+                      </span>
+                    </div>
+                    <p className="text-xs text-neutral-400 leading-relaxed">
+                      When enabled, other users viewing your profile, profile photo, cover photo, posts, photos, messages, or audio calls trigger screenshot and screen-recording protection where supported. Your own view stays unaffected.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={Boolean(settings.screenshotProtection)}
+                  aria-label="Toggle Screenshot Protection"
+                  disabled={screenshotSaving}
+                  onClick={() => void handleToggleScreenshotProtection()}
+                  className={`mt-0.5 w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 disabled:opacity-50 ${
+                    settings.screenshotProtection ? 'bg-white' : 'bg-neutral-800'
+                  }`}
+                >
+                  <span
+                    className={`block w-5 h-5 rounded-full transition-transform ${
+                      settings.screenshotProtection
+                        ? 'translate-x-5 bg-black'
+                        : 'translate-x-0 bg-neutral-400'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              <div className="rounded-lg border border-neutral-900 bg-black px-3 py-2.5 text-[11px] text-neutral-500 leading-relaxed space-y-1">
+                <p>
+                  {isNativeAndroid
+                    ? 'Android app detected: OS-level screenshot and screen-recording blocking activates automatically when another user views protected content.'
+                    : 'Android APK blocks OS screenshots and screen recordings natively. Web browsers and PWAs cannot fully prevent OS-level screenshots, so only basic save/copy deterrents apply in browsers.'}
+                </p>
+                <p>
+                  No software can prevent another camera or device from photographing the screen.
+                </p>
+              </div>
+
+              {screenshotError && (
+                <p
+                  role="alert"
+                  className="text-xs text-rose-300 bg-rose-950/30 border border-rose-500/30 rounded-lg px-3 py-2"
+                >
+                  {screenshotError}
+                </p>
+              )}
+            </section>
+
             {toggleNotice && (
               <p className="text-xs text-emerald-300 flex items-center gap-1.5 px-1">
-                <Check className="w-3.5 h-3.5" />
+                <Check className="w-3.5 h-3.5 shrink-0" />
                 <span>{toggleNotice}</span>
               </p>
             )}

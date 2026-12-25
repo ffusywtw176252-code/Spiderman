@@ -225,6 +225,12 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
         ) {
           patch.allowFriendRequests = remote.allowFriendRequests;
         }
+        if (
+          typeof remote.screenshotProtection === 'boolean' &&
+          Boolean(settings?.screenshotProtection) !== remote.screenshotProtection
+        ) {
+          patch.screenshotProtection = remote.screenshotProtection;
+        }
         if (Object.keys(patch).length === 0) return;
         const updated = await updateSettings(patch);
         if (!cancelled) {

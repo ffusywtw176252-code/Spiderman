@@ -20,6 +20,7 @@ import {
   Plus,
   RotateCw,
   Send,
+  Shield,
   Square,
   Trash2,
   Users,
@@ -35,6 +36,9 @@ import { MessageContextMenu } from './MessageContextMenu.tsx';
 import { VoiceAudioPlayer } from './VoiceAudioPlayer.tsx';
 import { useLocalApp } from '../contexts/LocalAppContext.tsx';
 import { useCall } from '../contexts/CallContext.tsx';
+import { useLiveUser } from '../contexts/UserDirectoryContext.tsx';
+import { useScreenshotProtectionLock } from '../contexts/ScreenshotProtectionContext.tsx';
+import { PROTECTED_CONTENT_CLASS } from '../lib/screenshotProtection.ts';
 import { subscribeUpdates } from '../lib/backgroundSync.ts';
 import {
   sendGroupMessage,
@@ -1095,6 +1099,16 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
         })()
     : null;
 
+  const peerUidForProtection =
+    activeConvId && liveActivePeer?.isRealtime ? liveActivePeer.id : null;
+  const { user: liveChatPeer } = useLiveUser(peerUidForProtection);
+  const isProtectedChat = Boolean(
+    peerUidForProtection &&
+      peerUidForProtection !== authUser?.uid &&
+      (liveChatPeer?.screenshotProtection ?? rtUsersById[peerUidForProtection]?.screenshotProtection),
+  );
+  useScreenshotProtectionLock(activeConvId ? `chat:${activeConvId}` : '', isProtectedChat);
+
   const visibleMessages = messages.filter((m) => !hiddenIds.has(m.id));
   const joinedGroupIds = new Set(userGroups.map((g) => g.groupId));
   const discoverableGroups = publicGroups.filter((g) => !joinedGroupIds.has(g.id));
@@ -1473,7 +1487,20 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
             </div>
 
             {/* Messages Feed */}
-            <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 sm:px-4 py-4 space-y-3 w-full">
+            <div
+              className={`flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 sm:px-4 py-4 space-y-3 w-full ${
+                isProtectedChat ? PROTECTED_CONTENT_CLASS : ''
+              }`}
+              onContextMenu={isProtectedChat ? (e) => e.preventDefault() : undefined}
+              onDragStart={isProtectedChat ? (e) => e.preventDefault() : undefined}
+            >
+              {isProtectedChat && (
+                <div className="mx-auto w-fit inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-neutral-800 bg-neutral-950 text-[11px] text-neutral-400">
+                  <Shield className="w-3 h-3 text-neutral-500 shrink-0" />
+                  <span>Screenshot protection is active for this chat</span>
+                </div>
+              )}
+
               {copyToast && (
                 <div className="sticky top-0 z-10 mx-auto w-fit px-3 py-1 rounded-full bg-neutral-800 text-[11px] text-white">
                   {copyToast}

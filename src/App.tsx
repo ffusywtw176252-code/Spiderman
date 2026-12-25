@@ -4,6 +4,7 @@ import brandMarkImg from './assets/images/spiderman_brand_mark_1797947431196.jpg
 import { LocalAppProvider, useLocalApp } from './contexts/LocalAppContext.tsx';
 import { PlatformProvider, usePlatform } from './contexts/PlatformContext.tsx';
 import { UserDirectoryProvider } from './contexts/UserDirectoryContext.tsx';
+import { ScreenshotProtectionProvider } from './contexts/ScreenshotProtectionContext.tsx';
 import { CallProvider } from './contexts/CallContext.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
 import { AudioCallOverlay } from './components/AudioCallOverlay.tsx';
@@ -306,9 +307,11 @@ export default function App() {
       <LocalAppProvider>
         <PlatformProvider>
           <UserDirectoryProvider>
-            <CallProvider>
-              <AppShell />
-            </CallProvider>
+            <ScreenshotProtectionProvider>
+              <CallProvider>
+                <AppShell />
+              </CallProvider>
+            </ScreenshotProtectionProvider>
           </UserDirectoryProvider>
         </PlatformProvider>
       </LocalAppProvider>

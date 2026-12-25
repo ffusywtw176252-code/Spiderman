@@ -62,6 +62,8 @@ export interface ActiveCallUiState {
   statusLabel: string;
   errorMessage: string | null;
   isMuted: boolean;
+  isSpeakerOn: boolean;
+  speakerNotice: string | null;
   durationSec: number;
   isDirectVerified: boolean;
   remoteSpeaking: boolean;
@@ -75,6 +77,7 @@ interface CallContextValue {
   rejectIncomingCall: () => Promise<void>;
   endActiveCall: () => Promise<void>;
   toggleMute: () => void;
+  toggleSpeaker: () => Promise<void>;
   dismissCallOverlay: () => void;
 }
 
@@ -86,6 +89,7 @@ const CallContext = createContext<CallContextValue>({
   rejectIncomingCall: async () => {},
   endActiveCall: async () => {},
   toggleMute: () => {},
+  toggleSpeaker: async () => {},
   dismissCallOverlay: () => {},
 });
 
@@ -118,6 +122,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const durationTimerRef = useRef<number | null>(null);
   const heartbeatTimerRef = useRef<number | null>(null);
   const autoDismissTimerRef = useRef<number | null>(null);
+  const speakerNoticeTimerRef = useRef<number | null>(null);
+  const speakerOnRef = useRef(false);
   const addedCandidateKeysRef = useRef<Set<string>>(new Set());
   const queuedCandidatesRef = useRef<RTCIceCandidateInit[]>([]);
   const remoteDescSetRef = useRef(false);
@@ -152,6 +158,10 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (autoDismissTimerRef.current !== null) {
       window.clearTimeout(autoDismissTimerRef.current);
       autoDismissTimerRef.current = null;
+    }
+    if (speakerNoticeTimerRef.current !== null) {
+      window.clearTimeout(speakerNoticeTimerRef.current);
+      speakerNoticeTimerRef.current = null;
     }
   }, []);
 
@@ -196,10 +206,17 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         remoteAudioRef.current.pause();
         remoteAudioRef.current.srcObject = null;
+        const sinkAudio = remoteAudioRef.current as HTMLAudioElement & {
+          setSinkId?: (sinkId: string) => Promise<void>;
+        };
+        if (speakerOnRef.current && typeof sinkAudio.setSinkId === 'function') {
+          void sinkAudio.setSinkId('').catch(() => {});
+        }
       } catch {
         // Ignore audio element reset errors
       }
     }
+    speakerOnRef.current = false;
     remoteStreamRef.current = null;
 
     addedCandidateKeysRef.current.clear();
@@ -512,6 +529,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
         statusLabel: 'Incoming audio call…',
         errorMessage: null,
         isMuted: false,
+        isSpeakerOn: false,
+        speakerNotice: null,
         durationSec: 0,
         isDirectVerified: false,
         remoteSpeaking: false,
@@ -568,6 +587,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
           statusLabel: 'Unavailable',
           errorMessage: 'Please sign in to place audio calls.',
           isMuted: false,
+          isSpeakerOn: false,
+          speakerNotice: null,
           durationSec: 0,
           isDirectVerified: false,
           remoteSpeaking: false,
@@ -607,6 +628,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
         statusLabel: 'Calling…',
         errorMessage: null,
         isMuted: false,
+        isSpeakerOn: false,
+        speakerNotice: null,
         durationSec: 0,
         isDirectVerified: false,
         remoteSpeaking: false,
@@ -636,6 +659,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
             statusLabel: 'User is busy on another call',
             errorMessage: null,
             isMuted: false,
+            isSpeakerOn: false,
+            speakerNotice: null,
             durationSec: 0,
             isDirectVerified: false,
             remoteSpeaking: false,
@@ -800,6 +825,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
           statusLabel: 'Call could not start',
           errorMessage: message,
           isMuted: false,
+          isSpeakerOn: false,
+          speakerNotice: null,
           durationSec: 0,
           isDirectVerified: false,
           remoteSpeaking: false,
@@ -973,6 +1000,104 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCallState((prev) => (prev ? { ...prev, isMuted: nextMuted } : null));
   }, []);
 
+  const showSpeakerNotice = useCallback((message: string) => {
+    if (speakerNoticeTimerRef.current !== null) {
+      window.clearTimeout(speakerNoticeTimerRef.current);
+    }
+    setCallState((prev) => (prev ? { ...prev, speakerNotice: message } : null));
+    speakerNoticeTimerRef.current = window.setTimeout(() => {
+      setCallState((prev) => (prev ? { ...prev, speakerNotice: null } : null));
+      speakerNoticeTimerRef.current = null;
+    }, 4500);
+  }, []);
+
+  const toggleSpeaker = useCallback(async () => {
+    const audioEl = remoteAudioRef.current as
+      | (HTMLAudioElement & {
+          setSinkId?: (sinkId: string) => Promise<void>;
+        })
+      | null;
+
+    if (!audioEl || typeof audioEl.setSinkId !== 'function') {
+      showSpeakerNotice(
+        'Speaker switching isn’t supported in this browser. Use your device’s audio output control instead.',
+      );
+      return;
+    }
+
+    const nextSpeakerOn = !speakerOnRef.current;
+    let devices: MediaDeviceInfo[] = [];
+    try {
+      if (navigator.mediaDevices && typeof navigator.mediaDevices.enumerateDevices === 'function') {
+        const all = await navigator.mediaDevices.enumerateDevices();
+        devices = all.filter((d) => d.kind === 'audiooutput');
+      }
+    } catch {
+      devices = [];
+    }
+
+    try {
+      if (nextSpeakerOn) {
+        const labeledOutputs = devices.filter((d) => d.label.trim().length > 0);
+        if (labeledOutputs.length === 0) {
+          showSpeakerNotice(
+            'Speaker switching isn’t available on this device right now. Use your phone’s speaker control if needed.',
+          );
+          return;
+        }
+
+        const speakerDevice =
+          labeledOutputs.find(
+            (d) =>
+              /speaker|loudspeaker|built-in/i.test(d.label) &&
+              !/earpiece|handset|receiver|headphone|headset|bluetooth|airpod|communications/i.test(
+                d.label,
+              ),
+          ) ||
+          labeledOutputs.find(
+            (d) =>
+              d.deviceId !== 'default' &&
+              d.deviceId !== 'communications' &&
+              !/earpiece|handset|receiver|headphone|headset|bluetooth|airpod/i.test(d.label),
+          );
+
+        if (!speakerDevice) {
+          showSpeakerNotice(
+            'No separate loudspeaker output was found on this device. Use your device’s audio control instead.',
+          );
+          return;
+        }
+
+        await audioEl.setSinkId(speakerDevice.deviceId);
+        speakerOnRef.current = true;
+      } else {
+        const earpieceDevice = devices.find((d) =>
+          /earpiece|handset|receiver/i.test(d.label),
+        );
+        await audioEl.setSinkId(earpieceDevice?.deviceId || '');
+        speakerOnRef.current = false;
+      }
+
+      // Ensure remote audio remains unmuted and playing after switching output
+      audioEl.muted = false;
+      if (remoteStreamRef.current && audioEl.paused) {
+        await audioEl.play().catch(() => {});
+      }
+
+      if (speakerNoticeTimerRef.current !== null) {
+        window.clearTimeout(speakerNoticeTimerRef.current);
+        speakerNoticeTimerRef.current = null;
+      }
+      setCallState((prev) =>
+        prev ? { ...prev, isSpeakerOn: speakerOnRef.current, speakerNotice: null } : null,
+      );
+    } catch {
+      showSpeakerNotice(
+        'Could not switch audio output on this device. Use your device’s audio controls instead.',
+      );
+    }
+  }, [showSpeakerNotice]);
+
   const dismissCallOverlay = useCallback(() => {
     if (autoDismissTimerRef.current !== null) {
       window.clearTimeout(autoDismissTimerRef.current);
@@ -1000,6 +1125,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       rejectIncomingCall,
       endActiveCall,
       toggleMute,
+      toggleSpeaker,
       dismissCallOverlay,
     }),
     [
@@ -1011,6 +1137,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       rejectIncomingCall,
       startAudioCall,
       toggleMute,
+      toggleSpeaker,
     ],
   );
 

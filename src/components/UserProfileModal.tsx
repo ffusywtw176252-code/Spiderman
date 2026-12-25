@@ -8,6 +8,7 @@ import {
   Lock,
   MapPin,
   MessageCircle,
+  Shield,
   UserCheck,
   UserMinus,
   UserPlus,
@@ -23,6 +24,8 @@ import { UserBadges } from './UserBadges.tsx';
 import { useLocalApp } from '../contexts/LocalAppContext.tsx';
 import { usePlatform } from '../contexts/PlatformContext.tsx';
 import { useLiveUser, useUserDirectory } from '../contexts/UserDirectoryContext.tsx';
+import { useScreenshotProtectionLock } from '../contexts/ScreenshotProtectionContext.tsx';
+import { PROTECTED_CONTENT_CLASS } from '../lib/screenshotProtection.ts';
 import { getProfileThemeMeta, isBadgePremiumActive } from '../lib/adminConfig.ts';
 import {
   getProfile,
@@ -210,6 +213,8 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
   }, [useRealtimeMode, authUser?.uid, targetId, isSelf]);
 
   const effectiveVisibility: ProfileVisibility = rtUser?.profileVisibility || 'public';
+  const isProtectedProfile = !isSelf && Boolean(rtUser?.screenshotProtection);
+  useScreenshotProtectionLock(`profile:${targetId}`, isProtectedProfile);
   const canViewProtectedProfile = useMemo(() => {
     if (isSelf || isSuperAdmin) return true;
     if (effectiveVisibility === 'public') return true;
@@ -740,12 +745,17 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
         ) : (
           <div className="flex-1">
             <div
-              className={`h-36 sm:h-44 bg-gradient-to-b ${themeMeta.headerAccentClass} border-b border-neutral-900 overflow-hidden`}
+              className={`h-36 sm:h-44 bg-gradient-to-b ${themeMeta.headerAccentClass} border-b border-neutral-900 overflow-hidden ${
+                isProtectedProfile ? PROTECTED_CONTENT_CLASS : ''
+              }`}
+              onContextMenu={isProtectedProfile ? (e) => e.preventDefault() : undefined}
+              onDragStart={isProtectedProfile ? (e) => e.preventDefault() : undefined}
             >
               {canViewProtectedProfile && coverUrl ? (
                 <img
                   src={coverUrl}
                   alt="Cover"
+                  draggable={!isProtectedProfile}
                   className="w-full h-full object-cover opacity-90"
                 />
               ) : (
@@ -760,14 +770,20 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
 
             <div className="px-5 pb-5 space-y-3 border-b border-neutral-900">
               <div className="-mt-10 flex items-end justify-between gap-3 flex-wrap">
-                <Avatar
-                  userId={targetId}
-                  mediaId={isSelf ? currentProfile.avatarMediaId : profile?.avatarMediaId}
-                  remoteUrl={isSelf ? currentProfile.avatarRemoteUrl : profile?.avatarRemoteUrl || null}
-                  name={displayName}
-                  size="xl"
-                  className={`border-4 border-black ${targetPremiumActive ? `ring-2 ${themeMeta.ringClass}` : ''}`}
-                />
+                <div
+                  className={isProtectedProfile ? PROTECTED_CONTENT_CLASS : undefined}
+                  onContextMenu={isProtectedProfile ? (e) => e.preventDefault() : undefined}
+                  onDragStart={isProtectedProfile ? (e) => e.preventDefault() : undefined}
+                >
+                  <Avatar
+                    userId={targetId}
+                    mediaId={isSelf ? currentProfile.avatarMediaId : profile?.avatarMediaId}
+                    remoteUrl={isSelf ? currentProfile.avatarRemoteUrl : profile?.avatarRemoteUrl || null}
+                    name={displayName}
+                    size="xl"
+                    className={`border-4 border-black ${targetPremiumActive ? `ring-2 ${themeMeta.ringClass}` : ''}`}
+                  />
+                </div>
                 {renderFriendshipActions()}
               </div>
 
@@ -806,6 +822,13 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   </button>
                 )}
               </div>
+
+              {isProtectedProfile && (
+                <p className="inline-flex items-center gap-1.5 text-[11px] text-neutral-400">
+                  <Shield className="w-3.5 h-3.5 text-neutral-500 shrink-0" />
+                  <span>Screenshot protection is enabled for this profile.</span>
+                </p>
+              )}
 
               {!canViewProtectedProfile ? (
                 <div className="flex items-start gap-2.5 rounded-xl border border-neutral-800 bg-neutral-950 px-3.5 py-3 text-xs text-neutral-400">

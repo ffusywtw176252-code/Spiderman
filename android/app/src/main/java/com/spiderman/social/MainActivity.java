@@ -9,6 +9,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(ScreenshotProtectionPlugin.class);
         super.onCreate(savedInstanceState);
         if (this.bridge != null) {
             WebView webView = this.bridge.getWebView();
