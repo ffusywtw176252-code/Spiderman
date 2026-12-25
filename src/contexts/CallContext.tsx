@@ -40,7 +40,9 @@ import {
   writeIncomingCall,
 } from '../lib/audioCall.ts';
 import {
+  ANDROID_PWA_AUDIO_ROUTE_NOTICE,
   endNativeCallAudioSession,
+  isAndroidWebWithoutNativeAudioRouting,
   isNativeAndroidAudioRoutingSupported,
   setNativeSpeakerEnabled,
   startNativeCallAudioSession,
@@ -75,6 +77,7 @@ export interface ActiveCallUiState {
   audioRouteType: AudioRouteType;
   audioRouteLabel: string;
   speakerNotice: string | null;
+  audioRoutingLimited: boolean;
   durationSec: number;
   isDirectVerified: boolean;
   remoteSpeaking: boolean;
@@ -108,6 +111,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const { authUser } = useLocalApp();
   const { ensureSubscribed } = useUserDirectory();
   const myUid = authUser?.uid || null;
+  const audioRoutingLimited = useMemo(() => isAndroidWebWithoutNativeAudioRouting(), []);
 
   const [callState, setCallState] = useState<ActiveCallUiState | null>(null);
 
@@ -602,6 +606,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
         audioRouteType: 'default',
         audioRouteLabel: 'Default',
         speakerNotice: null,
+        audioRoutingLimited,
         durationSec: 0,
         isDirectVerified: false,
         remoteSpeaking: false,
@@ -636,7 +641,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => {
       unsub();
     };
-  }, [ensureSubscribed, myUid, scheduleAutoDismiss, stopRingtone, updatePhase]);
+  }, [audioRoutingLimited, ensureSubscribed, myUid, scheduleAutoDismiss, stopRingtone, updatePhase]);
 
   // Cleanup everything on unmount / logout
   useEffect(() => {
@@ -662,6 +667,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
           audioRouteType: 'default',
           audioRouteLabel: 'Default',
           speakerNotice: null,
+          audioRoutingLimited,
           durationSec: 0,
           isDirectVerified: false,
           remoteSpeaking: false,
@@ -705,6 +711,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
         audioRouteType: 'default',
         audioRouteLabel: 'Default',
         speakerNotice: null,
+        audioRoutingLimited,
         durationSec: 0,
         isDirectVerified: false,
         remoteSpeaking: false,
@@ -740,6 +747,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
             audioRouteType: 'default',
             audioRouteLabel: 'Default',
             speakerNotice: null,
+            audioRoutingLimited,
             durationSec: 0,
             isDirectVerified: false,
             remoteSpeaking: false,
@@ -909,6 +917,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
           audioRouteType: 'default',
           audioRouteLabel: 'Default',
           speakerNotice: null,
+          audioRoutingLimited,
           durationSec: 0,
           isDirectVerified: false,
           remoteSpeaking: false,
@@ -916,6 +925,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     },
     [
+      audioRoutingLimited,
       createConfiguredPeerConnection,
       ensureNativeAudioRoutingStarted,
       ensureSubscribed,
@@ -1146,7 +1156,9 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (!audioEl || typeof audioEl.setSinkId !== 'function') {
       showSpeakerNotice(
-        'Manual speaker switching is not supported in this browser. Use your device’s audio output control instead.',
+        audioRoutingLimited
+          ? ANDROID_PWA_AUDIO_ROUTE_NOTICE
+          : 'Manual speaker switching is not supported in this browser. Use your device’s audio output control instead.',
       );
       return;
     }
@@ -1186,7 +1198,9 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
           (currentSink && speakerDevice.deviceId === currentSink)
         ) {
           showSpeakerNotice(
-            'This browser does not expose a separate loudspeaker route. Use your phone’s audio output control instead.',
+            audioRoutingLimited
+              ? ANDROID_PWA_AUDIO_ROUTE_NOTICE
+              : 'This browser does not expose a separate loudspeaker route. Use your phone’s audio output control instead.',
           );
           return;
         }
@@ -1236,10 +1250,12 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     } catch {
       showSpeakerNotice(
-        'Could not switch audio output in this browser. Use your device’s audio output control instead.',
+        audioRoutingLimited
+          ? ANDROID_PWA_AUDIO_ROUTE_NOTICE
+          : 'Could not switch audio output in this browser. Use your device’s audio output control instead.',
       );
     }
-  }, [applyRouteStateToUi, primeRemoteAudioElement, showSpeakerNotice]);
+  }, [applyRouteStateToUi, audioRoutingLimited, primeRemoteAudioElement, showSpeakerNotice]);
 
   const dismissCallOverlay = useCallback(() => {
     if (autoDismissTimerRef.current !== null) {

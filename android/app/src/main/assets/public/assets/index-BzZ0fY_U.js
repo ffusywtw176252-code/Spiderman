@@ -11674,7 +11674,7 @@ var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = require_react_jsx_runtime_production();
 })))();
 var APP_VERSION = "1.1.0";
-var APP_BUILD_ID = "1.1.0-20261225124948";
+var APP_BUILD_ID = "1.1.0-20261225181249";
 var PWAContext = import_react$1.createContext(null);
 function detectStandalone() {
 	if (typeof window === "undefined") return false;
@@ -45198,6 +45198,17 @@ function isNativeAndroidAudioRoutingSupported() {
 		return false;
 	}
 }
+/**
+* Returns true when running in an Android browser or installed Chrome PWA
+* (outside the native Capacitor Android shell), where JS cannot access
+* Android AudioManager MODE_IN_COMMUNICATION or earpiece/speaker switching.
+*/
+function isAndroidWebWithoutNativeAudioRouting() {
+	if (isNativeAndroidAudioRoutingSupported()) return false;
+	if (typeof navigator === "undefined") return false;
+	return /Android/i.test(navigator.userAgent || "");
+}
+var ANDROID_PWA_AUDIO_ROUTE_NOTICE = "Chrome PWA on Android cannot switch between the earpiece and loudspeaker. Use the Android app for true earpiece/speaker routing, or connect Bluetooth/wired headphones.";
 async function startNativeCallAudioSession() {
 	if (!isNativeAndroidAudioRoutingSupported()) return null;
 	try {
@@ -45260,6 +45271,7 @@ var CallProvider = ({ children }) => {
 	const { authUser } = useLocalApp();
 	const { ensureSubscribed } = useUserDirectory();
 	const myUid = authUser?.uid || null;
+	const audioRoutingLimited = import_react$1.useMemo(() => isAndroidWebWithoutNativeAudioRouting(), []);
 	const [callState, setCallState] = import_react$1.useState(null);
 	const pcRef = import_react$1.useRef(null);
 	const localStreamRef = import_react$1.useRef(null);
@@ -45642,6 +45654,7 @@ var CallProvider = ({ children }) => {
 				audioRouteType: "default",
 				audioRouteLabel: "Default",
 				speakerNotice: null,
+				audioRoutingLimited,
 				durationSec: 0,
 				isDirectVerified: false,
 				remoteSpeaking: false
@@ -45672,6 +45685,7 @@ var CallProvider = ({ children }) => {
 			unsub();
 		};
 	}, [
+		audioRoutingLimited,
 		ensureSubscribed,
 		myUid,
 		scheduleAutoDismiss,
@@ -45699,6 +45713,7 @@ var CallProvider = ({ children }) => {
 				audioRouteType: "default",
 				audioRouteLabel: "Default",
 				speakerNotice: null,
+				audioRoutingLimited,
 				durationSec: 0,
 				isDirectVerified: false,
 				remoteSpeaking: false
@@ -45732,6 +45747,7 @@ var CallProvider = ({ children }) => {
 			audioRouteType: "default",
 			audioRouteLabel: "Default",
 			speakerNotice: null,
+			audioRoutingLimited,
 			durationSec: 0,
 			isDirectVerified: false,
 			remoteSpeaking: false
@@ -45757,6 +45773,7 @@ var CallProvider = ({ children }) => {
 					audioRouteType: "default",
 					audioRouteLabel: "Default",
 					speakerNotice: null,
+					audioRoutingLimited,
 					durationSec: 0,
 					isDirectVerified: false,
 					remoteSpeaking: false
@@ -45900,12 +45917,14 @@ var CallProvider = ({ children }) => {
 				audioRouteType: "default",
 				audioRouteLabel: "Default",
 				speakerNotice: null,
+				audioRoutingLimited,
 				durationSec: 0,
 				isDirectVerified: false,
 				remoteSpeaking: false
 			});
 		}
 	}, [
+		audioRoutingLimited,
 		createConfiguredPeerConnection,
 		ensureNativeAudioRoutingStarted,
 		ensureSubscribed,
@@ -46107,7 +46126,7 @@ var CallProvider = ({ children }) => {
 		}
 		const audioEl = remoteAudioRef.current;
 		if (!audioEl || typeof audioEl.setSinkId !== "function") {
-			showSpeakerNotice("Manual speaker switching is not supported in this browser. Use your device’s audio output control instead.");
+			showSpeakerNotice(audioRoutingLimited ? ANDROID_PWA_AUDIO_ROUTE_NOTICE : "Manual speaker switching is not supported in this browser. Use your device’s audio output control instead.");
 			return;
 		}
 		let devices = [];
@@ -46122,7 +46141,7 @@ var CallProvider = ({ children }) => {
 				const speakerDevice = labeledOutputs.find((d) => /speaker|loudspeaker|built-in/i.test(d.label) && !/earpiece|handset|receiver|headphone|headset|bluetooth|airpod|communications/i.test(d.label)) || labeledOutputs.find((d) => d.deviceId !== "default" && d.deviceId !== "communications" && !/earpiece|handset|receiver|headphone|headset|bluetooth|airpod/i.test(d.label));
 				const currentSink = typeof audioEl.sinkId === "string" ? audioEl.sinkId : "";
 				if (!speakerDevice || labeledOutputs.length < 2 || currentSink && speakerDevice.deviceId === currentSink) {
-					showSpeakerNotice("This browser does not expose a separate loudspeaker route. Use your phone’s audio output control instead.");
+					showSpeakerNotice(audioRoutingLimited ? ANDROID_PWA_AUDIO_ROUTE_NOTICE : "This browser does not expose a separate loudspeaker route. Use your phone’s audio output control instead.");
 					return;
 				}
 				await audioEl.setSinkId(speakerDevice.deviceId);
@@ -46154,10 +46173,11 @@ var CallProvider = ({ children }) => {
 				speakerNoticeTimerRef.current = null;
 			}
 		} catch {
-			showSpeakerNotice("Could not switch audio output in this browser. Use your device’s audio output control instead.");
+			showSpeakerNotice(audioRoutingLimited ? ANDROID_PWA_AUDIO_ROUTE_NOTICE : "Could not switch audio output in this browser. Use your device’s audio output control instead.");
 		}
 	}, [
 		applyRouteStateToUi,
+		audioRoutingLimited,
 		primeRemoteAudioElement,
 		showSpeakerNotice
 	]);
@@ -46405,6 +46425,9 @@ var AudioCallOverlay = () => {
 								}), callState.isSpeakerOn ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-[11px] text-emerald-300",
 									children: "Speaker On"
+								}) : callState.audioRouteType === "earpiece" ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[11px] text-neutral-300",
+									children: "Earpiece"
 								}) : callState.audioRouteType === "bluetooth" || callState.audioRouteType === "wired" ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-[11px] text-sky-300",
 									children: callState.audioRouteLabel
@@ -46441,11 +46464,14 @@ var AudioCallOverlay = () => {
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "w-full max-w-sm flex flex-col items-center gap-4 pb-[env(safe-area-inset-bottom)]",
-				children: [callState.speakerNotice && !isEnded && !isError && callState.phase !== "incoming" && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+				children: [callState.speakerNotice && !isEnded && !isError && callState.phase !== "incoming" ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					role: "status",
 					className: "w-full max-w-xs text-center text-xs text-amber-200 bg-neutral-950 border border-amber-500/30 rounded-xl px-3.5 py-2.5 leading-relaxed",
 					children: callState.speakerNotice
-				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				}) : callState.audioRoutingLimited && !isEnded && !isError && callState.phase !== "incoming" ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+					className: "w-full max-w-xs text-center text-[11px] text-neutral-500 leading-relaxed",
+					children: "Earpiece/speaker switching isn’t available in Chrome PWA on Android. Use the Android app or headphones for private calls."
+				}) : null, /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "w-full flex items-center justify-center gap-5 sm:gap-7",
 					children: callState.phase === "incoming" ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex flex-col items-center gap-2",

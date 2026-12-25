@@ -42,6 +42,20 @@ export function isNativeAndroidAudioRoutingSupported(): boolean {
   }
 }
 
+/**
+ * Returns true when running in an Android browser or installed Chrome PWA
+ * (outside the native Capacitor Android shell), where JS cannot access
+ * Android AudioManager MODE_IN_COMMUNICATION or earpiece/speaker switching.
+ */
+export function isAndroidWebWithoutNativeAudioRouting(): boolean {
+  if (isNativeAndroidAudioRoutingSupported()) return false;
+  if (typeof navigator === 'undefined') return false;
+  return /Android/i.test(navigator.userAgent || '');
+}
+
+export const ANDROID_PWA_AUDIO_ROUTE_NOTICE =
+  'Chrome PWA on Android cannot switch between the earpiece and loudspeaker. Use the Android app for true earpiece/speaker routing, or connect Bluetooth/wired headphones.';
+
 export async function startNativeCallAudioSession(): Promise<AudioRouteState | null> {
   if (!isNativeAndroidAudioRoutingSupported()) return null;
   try {

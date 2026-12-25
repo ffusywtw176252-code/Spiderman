@@ -132,6 +132,8 @@ export const AudioCallOverlay: React.FC = () => {
                 )}
                 {callState.isSpeakerOn ? (
                   <span className="text-[11px] text-emerald-300">Speaker On</span>
+                ) : callState.audioRouteType === 'earpiece' ? (
+                  <span className="text-[11px] text-neutral-300">Earpiece</span>
                 ) : callState.audioRouteType === 'bluetooth' ||
                   callState.audioRouteType === 'wired' ? (
                   <span className="text-[11px] text-sky-300">{callState.audioRouteLabel}</span>
@@ -183,14 +185,21 @@ export const AudioCallOverlay: React.FC = () => {
 
       {/* Bottom Controls */}
       <div className="w-full max-w-sm flex flex-col items-center gap-4 pb-[env(safe-area-inset-bottom)]">
-        {callState.speakerNotice && !isEnded && !isError && callState.phase !== 'incoming' && (
+        {callState.speakerNotice && !isEnded && !isError && callState.phase !== 'incoming' ? (
           <p
             role="status"
             className="w-full max-w-xs text-center text-xs text-amber-200 bg-neutral-950 border border-amber-500/30 rounded-xl px-3.5 py-2.5 leading-relaxed"
           >
             {callState.speakerNotice}
           </p>
-        )}
+        ) : callState.audioRoutingLimited &&
+          !isEnded &&
+          !isError &&
+          callState.phase !== 'incoming' ? (
+          <p className="w-full max-w-xs text-center text-[11px] text-neutral-500 leading-relaxed">
+            Earpiece/speaker switching isn’t available in Chrome PWA on Android. Use the Android app or headphones for private calls.
+          </p>
+        ) : null}
 
         <div className="w-full flex items-center justify-center gap-5 sm:gap-7">
           {callState.phase === 'incoming' ? (
