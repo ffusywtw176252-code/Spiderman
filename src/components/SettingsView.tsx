@@ -44,6 +44,19 @@ import { useLiveUser, useUserDirectory } from '../contexts/UserDirectoryContext.
 import { useScreenshotProtection } from '../contexts/ScreenshotProtectionContext.tsx';
 import { getMediaObjectUrl, saveMediaBlob } from '../lib/localDb.ts';
 import { fetchMusicStatus, getProviderDisplayName } from '../lib/musicApi.ts';
+import {
+  fetchPushServerConfig,
+  getNotificationPermission,
+  getNotificationPrefsFromSettings,
+  isWebPushSupported,
+  requestNotificationPermission,
+  subscribeDeviceToWebPush,
+  syncPushPreferencesToServer,
+  toNotificationSettingsRecord,
+  unsubscribeDeviceFromWebPush,
+  type EffectiveNotificationPrefs,
+  type PushServerConfig,
+} from '../lib/notifications.ts';
 import { markNotificationRead } from '../lib/platformDb.ts';
 import {
   getPostPrivacyDescription,
@@ -54,6 +67,7 @@ import {
   isRealtimeDbConfigured,
   removeUserAvatar,
   removeUserCover,
+  saveRealtimeNotificationSettings,
   updateRealtimeUserAllowFriendRequests,
   updateRealtimeUserPostPrivacy,
   updateRealtimeUserProfileVisibility,
@@ -232,6 +246,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
   const [toggleNotice, setToggleNotice] = useState<string | null>(null);
   const [screenshotSaving, setScreenshotSaving] = useState(false);
   const [screenshotError, setScreenshotError] = useState<string | null>(null);
+  const [notifSaving, setNotifSaving] = useState(false);
+  const [notifError, setNotifError] = useState<string | null>(null);
+  const [notifPermission, setNotifPermission] = useState<NotificationPermission | 'unsupported'>(() =>
+    getNotificationPermission(),
+  );
+  const [pushServerConfig, setPushServerConfig] = useState<PushServerConfig | null>(null);
+  const [pushSubscribed, setPushSubscribed] = useState(false);
 
   // Modals
   const [showRealInstall, setShowRealInstall] = useState(false);
@@ -615,6 +636,107 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
     }
   };
 
+  useEffect(() => {
+    if (activeSection !== 'notifications') return;
+    setNotifPermission(getNotificationPermission());
+    void fetchPushServerConfig().then(setPushServerConfig);
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window) {
+      void navigator.serviceWorker.ready
+        .then((reg) => reg.pushManager.getSubscription())
+        .then((sub) => setPushSubscribed(Boolean(sub)))
+        .catch(() => setPushSubscribed(false));
+    }
+  }, [activeSection]);
+
+  const notifPrefs: EffectiveNotificationPrefs = getNotificationPrefsFromSettings(settings);
+
+  const persistNotificationPrefs = async (
+    next: EffectiveNotificationPrefs,
+    noticeText: string,
+  ) => {
+    setNotifError(null);
+    setToggleNotice(null);
+    setNotifSaving(true);
+    try {
+      await saveSettings({
+        notificationsEnabled: next.pushEnabled,
+        pushNotificationsEnabled: next.pushEnabled,
+        messageNotificationsEnabled: next.messageNotifications,
+        callNotificationsEnabled: next.callNotifications,
+        notificationSoundEnabled: next.soundEnabled,
+      });
+      if (authUser && isRealtimeDbConfigured()) {
+        await saveRealtimeNotificationSettings(authUser.uid, toNotificationSettingsRecord(next));
+      }
+      await syncPushPreferencesToServer(next);
+      setToggleNotice(noticeText);
+    } catch (err) {
+      setNotifError(extractErrorMessage(err));
+    } finally {
+      setNotifSaving(false);
+    }
+  };
+
+  const handleTogglePushMaster = async () => {
+    const turningOn = !notifPrefs.pushEnabled;
+    setNotifError(null);
+    setToggleNotice(null);
+
+    if (!turningOn) {
+      await persistNotificationPrefs(
+        { ...notifPrefs, pushEnabled: false },
+        'Push notifications and notification sounds are OFF.',
+      );
+      await unsubscribeDeviceFromWebPush(authUser?.uid || null);
+      setPushSubscribed(false);
+      return;
+    }
+
+    // Turning ON: request browser permission properly
+    const perm = await requestNotificationPermission();
+    setNotifPermission(perm);
+
+    const nextPrefs: EffectiveNotificationPrefs = { ...notifPrefs, pushEnabled: true };
+
+    if (perm === 'denied') {
+      await persistNotificationPrefs(
+        { ...nextPrefs, pushEnabled: false },
+        'Browser notification permission is blocked.',
+      );
+      setNotifError(
+        'Notifications are blocked in your browser. Open Chrome or Android site settings for SPIDERMAN and allow Notifications, then turn Push Notifications back ON.',
+      );
+      return;
+    }
+
+    if (perm === 'unsupported') {
+      await persistNotificationPrefs(
+        nextPrefs,
+        'Saved your preference. This browser does not support system push notifications.',
+      );
+      return;
+    }
+
+    await persistNotificationPrefs(nextPrefs, 'Push notifications enabled.');
+
+    if (authUser && perm === 'granted' && isWebPushSupported()) {
+      const subResult = await subscribeDeviceToWebPush(authUser.uid, nextPrefs);
+      if (subResult.ok && subResult.subscribed) {
+        setPushSubscribed(true);
+        setToggleNotice('Push notifications enabled for this device.');
+      } else {
+        setPushSubscribed(false);
+        if (subResult.serverConfigured === false) {
+          setNotifError(
+            'In-app alerts and browser notifications are active, but background Web Push needs VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY configured on the server.',
+          );
+        } else if (subResult.reason) {
+          setNotifError(subResult.reason);
+        }
+      }
+    }
+  };
+
   const handleConfirmReset = async () => {
     setResetBusy(true);
     setResetDone(false);
@@ -795,9 +917,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       subtitle:
         unreadNotifCount > 0
           ? `${unreadNotifCount} unread notification${unreadNotifCount === 1 ? '' : 's'}`
-          : settings.notificationsEnabled
-            ? 'Enabled on this device'
-            : 'Muted on this device',
+          : notifPrefs.pushEnabled
+            ? 'Push & sound preferences'
+            : 'All push & sounds OFF',
       icon: <Bell className="w-4 h-4 text-neutral-300" />,
       badge: unreadNotifCount > 0 ? String(unreadNotifCount) : undefined,
     },
@@ -1760,32 +1882,142 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
           {renderSubpageHeader(SECTION_TITLES.notifications)}
           <div className="px-4 py-5 sm:px-5 space-y-4 pb-10">
             <section className="border border-neutral-900 rounded-xl overflow-hidden bg-neutral-950 divide-y divide-neutral-900">
+              {/* Push Notifications Master Toggle */}
               <div className="p-4 flex items-center justify-between gap-3">
-                <div>
-                  <div className="text-sm font-medium text-white">Notifications</div>
+                <div className="space-y-0.5 min-w-0">
+                  <div className="text-sm font-medium text-white">Push Notifications</div>
                   <div className="text-xs text-neutral-500">
-                    Save your notification preference for friend requests and messages on this device.
+                    When OFF, no web push notifications are displayed and notification sounds are muted.
                   </div>
                 </div>
                 <button
                   type="button"
                   role="switch"
-                  aria-checked={settings.notificationsEnabled}
-                  onClick={() =>
-                    void handleSaveToggle(
-                      { notificationsEnabled: !settings.notificationsEnabled },
-                      !settings.notificationsEnabled
-                        ? 'Notifications enabled.'
-                        : 'Notifications muted.',
-                    )
-                  }
-                  className={`w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 ${
-                    settings.notificationsEnabled ? 'bg-white' : 'bg-neutral-800'
+                  disabled={notifSaving}
+                  aria-checked={notifPrefs.pushEnabled}
+                  aria-label="Push Notifications"
+                  onClick={() => void handleTogglePushMaster()}
+                  className={`w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 disabled:opacity-50 ${
+                    notifPrefs.pushEnabled ? 'bg-white' : 'bg-neutral-800'
                   }`}
                 >
                   <span
                     className={`block w-5 h-5 rounded-full transition-transform ${
-                      settings.notificationsEnabled
+                      notifPrefs.pushEnabled
+                        ? 'translate-x-5 bg-black'
+                        : 'translate-x-0 bg-neutral-400'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* Message Notifications */}
+              <div className="p-4 flex items-center justify-between gap-3">
+                <div className="space-y-0.5 min-w-0">
+                  <div className="text-sm font-medium text-white">Message Notifications</div>
+                  <div className="text-xs text-neutral-500">
+                    Alerts with sender photo, name, and short message preview.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  disabled={notifSaving || !notifPrefs.pushEnabled}
+                  aria-checked={notifPrefs.messageNotifications}
+                  aria-label="Message Notifications"
+                  onClick={() =>
+                    void persistNotificationPrefs(
+                      { ...notifPrefs, messageNotifications: !notifPrefs.messageNotifications },
+                      !notifPrefs.messageNotifications
+                        ? 'Message notifications turned ON.'
+                        : 'Message notifications turned OFF.',
+                    )
+                  }
+                  className={`w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 disabled:opacity-40 ${
+                    notifPrefs.messageNotifications && notifPrefs.pushEnabled
+                      ? 'bg-white'
+                      : 'bg-neutral-800'
+                  }`}
+                >
+                  <span
+                    className={`block w-5 h-5 rounded-full transition-transform ${
+                      notifPrefs.messageNotifications && notifPrefs.pushEnabled
+                        ? 'translate-x-5 bg-black'
+                        : 'translate-x-0 bg-neutral-400'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* Incoming Call Notifications */}
+              <div className="p-4 flex items-center justify-between gap-3">
+                <div className="space-y-0.5 min-w-0">
+                  <div className="text-sm font-medium text-white">Incoming Call Notifications</div>
+                  <div className="text-xs text-neutral-500">
+                    Show caller photo, name, and Accept / Reject actions where supported.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  disabled={notifSaving || !notifPrefs.pushEnabled}
+                  aria-checked={notifPrefs.callNotifications}
+                  aria-label="Incoming Call Notifications"
+                  onClick={() =>
+                    void persistNotificationPrefs(
+                      { ...notifPrefs, callNotifications: !notifPrefs.callNotifications },
+                      !notifPrefs.callNotifications
+                        ? 'Incoming call notifications turned ON.'
+                        : 'Incoming call notifications turned OFF.',
+                    )
+                  }
+                  className={`w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 disabled:opacity-40 ${
+                    notifPrefs.callNotifications && notifPrefs.pushEnabled
+                      ? 'bg-white'
+                      : 'bg-neutral-800'
+                  }`}
+                >
+                  <span
+                    className={`block w-5 h-5 rounded-full transition-transform ${
+                      notifPrefs.callNotifications && notifPrefs.pushEnabled
+                        ? 'translate-x-5 bg-black'
+                        : 'translate-x-0 bg-neutral-400'
+                    }`}
+                  />
+                </button>
+              </div>
+
+              {/* Notification Sound */}
+              <div className="p-4 flex items-center justify-between gap-3">
+                <div className="space-y-0.5 min-w-0">
+                  <div className="text-sm font-medium text-white">Notification Sound</div>
+                  <div className="text-xs text-neutral-500">
+                    Play a short chime for new messages and a ringtone for incoming calls while active.
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  role="switch"
+                  disabled={notifSaving || !notifPrefs.pushEnabled}
+                  aria-checked={notifPrefs.soundEnabled}
+                  aria-label="Notification Sound"
+                  onClick={() =>
+                    void persistNotificationPrefs(
+                      { ...notifPrefs, soundEnabled: !notifPrefs.soundEnabled },
+                      !notifPrefs.soundEnabled
+                        ? 'Notification sound turned ON.'
+                        : 'Notification sound turned OFF.',
+                    )
+                  }
+                  className={`w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 disabled:opacity-40 ${
+                    notifPrefs.soundEnabled && notifPrefs.pushEnabled
+                      ? 'bg-white'
+                      : 'bg-neutral-800'
+                  }`}
+                >
+                  <span
+                    className={`block w-5 h-5 rounded-full transition-transform ${
+                      notifPrefs.soundEnabled && notifPrefs.pushEnabled
                         ? 'translate-x-5 bg-black'
                         : 'translate-x-0 bg-neutral-400'
                     }`}
@@ -1794,9 +2026,48 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               </div>
             </section>
 
+            {/* Permission & Platform Honesty Guidance */}
+            {notifPermission === 'denied' && (
+              <div className="border border-amber-500/30 bg-amber-950/20 rounded-xl p-3.5 text-xs text-amber-200 leading-relaxed space-y-1">
+                <div className="font-semibold text-amber-100">Browser permission is blocked</div>
+                <p>
+                  To enable notifications in Chrome or Android: tap the lock/tune icon next to the
+                  address bar &rarr; Site settings &rarr; Notifications &rarr; Allow, or enable
+                  SPIDERMAN under Android Settings &rarr; Apps &rarr; Notifications.
+                </p>
+              </div>
+            )}
+
+            <div className="border border-neutral-900 bg-neutral-950/70 rounded-xl p-3.5 text-[11px] text-neutral-400 leading-relaxed space-y-1.5">
+              <div className="flex items-center justify-between gap-2 text-neutral-300 font-medium">
+                <span>Background Push Status</span>
+                <span className="text-[11px]">
+                  {pushServerConfig && !pushServerConfig.configured
+                    ? 'Server VAPID keys needed'
+                    : pushSubscribed && notifPrefs.pushEnabled
+                      ? 'Subscribed on this device'
+                      : notifPermission === 'granted'
+                        ? 'Browser allowed'
+                        : notifPermission === 'denied'
+                          ? 'Blocked'
+                          : 'Not subscribed'}
+                </span>
+              </div>
+              <p>
+                On installed Android Chrome PWAs, background Web Push can alert you when the app
+                is closed once server VAPID keys are configured. However, browsers cannot guarantee
+                native full-screen incoming-call UI, continuous background ringing, or automatic
+                locked-screen WebRTC audio connection.
+              </p>
+            </div>
+
+            {notifError && (
+              <p className="text-xs text-rose-300 px-1 leading-relaxed">{notifError}</p>
+            )}
+
             {toggleNotice && (
               <p className="text-xs text-emerald-300 flex items-center gap-1.5 px-1">
-                <Check className="w-3.5 h-3.5" />
+                <Check className="w-3.5 h-3.5 shrink-0" />
                 <span>{toggleNotice}</span>
               </p>
             )}

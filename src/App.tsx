@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Home, Loader2, MessageCircle, Settings, Users } from 'lucide-react';
 import brandMarkImg from './assets/images/spiderman_brand_mark_1797947431196.jpg';
 import { LocalAppProvider, useLocalApp } from './contexts/LocalAppContext.tsx';
@@ -38,6 +38,86 @@ const AppShell: React.FC = () => {
   const [settingsInitialSection, setSettingsInitialSection] = useState<string | null>(null);
   const [viewingProfileId, setViewingProfileId] = useState<string | null>(null);
   const [chatPeerId, setChatPeerId] = useState<string | null>(null);
+
+  // Handle deep-links from Web Push / browser notifications (chat open or call accept/reject)
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const chatParam = params.get('chat');
+    const tabParam = params.get('tab');
+    const callParam = params.get('call');
+    const actionParam = params.get('action');
+
+    let touched = false;
+    if (tabParam === 'message' && chatParam) {
+      setChatPeerId(chatParam);
+      setActiveTab('message');
+      touched = true;
+    }
+    if (callParam && (actionParam === 'accept' || actionParam === 'reject')) {
+      window.setTimeout(() => {
+        window.dispatchEvent(
+          new CustomEvent('spiderman:exec-call-action', {
+            detail: { callId: callParam, action: actionParam },
+          }),
+        );
+      }, 200);
+      touched = true;
+    } else if (callParam) {
+      touched = true;
+    }
+    if (touched) {
+      params.delete('tab');
+      params.delete('chat');
+      params.delete('call');
+      params.delete('caller');
+      params.delete('action');
+      const nextSearch = params.toString();
+      const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ''}${window.location.hash}`;
+      window.history.replaceState(null, '', cleanUrl);
+    }
+
+    const onOpenChat = (e: Event) => {
+      const peerUid = (e as CustomEvent<{ peerUid?: string }>).detail?.peerUid;
+      if (peerUid) {
+        setChatPeerId(peerUid);
+        setActiveTab('message');
+      }
+    };
+    window.addEventListener('spiderman:open-chat', onOpenChat);
+
+    const onSwMessage = (event: MessageEvent) => {
+      const msg = event.data as {
+        type?: string;
+        action?: string;
+        data?: { type?: string; peerUid?: string; callId?: string };
+      } | null;
+      if (!msg || msg.type !== 'SPIDERMAN_NOTIFICATION_ACTION' || !msg.data) return;
+      if (msg.data.type === 'incoming_call' && msg.data.callId) {
+        if (msg.action === 'accept' || msg.action === 'reject') {
+          window.dispatchEvent(
+            new CustomEvent('spiderman:exec-call-action', {
+              detail: { callId: msg.data.callId, action: msg.action },
+            }),
+          );
+        }
+      } else if (msg.data.peerUid) {
+        setChatPeerId(msg.data.peerUid);
+        setActiveTab('message');
+      }
+    };
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', onSwMessage);
+    }
+
+    return () => {
+      window.removeEventListener('spiderman:open-chat', onOpenChat);
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.removeEventListener('message', onSwMessage);
+      }
+    };
+  }, []);
 
   if (!ready) {
     return (

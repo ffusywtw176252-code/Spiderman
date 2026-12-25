@@ -17,6 +17,10 @@ import {
   Mic,
   MoreVertical,
   Phone,
+  PhoneIncoming,
+  PhoneMissed,
+  PhoneOff,
+  PhoneOutgoing,
   Plus,
   RotateCw,
   Send,
@@ -39,6 +43,7 @@ import { useCall } from '../contexts/CallContext.tsx';
 import { useLiveUser } from '../contexts/UserDirectoryContext.tsx';
 import { useScreenshotProtectionLock } from '../contexts/ScreenshotProtectionContext.tsx';
 import { PROTECTED_CONTENT_CLASS } from '../lib/screenshotProtection.ts';
+import { subscribeCallHistory } from '../lib/audioCall.ts';
 import { subscribeUpdates } from '../lib/backgroundSync.ts';
 import {
   sendGroupMessage,
@@ -76,6 +81,7 @@ import {
   subscribeRealtimeUser,
 } from '../lib/realtimeDb.ts';
 import type {
+  CallHistoryRecord,
   GroupMetaRecord,
   GroupRecord,
   LocalConversationEntry,
@@ -185,6 +191,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
   const [activeConvId, setActiveConvId] = useState<string | null>(null);
   const [activePeer, setActivePeer] = useState<ActivePeerInfo | null>(null);
   const [messages, setMessages] = useState<LocalMessage[]>([]);
+  const [callHistory, setCallHistory] = useState<CallHistoryRecord[]>([]);
   const [loadingList, setLoadingList] = useState(true);
   const [loadingMsgs, setLoadingMsgs] = useState(false);
 
@@ -571,6 +578,16 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
     return unsub;
   }, [useRealtime, authUser, activeConvId, activePeer?.isRealtime, loadThreadFromLocal]);
+
+  // Sync in-chat call history in real time for the active 1:1 conversation (no separate page)
+  useEffect(() => {
+    if (!useRealtime || !authUser || !activeConvId || !activePeer?.isRealtime) {
+      setCallHistory([]);
+      return;
+    }
+    const unsub = subscribeCallHistory(activeConvId, setCallHistory);
+    return unsub;
+  }, [useRealtime, authUser, activeConvId, activePeer?.isRealtime]);
 
   // Open specific friend thread when navigated from Friend tab
   useEffect(() => {
@@ -1110,6 +1127,35 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
   useScreenshotProtectionLock(activeConvId ? `chat:${activeConvId}` : '', isProtectedChat);
 
   const visibleMessages = messages.filter((m) => !hiddenIds.has(m.id));
+  const peerIncomingCallOrdinals = new Map<string, number>();
+  let totalPeerIncomingCalls = 0;
+  let totalConnectedCalls = 0;
+  for (const ch of callHistory) {
+    if (ch.countedAsConnected && ch.status === 'connected') {
+      totalConnectedCalls += 1;
+    }
+    if (ch.callerUid !== selfSenderId) {
+      totalPeerIncomingCalls += 1;
+      peerIncomingCallOrdinals.set(ch.callId, totalPeerIncomingCalls);
+    }
+  }
+  type ChatTimelineItem =
+    | { kind: 'message'; timestamp: number; key: string; msg: LocalMessage }
+    | { kind: 'call'; timestamp: number; key: string; call: CallHistoryRecord };
+  const timelineItems: ChatTimelineItem[] = [
+    ...visibleMessages.map((msg) => ({
+      kind: 'message' as const,
+      timestamp: msg.createdAt,
+      key: `msg:${msg.id}`,
+      msg,
+    })),
+    ...callHistory.map((call) => ({
+      kind: 'call' as const,
+      timestamp: call.startedAt,
+      key: `call:${call.callId}`,
+      call,
+    })),
+  ].sort((a, b) => a.timestamp - b.timestamp);
   const joinedGroupIds = new Set(userGroups.map((g) => g.groupId));
   const discoverableGroups = publicGroups.filter((g) => !joinedGroupIds.has(g.id));
   const sortedUserGroups = [...userGroups].sort((a, b) => {
@@ -1507,23 +1553,109 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                 </div>
               )}
 
+              {totalPeerIncomingCalls > 0 && (
+                <div className="mx-auto w-fit px-3 py-1 rounded-full border border-neutral-900 bg-neutral-950 text-[11px] text-neutral-400 tabular-nums">
+                  {liveActivePeer.displayName} called you {totalPeerIncomingCalls} time
+                  {totalPeerIncomingCalls === 1 ? '' : 's'}
+                  {totalConnectedCalls > 0 ? ` · ${totalConnectedCalls} connected` : ''}
+                </div>
+              )}
+
               {loadingMsgs ? (
                 <div className="py-12 flex items-center justify-center gap-2 text-xs text-neutral-500">
                   <Loader2 className="w-4 h-4 animate-spin" />
                   Loading…
                 </div>
-              ) : visibleMessages.length === 0 ? (
+              ) : timelineItems.length === 0 ? (
                 <p className="py-10 text-center text-xs text-neutral-500">
                   Say hello to {liveActivePeer.displayName}.
                 </p>
               ) : (
-                visibleMessages.map((msg) => {
+                timelineItems.map((item) => {
+                  if (item.kind === 'call') {
+                    const call = item.call;
+                    const isOutgoing = call.callerUid === selfSenderId || call.callerUid === currentProfile.id;
+                    const isConnected = call.status === 'connected' && call.countedAsConnected;
+                    const isMissed = call.status === 'missed';
+                    const isRejected = call.status === 'rejected';
+                    const isCancelled = call.status === 'cancelled';
+                    const isBusyCall = call.status === 'busy';
+                    const peerOrdinal = !isOutgoing ? peerIncomingCallOrdinals.get(call.callId) : undefined;
+
+                    let callLabel = isOutgoing ? 'Outgoing Audio Call' : 'Incoming Audio Call';
+                    let accentClass = 'border-neutral-800 bg-neutral-950 text-neutral-200';
+                    let iconNode: React.ReactNode = isOutgoing ? (
+                      <PhoneOutgoing className="w-4 h-4 text-emerald-400 shrink-0" />
+                    ) : (
+                      <PhoneIncoming className="w-4 h-4 text-emerald-400 shrink-0" />
+                    );
+
+                    if (!isConnected) {
+                      if (isMissed) {
+                        callLabel = 'Missed Call';
+                        accentClass = 'border-rose-500/25 bg-rose-950/15 text-rose-200';
+                        iconNode = <PhoneMissed className="w-4 h-4 text-rose-400 shrink-0" />;
+                      } else if (isRejected) {
+                        callLabel = 'Rejected Call';
+                        accentClass = 'border-amber-500/25 bg-amber-950/15 text-amber-200';
+                        iconNode = <PhoneOff className="w-4 h-4 text-amber-400 shrink-0" />;
+                      } else if (isCancelled) {
+                        callLabel = 'Cancelled Call';
+                        accentClass = 'border-neutral-800 bg-neutral-950 text-neutral-300';
+                        iconNode = <PhoneOff className="w-4 h-4 text-neutral-400 shrink-0" />;
+                      } else if (isBusyCall) {
+                        callLabel = 'Busy Call';
+                        accentClass = 'border-neutral-800 bg-neutral-950 text-neutral-300';
+                        iconNode = <PhoneOff className="w-4 h-4 text-neutral-400 shrink-0" />;
+                      } else {
+                        callLabel = 'Call Failed';
+                        accentClass = 'border-rose-500/25 bg-rose-950/15 text-rose-200';
+                        iconNode = <PhoneMissed className="w-4 h-4 text-rose-400 shrink-0" />;
+                      }
+                    }
+
+                    return (
+                      <div key={item.key} className="flex justify-center py-0.5">
+                        <div
+                          className={`w-full max-w-xs border rounded-xl px-3.5 py-2.5 flex items-center gap-3 ${accentClass}`}
+                        >
+                          <div className="w-8 h-8 rounded-full bg-black/50 border border-white/10 flex items-center justify-center shrink-0">
+                            {iconNode}
+                          </div>
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-xs font-semibold truncate">{callLabel}</span>
+                              {peerOrdinal ? (
+                                <span className="text-[10px] text-neutral-400 tabular-nums whitespace-nowrap shrink-0">
+                                  Call #{peerOrdinal}
+                                </span>
+                              ) : null}
+                            </div>
+                            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-neutral-400 tabular-nums">
+                              {isConnected ? (
+                                <span className="text-emerald-300 font-medium">
+                                  {formatDuration(call.durationSec)}
+                                </span>
+                              ) : (
+                                <span>{isOutgoing ? 'Outgoing' : 'Incoming'} · Not connected</span>
+                              )}
+                              <span>
+                                {formatPostDate(call.startedAt)} · {formatClockTime(call.startedAt)}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  const msg = item.msg;
                   const isMine = msg.senderId === selfSenderId || msg.senderId === currentProfile.id;
                   const isFailed = msg.deliveryStatus === 'failed';
                   const isDeleted = Boolean(msg.deletedForEveryone);
                   return (
                     <div
-                      key={msg.id}
+                      key={item.key}
                       className={`group flex items-end gap-1.5 ${
                         isMine ? 'justify-end' : 'justify-start'
                       }`}

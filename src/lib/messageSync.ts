@@ -13,11 +13,13 @@ import {
   encryptAndChunkBlob,
   MAX_RTDB_VOICE_BYTES,
 } from './mediaCrypto.ts';
+import { notifyFriendViaPush } from './notifications.ts';
 import {
   acknowledgeMessageDelivered,
   downloadAndDecryptMessageMedia,
   friendlyRealtimeError,
   getRealtimeMessage,
+  getRealtimeUser,
   MediaPayloadMissingError,
   publishRealtimeMessage,
   uploadEncryptedMediaChunks,
@@ -113,6 +115,27 @@ export async function dispatchOutgoingMessage(msg: LocalMessage): Promise<LocalM
     };
 
     await publishRealtimeMessage(record);
+
+    // Fire-and-forget Web Push notification (deduplicated by message ID on server + SW)
+    const previewBody = summarizeMessage({
+      type: msg.type,
+      text: msg.text,
+      linkHost: msg.linkHost,
+    }).slice(0, 160);
+    void getRealtimeUser(msg.senderId)
+      .then((sender) =>
+        notifyFriendViaPush({
+          type: 'message',
+          senderUid: msg.senderId,
+          recipientUid: msg.recipientId!,
+          eventId: msg.id,
+          title: sender?.displayName || 'New Message',
+          body: previewBody || 'Sent you a message',
+          avatarUrl: sender?.photoURL || '',
+          convId: msg.conversationId,
+        }),
+      )
+      .catch(() => {});
 
     const updated = await updateMessageDelivery(msg.id, {
       deliveryStatus: 'sent',

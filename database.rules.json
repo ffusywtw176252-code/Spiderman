@@ -475,7 +475,7 @@
       "$callId": {
         ".read": "auth != null && (data.child('callerUid').val() === auth.uid || data.child('calleeUid').val() === auth.uid)",
         ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('callerUid').val() === auth.uid && newData.child('calleeUid').isString() && newData.child('calleeUid').val() !== auth.uid && root.child('friends/' + newData.child('calleeUid').val() + '/' + auth.uid).exists()) || (data.exists() && (data.child('callerUid').val() === auth.uid || data.child('calleeUid').val() === auth.uid) && (!newData.exists() || (newData.child('callerUid').val() === data.child('callerUid').val() && newData.child('calleeUid').val() === data.child('calleeUid').val()))))",
-        ".validate": "!newData.exists() || (newData.hasChildren(['id', 'callerUid', 'calleeUid', 'status', 'createdAt', 'updatedAt']) && newData.child('id').val() === $callId && newData.child('callerUid').isString() && newData.child('calleeUid').isString() && (newData.child('status').val() === 'calling' || newData.child('status').val() === 'ringing' || newData.child('status').val() === 'accepted' || newData.child('status').val() === 'connecting' || newData.child('status').val() === 'connected' || newData.child('status').val() === 'rejected' || newData.child('status').val() === 'busy' || newData.child('status').val() === 'missed' || newData.child('status').val() === 'ended' || newData.child('status').val() === 'failed') && (!newData.child('endedAt').exists() || newData.child('endedAt').isNumber()) && (!newData.child('endedBy').exists() || newData.child('endedBy').isString()) && (!newData.child('endReason').exists() || (newData.child('endReason').isString() && newData.child('endReason').val().length <= 160)) && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())",
+        ".validate": "!newData.exists() || (newData.hasChildren(['id', 'callerUid', 'calleeUid', 'status', 'createdAt', 'updatedAt']) && newData.child('id').val() === $callId && newData.child('callerUid').isString() && newData.child('calleeUid').isString() && (newData.child('status').val() === 'calling' || newData.child('status').val() === 'ringing' || newData.child('status').val() === 'accepted' || newData.child('status').val() === 'connecting' || newData.child('status').val() === 'connected' || newData.child('status').val() === 'rejected' || newData.child('status').val() === 'busy' || newData.child('status').val() === 'missed' || newData.child('status').val() === 'ended' || newData.child('status').val() === 'failed') && (!newData.child('connectedAt').exists() || newData.child('connectedAt').isNumber()) && (!newData.child('endedAt').exists() || newData.child('endedAt').isNumber()) && (!newData.child('endedBy').exists() || newData.child('endedBy').isString()) && (!newData.child('endReason').exists() || (newData.child('endReason').isString() && newData.child('endReason').val().length <= 160)) && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())",
         "offer": {
           ".write": "auth != null && (root.child('callSessions/' + $callId + '/callerUid').val() === auth.uid || (!newData.exists() && root.child('callSessions/' + $callId + '/calleeUid').val() === auth.uid))",
           ".validate": "!newData.exists() || (newData.hasChildren(['type', 'sdp']) && newData.child('type').val() === 'offer' && newData.child('sdp').isString() && newData.child('sdp').val().length <= 65536)"
@@ -495,6 +495,14 @@
             ".write": "auth != null && (root.child('callSessions/' + $callId + '/calleeUid').val() === auth.uid || (!newData.exists() && root.child('callSessions/' + $callId + '/callerUid').val() === auth.uid))",
             ".validate": "!newData.exists() || (newData.hasChildren(['candidate']) && newData.child('candidate').isString() && newData.child('candidate').val().length <= 2048 && (!newData.child('sdpMid').exists() || newData.child('sdpMid').isString() || newData.child('sdpMid').val() === null) && (!newData.child('sdpMLineIndex').exists() || newData.child('sdpMLineIndex').isNumber() || newData.child('sdpMLineIndex').val() === null))"
           }
+        },
+        "screenShare": {
+          ".write": "auth != null && (root.child('callSessions/' + $callId + '/callerUid').val() === auth.uid || root.child('callSessions/' + $callId + '/calleeUid').val() === auth.uid)",
+          ".validate": "!newData.exists() || (newData.hasChildren(['active', 'sharerUid', 'updatedAt']) && newData.child('active').isBoolean() && newData.child('sharerUid').isString() && newData.child('sharerUid').val().length <= 128 && newData.child('updatedAt').isNumber())"
+        },
+        "renegotiation": {
+          ".write": "auth != null && (root.child('callSessions/' + $callId + '/callerUid').val() === auth.uid || root.child('callSessions/' + $callId + '/calleeUid').val() === auth.uid)",
+          ".validate": "!newData.exists() || (newData.hasChildren(['fromUid', 'type', 'sdp', 'seq', 'sharing', 'updatedAt']) && newData.child('fromUid').val() === auth.uid && (newData.child('type').val() === 'offer' || newData.child('type').val() === 'answer') && newData.child('sdp').isString() && newData.child('sdp').val().length <= 65536 && newData.child('seq').isNumber() && newData.child('sharing').isBoolean() && newData.child('updatedAt').isNumber())"
         }
       }
     },
@@ -519,6 +527,42 @@
         "$trackId": {
           ".write": "auth != null && auth.uid === $uid",
           ".validate": "!newData.exists() || (newData.hasChildren(['id', 'ownerUid', 'title', 'downloadUrl', 'storagePath', 'mimeType', 'size', 'createdAt', 'updatedAt']) && newData.child('id').val() === $trackId && newData.child('ownerUid').val() === $uid && newData.child('title').isString() && newData.child('title').val().length >= 1 && newData.child('title').val().length <= 120 && (!newData.child('artist').exists() || (newData.child('artist').isString() && newData.child('artist').val().length <= 120)) && newData.child('downloadUrl').isString() && newData.child('downloadUrl').val().matches(/^https:\\/\\/.+/) && newData.child('storagePath').isString() && newData.child('storagePath').val().beginsWith('userMusic/' + $uid + '/') && newData.child('storagePath').val().length <= 320 && newData.child('mimeType').isString() && newData.child('mimeType').val().length >= 1 && newData.child('mimeType').val().length <= 80 && newData.child('size').isNumber() && newData.child('size').val() > 0 && newData.child('size').val() <= 26214400 && (!newData.child('durationSec').exists() || (newData.child('durationSec').isNumber() && newData.child('durationSec').val() >= 0 && newData.child('durationSec').val() <= 14400)) && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())"
+        }
+      }
+    },
+    "userNotificationSettings": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "!newData.exists() || (newData.hasChildren(['pushEnabled', 'messageNotifications', 'callNotifications', 'soundEnabled', 'updatedAt']) && newData.child('pushEnabled').isBoolean() && newData.child('messageNotifications').isBoolean() && newData.child('callNotifications').isBoolean() && newData.child('soundEnabled').isBoolean() && newData.child('updatedAt').isNumber())"
+      }
+    },
+    "userPushSubscriptions": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$subId": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "!newData.exists() || (newData.hasChildren(['id', 'endpoint', 'p256dh', 'auth', 'createdAt', 'updatedAt']) && newData.child('id').val() === $subId && newData.child('endpoint').isString() && newData.child('endpoint').val().matches(/^https:\\/\\/.+/) && newData.child('endpoint').val().length <= 1024 && newData.child('p256dh').isString() && newData.child('p256dh').val().length >= 10 && newData.child('p256dh').val().length <= 512 && newData.child('auth').isString() && newData.child('auth').val().length >= 8 && newData.child('auth').val().length <= 256 && (!newData.child('userAgent').exists() || (newData.child('userAgent').isString() && newData.child('userAgent').val().length <= 320)) && newData.child('createdAt').isNumber() && newData.child('updatedAt').isNumber())"
+        }
+      }
+    },
+    "notificationEvents": {
+      "$recipientUid": {
+        ".read": "auth != null && auth.uid === $recipientUid",
+        ".indexOn": ["createdAt"],
+        "$eventId": {
+          ".write": "auth != null && ((!newData.exists() && auth.uid === $recipientUid) || (!data.exists() && newData.exists() && newData.child('senderUid').val() === auth.uid && newData.child('recipientUid').val() === $recipientUid && auth.uid !== $recipientUid && root.child('friends/' + auth.uid + '/' + $recipientUid).exists()))",
+          ".validate": "!newData.exists() || (newData.hasChildren(['id', 'type', 'senderUid', 'recipientUid', 'createdAt']) && newData.child('id').val() === $eventId && (newData.child('type').val() === 'message' || newData.child('type').val() === 'incoming_call') && newData.child('senderUid').isString() && newData.child('recipientUid').val() === $recipientUid && (!newData.child('convId').exists() || (newData.child('convId').isString() && newData.child('convId').val().length <= 260)) && (!newData.child('callId').exists() || (newData.child('callId').isString() && newData.child('callId').val().length <= 140)) && newData.child('createdAt').isNumber())"
+        }
+      }
+    },
+    "callHistory": {
+      "$convId": {
+        ".read": "auth != null && ($convId.beginsWith(auth.uid + '__') || $convId.endsWith('__' + auth.uid))",
+        ".indexOn": ["startedAt", "createdAt"],
+        "$callId": {
+          ".write": "auth != null && ($convId.beginsWith(auth.uid + '__') || $convId.endsWith('__' + auth.uid)) && newData.exists() && ((!data.exists() && (newData.child('callerUid').val() === auth.uid || newData.child('calleeUid').val() === auth.uid) && newData.child('callerUid').val() !== newData.child('calleeUid').val() && root.child('friends/' + auth.uid + '/' + (newData.child('callerUid').val() === auth.uid ? newData.child('calleeUid').val() : newData.child('callerUid').val())).exists()) || (data.exists() && newData.child('callerUid').val() === data.child('callerUid').val() && newData.child('calleeUid').val() === data.child('calleeUid').val() && newData.child('startedAt').val() === data.child('startedAt').val() && newData.child('createdAt').val() === data.child('createdAt').val() && (data.child('status').val() !== 'connected' || newData.child('status').val() === 'connected')))",
+          ".validate": "newData.hasChildren(['callId', 'convId', 'callerUid', 'calleeUid', 'status', 'startedAt', 'endedAt', 'durationSec', 'countedAsConnected', 'createdAt']) && newData.child('callId').val() === $callId && newData.child('convId').val() === $convId && newData.child('callerUid').isString() && newData.child('calleeUid').isString() && (newData.child('status').val() === 'connected' || newData.child('status').val() === 'missed' || newData.child('status').val() === 'rejected' || newData.child('status').val() === 'cancelled' || newData.child('status').val() === 'failed' || newData.child('status').val() === 'busy') && newData.child('startedAt').isNumber() && (!newData.child('connectedAt').exists() || newData.child('connectedAt').val() === null || newData.child('connectedAt').isNumber()) && newData.child('endedAt').isNumber() && newData.child('endedAt').val() >= newData.child('startedAt').val() && newData.child('durationSec').isNumber() && newData.child('durationSec').val() >= 0 && newData.child('durationSec').val() <= 86400 && newData.child('countedAsConnected').isBoolean() && (newData.child('status').val() === 'connected' ? newData.child('countedAsConnected').val() === true : (newData.child('countedAsConnected').val() === false && newData.child('durationSec').val() === 0)) && newData.child('createdAt').isNumber()"
         }
       }
     }

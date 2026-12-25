@@ -13,7 +13,10 @@ import {
 import { getSharedRtdb } from './firebaseRtdb.ts';
 import type {
   ActiveCallMarker,
+  CallHistoryRecord,
   CallIceCandidatePayload,
+  CallRenegotiationPayload,
+  CallScreenShareState,
   CallSdpPayload,
   CallSessionRecord,
   CallStatus,
@@ -56,6 +59,18 @@ export function isWebRtcAudioSupported(): boolean {
     typeof window.RTCPeerConnection !== 'undefined' &&
     typeof navigator !== 'undefined' &&
     Boolean(navigator.mediaDevices?.getUserMedia)
+  );
+}
+
+/**
+ * Runtime check for native browser screen capture (getDisplayMedia).
+ * Does not claim support when running inside WebViews or browsers that omit it.
+ */
+export function isScreenShareSupported(): boolean {
+  return (
+    typeof window !== 'undefined' &&
+    typeof navigator !== 'undefined' &&
+    Boolean(navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === 'function')
   );
 }
 
@@ -261,6 +276,106 @@ export async function updateCallSessionStatus(
   await update(ref(db, `callSessions/${callId}`), patch);
 }
 
+export async function recordCallConnectedAt(callId: string, connectedAt: number): Promise<void> {
+  const db = getRtdb();
+  if (!db || !callId) return;
+  await update(ref(db, `callSessions/${callId}`), {
+    status: 'connected',
+    connectedAt,
+    updatedAt: connectedAt,
+  }).catch(() => {});
+}
+
+export async function writeCallHistoryRecord(record: CallHistoryRecord): Promise<void> {
+  const db = getRtdb();
+  if (!db || !record.convId || !record.callId) return;
+  const histRef = ref(db, `callHistory/${record.convId}/${record.callId}`);
+  try {
+    const existingSnap = await get(histRef);
+    if (existingSnap.exists()) {
+      const existing = existingSnap.val() as Partial<CallHistoryRecord>;
+      // Never downgrade an already-connected call record back to missed/cancelled/failed
+      if (existing.status === 'connected' && record.status !== 'connected') {
+        return;
+      }
+      // If both sides wrote the same connected record, preserve the longer verified duration / earlier connectedAt
+      if (existing.status === 'connected' && record.status === 'connected') {
+        const nextConnectedAt =
+          typeof existing.connectedAt === 'number' && typeof record.connectedAt === 'number'
+            ? Math.min(existing.connectedAt, record.connectedAt)
+            : (existing.connectedAt ?? record.connectedAt ?? null);
+        const nextEndedAt = Math.max(Number(existing.endedAt || 0), record.endedAt);
+        const nextDuration =
+          nextConnectedAt !== null
+            ? Math.max(0, Math.round((nextEndedAt - nextConnectedAt) / 1000))
+            : Math.max(Number(existing.durationSec || 0), record.durationSec);
+        await update(histRef, {
+          connectedAt: nextConnectedAt,
+          endedAt: nextEndedAt,
+          durationSec: Math.min(86400, nextDuration),
+          countedAsConnected: true,
+        });
+        return;
+      }
+      // Already written with same non-connected status (e.g., rejected/missed) — skip duplicate write
+      if (existing.status === record.status) {
+        return;
+      }
+    }
+    const safeEndedAt = Math.max(record.startedAt, record.endedAt);
+    const isConnected = record.status === 'connected';
+    const safeDuration =
+      isConnected && typeof record.connectedAt === 'number'
+        ? Math.min(86400, Math.max(0, Math.round((safeEndedAt - record.connectedAt) / 1000)))
+        : 0;
+    const payload: CallHistoryRecord = {
+      callId: record.callId,
+      convId: record.convId,
+      callerUid: record.callerUid,
+      calleeUid: record.calleeUid,
+      status: record.status,
+      startedAt: record.startedAt,
+      connectedAt: isConnected ? (record.connectedAt ?? record.startedAt) : null,
+      endedAt: safeEndedAt,
+      durationSec: isConnected ? safeDuration : 0,
+      countedAsConnected: isConnected,
+      createdAt: record.createdAt || record.startedAt,
+    };
+    await set(histRef, payload);
+  } catch {
+    // Non-fatal: call teardown must never fail if history write hits a transient network issue
+  }
+}
+
+export function subscribeCallHistory(
+  convId: string,
+  onUpdate: (records: CallHistoryRecord[]) => void,
+): () => void {
+  const db = getRtdb();
+  if (!db || !convId) {
+    onUpdate([]);
+    return () => {};
+  }
+  const histRef = ref(db, `callHistory/${convId}`);
+  return onValue(
+    histRef,
+    (snap) => {
+      if (!snap.exists()) {
+        onUpdate([]);
+        return;
+      }
+      const raw = snap.val() as Record<string, CallHistoryRecord>;
+      const list = Object.values(raw)
+        .filter((r) => r && typeof r.callId === 'string' && typeof r.startedAt === 'number')
+        .sort((a, b) => a.startedAt - b.startedAt);
+      onUpdate(list);
+    },
+    () => {
+      // Keep last known history on transient error
+    },
+  );
+}
+
 export async function setCallAnswer(callId: string, answer: CallSdpPayload): Promise<void> {
   const db = getRtdb();
   if (!db || !callId) return;
@@ -269,6 +384,37 @@ export async function setCallAnswer(callId: string, answer: CallSdpPayload): Pro
     status: 'connecting',
     updatedAt: Date.now(),
   });
+}
+
+export async function updateCallScreenShare(
+  callId: string,
+  state: Omit<CallScreenShareState, 'updatedAt'>,
+): Promise<void> {
+  const db = getRtdb();
+  if (!db || !callId) return;
+  const payload: CallScreenShareState = {
+    active: state.active,
+    sharerUid: state.sharerUid,
+    updatedAt: Date.now(),
+  };
+  await set(ref(db, `callSessions/${callId}/screenShare`), payload).catch(() => {});
+}
+
+export async function writeCallRenegotiation(
+  callId: string,
+  payload: Omit<CallRenegotiationPayload, 'updatedAt'>,
+): Promise<void> {
+  const db = getRtdb();
+  if (!db || !callId) return;
+  const full: CallRenegotiationPayload = {
+    fromUid: payload.fromUid,
+    type: payload.type,
+    sdp: payload.sdp,
+    seq: payload.seq,
+    sharing: payload.sharing,
+    updatedAt: Date.now(),
+  };
+  await set(ref(db, `callSessions/${callId}/renegotiation`), full);
 }
 
 export async function addCallIceCandidate(

@@ -6,6 +6,7 @@ import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import dotenv from 'dotenv';
 import express, { type NextFunction, type Request, type Response } from 'express';
+import webPush from 'web-push';
 import { z } from 'zod';
 
 dotenv.config();
@@ -17,6 +18,10 @@ const PORT = Number(process.env.PORT || 3000);
 const NODE_ENV = process.env.NODE_ENV || 'development';
 const FIREBASE_PROJECT_ID =
   process.env.VITE_FIREBASE_PROJECT_ID?.trim() || 'gen-lang-client-0596830961';
+const FIREBASE_DATABASE_URL = (
+  process.env.VITE_FIREBASE_DATABASE_URL?.trim() ||
+  `https://${FIREBASE_PROJECT_ID}-default-rtdb.firebaseio.com`
+).replace(/\/+$/, '');
 const SUPER_ADMIN_EMAIL = 'asajim343@gmail.com';
 const GOOGLE_CERTS_URL =
   'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com';
@@ -452,6 +457,27 @@ async function requireAdmin(
   }
   req.firebaseUser = user;
   req.isAdmin = true;
+  next();
+}
+
+async function requireAuth(
+  req: AuthenticatedRequest,
+  res: Response,
+  next: NextFunction,
+): Promise<void> {
+  const authHeader = req.headers.authorization || '';
+  if (!authHeader.startsWith('Bearer ')) {
+    res.status(401).json({ error: 'Authentication required.' });
+    return;
+  }
+  const token = authHeader.slice(7).trim();
+  const user = await verifyFirebaseIdToken(token);
+  if (!user) {
+    res.status(401).json({ error: 'Your session expired. Please sign in again.' });
+    return;
+  }
+  req.firebaseUser = user;
+  req.isAdmin = isVerifiedAdmin(user);
   next();
 }
 
@@ -1144,6 +1170,482 @@ app.get('/api/music/stream/:provider/:trackId', async (req: Request, res: Respon
       res.status(502).json({ error: 'Audio playback is temporarily unavailable.' });
     }
   }
+});
+
+// ---------- Web Push (VAPID) Server-Side Infrastructure ----------
+interface ServerPushSubscription {
+  id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  userAgent?: string;
+  updatedAt: number;
+}
+
+interface ServerNotificationPrefs {
+  pushEnabled: boolean;
+  messageNotifications: boolean;
+  callNotifications: boolean;
+  soundEnabled: boolean;
+  updatedAt: number;
+}
+
+const serverPushSubscriptions = new Map<string, Map<string, ServerPushSubscription>>();
+const serverNotificationPrefs = new Map<string, ServerNotificationPrefs>();
+const dispatchedPushEventIds = new Set<string>();
+const MAX_DISPATCHED_EVENT_IDS = 2000;
+
+let vapidInitializedFor = '';
+let cachedAdminAccessToken: { token: string; expiresAt: number } | null = null;
+
+function getVapidConfig(): {
+  configured: boolean;
+  publicKey: string | null;
+  privateKey: string | null;
+  subject: string;
+  missing: string[];
+} {
+  const publicKey = (process.env.VAPID_PUBLIC_KEY || '').trim();
+  const privateKey = (process.env.VAPID_PRIVATE_KEY || '').trim();
+  const subject = (process.env.VAPID_SUBJECT || '').trim() || 'mailto:notifications@spiderman.app';
+  const missing: string[] = [];
+  if (!publicKey) missing.push('VAPID_PUBLIC_KEY');
+  if (!privateKey) missing.push('VAPID_PRIVATE_KEY');
+
+  if (publicKey && privateKey) {
+    const fingerprint = `${subject}:${publicKey.slice(0, 12)}`;
+    if (vapidInitializedFor !== fingerprint) {
+      try {
+        webPush.setVapidDetails(subject, publicKey, privateKey);
+        vapidInitializedFor = fingerprint;
+      } catch {
+        return {
+          configured: false,
+          publicKey: null,
+          privateKey: null,
+          subject,
+          missing: ['VALID_VAPID_KEYPAIR'],
+        };
+      }
+    }
+    return { configured: true, publicKey, privateKey, subject, missing: [] };
+  }
+
+  return {
+    configured: false,
+    publicKey: null,
+    privateKey: null,
+    subject,
+    missing,
+  };
+}
+
+function isSafePushEndpoint(rawUrl: string): boolean {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:') return false;
+    if (isPrivateOrLoopbackHost(parsed.hostname)) return false;
+    return rawUrl.length <= 1024;
+  } catch {
+    return false;
+  }
+}
+
+function rememberDispatchedPushEvent(eventId: string): boolean {
+  if (dispatchedPushEventIds.has(eventId)) return true;
+  dispatchedPushEventIds.add(eventId);
+  if (dispatchedPushEventIds.size > MAX_DISPATCHED_EVENT_IDS) {
+    const oldest = dispatchedPushEventIds.values().next().value;
+    if (oldest) dispatchedPushEventIds.delete(oldest);
+  }
+  return false;
+}
+
+function base64UrlEncode(input: Buffer | string): string {
+  const buf = typeof input === 'string' ? Buffer.from(input, 'utf8') : input;
+  return buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+async function getFirebaseAdminAccessToken(): Promise<string | null> {
+  const rawJson = (process.env.FIREBASE_SERVICE_ACCOUNT_JSON || '').trim();
+  if (!rawJson) return null;
+  const now = Date.now();
+  if (cachedAdminAccessToken && now < cachedAdminAccessToken.expiresAt - 60_000) {
+    return cachedAdminAccessToken.token;
+  }
+  try {
+    const sa = JSON.parse(rawJson) as {
+      client_email?: string;
+      private_key?: string;
+      token_uri?: string;
+    };
+    if (!sa.client_email || !sa.private_key) return null;
+    const tokenUri = sa.token_uri || 'https://oauth2.googleapis.com/token';
+    const nowSec = Math.floor(now / 1000);
+    const header = base64UrlEncode(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
+    const claim = base64UrlEncode(
+      JSON.stringify({
+        iss: sa.client_email,
+        scope:
+          'https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email',
+        aud: tokenUri,
+        iat: nowSec,
+        exp: nowSec + 3600,
+      }),
+    );
+    const signer = crypto.createSign('RSA-SHA256');
+    signer.update(`${header}.${claim}`);
+    signer.end();
+    const signature = base64UrlEncode(signer.sign(sa.private_key));
+    const assertion = `${header}.${claim}.${signature}`;
+
+    const resp = await fetch(tokenUri, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
+        assertion,
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!resp.ok) return null;
+    const data = (await resp.json()) as { access_token?: string; expires_in?: number };
+    if (!data.access_token) return null;
+    cachedAdminAccessToken = {
+      token: data.access_token,
+      expiresAt: now + (Number(data.expires_in) || 3600) * 1000,
+    };
+    return data.access_token;
+  } catch {
+    return null;
+  }
+}
+
+async function verifyFriendshipViaRtdb(
+  senderUid: string,
+  recipientUid: string,
+  senderIdToken: string,
+): Promise<boolean> {
+  try {
+    const safeSender = encodeURIComponent(senderUid);
+    const safeRecipient = encodeURIComponent(recipientUid);
+    const url = `${FIREBASE_DATABASE_URL}/friends/${safeSender}/${safeRecipient}.json?auth=${encodeURIComponent(senderIdToken)}`;
+    const resp = await fetch(url, { signal: AbortSignal.timeout(6000) });
+    if (!resp.ok) return false;
+    const val = await resp.json();
+    return Boolean(val && typeof val === 'object');
+  } catch {
+    return false;
+  }
+}
+
+async function getRecipientPrefsForPush(recipientUid: string): Promise<ServerNotificationPrefs> {
+  const adminToken = await getFirebaseAdminAccessToken();
+  if (adminToken) {
+    try {
+      const url = `${FIREBASE_DATABASE_URL}/userNotificationSettings/${encodeURIComponent(recipientUid)}.json?access_token=${encodeURIComponent(adminToken)}`;
+      const resp = await fetch(url, { signal: AbortSignal.timeout(6000) });
+      if (resp.ok) {
+        const data = (await resp.json()) as Partial<ServerNotificationPrefs> | null;
+        if (data && typeof data === 'object') {
+          return {
+            pushEnabled: data.pushEnabled !== false,
+            messageNotifications: data.messageNotifications !== false,
+            callNotifications: data.callNotifications !== false,
+            soundEnabled: data.soundEnabled !== false,
+            updatedAt: typeof data.updatedAt === 'number' ? data.updatedAt : Date.now(),
+          };
+        }
+      }
+    } catch {
+      // Fall back to server-synced preferences
+    }
+  }
+  const cached = serverNotificationPrefs.get(recipientUid);
+  if (cached) return cached;
+  return {
+    pushEnabled: true,
+    messageNotifications: true,
+    callNotifications: true,
+    soundEnabled: true,
+    updatedAt: Date.now(),
+  };
+}
+
+async function getRecipientPushSubscriptions(recipientUid: string): Promise<ServerPushSubscription[]> {
+  const byId = new Map<string, ServerPushSubscription>();
+  const adminToken = await getFirebaseAdminAccessToken();
+  if (adminToken) {
+    try {
+      const url = `${FIREBASE_DATABASE_URL}/userPushSubscriptions/${encodeURIComponent(recipientUid)}.json?access_token=${encodeURIComponent(adminToken)}`;
+      const resp = await fetch(url, { signal: AbortSignal.timeout(6000) });
+      if (resp.ok) {
+        const data = (await resp.json()) as Record<string, ServerPushSubscription> | null;
+        if (data && typeof data === 'object') {
+          for (const [key, sub] of Object.entries(data)) {
+            if (sub && sub.endpoint && sub.p256dh && sub.auth && isSafePushEndpoint(sub.endpoint)) {
+              byId.set(key, { ...sub, id: sub.id || key });
+            }
+          }
+        }
+      }
+    } catch {
+      // Fall back to runtime memory registry
+    }
+  }
+  const mem = serverPushSubscriptions.get(recipientUid);
+  if (mem) {
+    for (const [key, sub] of mem.entries()) {
+      if (!byId.has(key) && isSafePushEndpoint(sub.endpoint)) {
+        byId.set(key, sub);
+      }
+    }
+  }
+  return Array.from(byId.values());
+}
+
+async function removeExpiredPushSubscription(recipientUid: string, subId: string): Promise<void> {
+  serverPushSubscriptions.get(recipientUid)?.delete(subId);
+  const adminToken = await getFirebaseAdminAccessToken();
+  if (adminToken) {
+    try {
+      const url = `${FIREBASE_DATABASE_URL}/userPushSubscriptions/${encodeURIComponent(recipientUid)}/${encodeURIComponent(subId)}.json?access_token=${encodeURIComponent(adminToken)}`;
+      await fetch(url, { method: 'DELETE', signal: AbortSignal.timeout(5000) });
+    } catch {
+      // Ignore cleanup errors
+    }
+  }
+}
+
+const pushSubscribeSchema = z.object({
+  id: z.string().trim().min(4).max(120).regex(/^[a-zA-Z0-9_-]+$/),
+  endpoint: z.string().trim().min(10).max(1024),
+  p256dh: z.string().trim().min(10).max(512),
+  auth: z.string().trim().min(8).max(256),
+  userAgent: z.string().trim().max(320).optional(),
+  prefs: z
+    .object({
+      pushEnabled: z.boolean(),
+      messageNotifications: z.boolean(),
+      callNotifications: z.boolean(),
+      soundEnabled: z.boolean(),
+    })
+    .optional(),
+});
+
+const pushUnsubscribeSchema = z.object({
+  id: z.string().trim().min(4).max(120).regex(/^[a-zA-Z0-9_-]+$/).optional(),
+  endpoint: z.string().trim().max(1024).optional(),
+});
+
+const pushPrefsSchema = z.object({
+  pushEnabled: z.boolean(),
+  messageNotifications: z.boolean(),
+  callNotifications: z.boolean(),
+  soundEnabled: z.boolean(),
+});
+
+const pushNotifySchema = z.object({
+  type: z.enum(['message', 'incoming_call']),
+  recipientUid: z.string().trim().min(2).max(128),
+  eventId: z.string().trim().min(4).max(140).regex(/^[a-zA-Z0-9_:-]+$/),
+  title: z.string().trim().min(1).max(80),
+  body: z.string().trim().min(1).max(200),
+  avatarUrl: z.string().trim().max(512).optional(),
+  convId: z.string().trim().max(260).optional(),
+  callId: z.string().trim().max(140).optional(),
+});
+
+// Public VAPID public key & server readiness status (NEVER exposes private key)
+app.get('/api/push/config', (_req: Request, res: Response) => {
+  const vapid = getVapidConfig();
+  res.json({
+    configured: vapid.configured,
+    publicKey: vapid.publicKey,
+    firebaseAdminConfigured: Boolean((process.env.FIREBASE_SERVICE_ACCOUNT_JSON || '').trim()),
+    missing: vapid.missing,
+  });
+});
+
+// Register authenticated user's browser PushSubscription reference
+app.post('/api/push/subscribe', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  const parsed = pushSubscribeSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid push subscription payload.' });
+    return;
+  }
+  const { id, endpoint, p256dh, auth, userAgent, prefs } = parsed.data;
+  if (!isSafePushEndpoint(endpoint)) {
+    res.status(400).json({ error: 'Push subscription endpoint must be a valid public HTTPS URL.' });
+    return;
+  }
+  const uid = req.firebaseUser!.uid;
+  let userMap = serverPushSubscriptions.get(uid);
+  if (!userMap) {
+    userMap = new Map();
+    serverPushSubscriptions.set(uid, userMap);
+  }
+  userMap.set(id, {
+    id,
+    endpoint,
+    p256dh,
+    auth,
+    userAgent,
+    updatedAt: Date.now(),
+  });
+  if (prefs) {
+    serverNotificationPrefs.set(uid, { ...prefs, updatedAt: Date.now() });
+  }
+  res.json({ ok: true, id });
+});
+
+// Remove authenticated user's push subscription reference
+app.post('/api/push/unsubscribe', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  const parsed = pushUnsubscribeSchema.safeParse(req.body || {});
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid unsubscribe request.' });
+    return;
+  }
+  const uid = req.firebaseUser!.uid;
+  const userMap = serverPushSubscriptions.get(uid);
+  if (userMap) {
+    if (parsed.data.id) {
+      userMap.delete(parsed.data.id);
+    } else if (parsed.data.endpoint) {
+      for (const [k, v] of userMap.entries()) {
+        if (v.endpoint === parsed.data.endpoint) userMap.delete(k);
+      }
+    } else {
+      userMap.clear();
+    }
+  }
+  res.json({ ok: true });
+});
+
+// Keep owner-authenticated notification preference cache in sync for push enforcement
+app.post('/api/push/preferences', requireAuth, (req: AuthenticatedRequest, res: Response) => {
+  const parsed = pushPrefsSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid notification preferences.' });
+    return;
+  }
+  const uid = req.firebaseUser!.uid;
+  serverNotificationPrefs.set(uid, {
+    ...parsed.data,
+    updatedAt: Date.now(),
+  });
+  res.json({ ok: true });
+});
+
+// Send real VAPID Web Push notification to an accepted friend
+app.post('/api/push/notify', requireAuth, async (req: AuthenticatedRequest, res: Response) => {
+  const vapid = getVapidConfig();
+  if (!vapid.configured) {
+    res.json({
+      ok: false,
+      configured: false,
+      sent: 0,
+      message: 'Web Push VAPID keys are not configured on the server.',
+    });
+    return;
+  }
+
+  const parsed = pushNotifySchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: 'Invalid notification payload.' });
+    return;
+  }
+
+  const senderUid = req.firebaseUser!.uid;
+  const { type, recipientUid, eventId, title, body, avatarUrl, convId, callId } = parsed.data;
+  if (recipientUid === senderUid) {
+    res.status(400).json({ error: 'Cannot send push notification to yourself.' });
+    return;
+  }
+
+  if (rememberDispatchedPushEvent(`${recipientUid}:${eventId}`)) {
+    res.json({ ok: true, configured: true, sent: 0, deduplicated: true });
+    return;
+  }
+
+  const senderIdToken = (req.headers.authorization || '').slice(7).trim();
+  const isFriend = await verifyFriendshipViaRtdb(senderUid, recipientUid, senderIdToken);
+  if (!isFriend) {
+    res.status(403).json({ error: 'You can only send notifications to accepted friends.' });
+    return;
+  }
+
+  const prefs = await getRecipientPrefsForPush(recipientUid);
+  if (!prefs.pushEnabled) {
+    res.json({ ok: true, configured: true, sent: 0, suppressed: 'push_disabled' });
+    return;
+  }
+  if (type === 'message' && !prefs.messageNotifications) {
+    res.json({ ok: true, configured: true, sent: 0, suppressed: 'messages_disabled' });
+    return;
+  }
+  if (type === 'incoming_call' && !prefs.callNotifications) {
+    res.json({ ok: true, configured: true, sent: 0, suppressed: 'calls_disabled' });
+    return;
+  }
+
+  const subscriptions = await getRecipientPushSubscriptions(recipientUid);
+  if (subscriptions.length === 0) {
+    res.json({ ok: true, configured: true, sent: 0, reason: 'no_active_subscriptions' });
+    return;
+  }
+
+  const safeAvatar = sanitizeSafeHttpsUrl(avatarUrl);
+  const payload = JSON.stringify({
+    eventId,
+    type,
+    title,
+    body,
+    avatarUrl: safeAvatar || '',
+    peerUid: senderUid,
+    convId: convId || '',
+    callId: callId || '',
+    silent: !prefs.soundEnabled,
+    tag: type === 'incoming_call' && callId ? `call:${callId}` : `event:${eventId}`,
+    timestamp: Date.now(),
+    url:
+      type === 'incoming_call' && callId
+        ? `./?call=${encodeURIComponent(callId)}&caller=${encodeURIComponent(senderUid)}&action=open`
+        : `./?tab=message&chat=${encodeURIComponent(senderUid)}`,
+  });
+
+  let sent = 0;
+  let failed = 0;
+
+  await Promise.all(
+    subscriptions.map(async (sub) => {
+      try {
+        await webPush.sendNotification(
+          {
+            endpoint: sub.endpoint,
+            keys: {
+              p256dh: sub.p256dh,
+              auth: sub.auth,
+            },
+          },
+          payload,
+          {
+            TTL: type === 'incoming_call' ? 45 : 3600,
+            urgency: type === 'incoming_call' ? 'high' : 'normal',
+          },
+        );
+        sent += 1;
+      } catch (err) {
+        failed += 1;
+        const statusCode = (err as { statusCode?: number })?.statusCode;
+        if (statusCode === 404 || statusCode === 410) {
+          await removeExpiredPushSubscription(recipientUid, sub.id);
+        }
+      }
+    }),
+  );
+
+  res.json({ ok: true, configured: true, sent, failed });
 });
 
 // Unknown API route handler

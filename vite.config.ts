@@ -67,6 +67,7 @@ export default defineConfig(() => {
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
+          'push-sw.js',
         ],
         manifest: {
           id: './',
@@ -102,6 +103,7 @@ export default defineConfig(() => {
           ],
         },
         workbox: {
+          importScripts: ['push-sw.js'],
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff,woff2}'],
           globIgnores: ['**/version.json', '**/android-release.json', '**/*.apk'],
@@ -119,7 +121,7 @@ export default defineConfig(() => {
               handler: 'NetworkOnly',
             },
             {
-              urlPattern: /\/api\/music\//i,
+              urlPattern: /\/api\/(music|push)\//i,
               handler: 'NetworkOnly',
             },
           ],

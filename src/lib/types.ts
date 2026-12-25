@@ -88,6 +88,10 @@ export interface LocalSettings {
   allowFriendRequests: boolean;
   showActivityStatus: boolean;
   notificationsEnabled: boolean;
+  pushNotificationsEnabled?: boolean;
+  messageNotificationsEnabled?: boolean;
+  callNotificationsEnabled?: boolean;
+  notificationSoundEnabled?: boolean;
   screenshotProtection?: boolean;
   seeded: boolean;
   updatedAt: number;
@@ -579,18 +583,36 @@ export interface CallIceCandidatePayload {
   sdpMLineIndex?: number | null;
 }
 
+export interface CallScreenShareState {
+  active: boolean;
+  sharerUid: string;
+  updatedAt: number;
+}
+
+export interface CallRenegotiationPayload {
+  fromUid: string;
+  type: 'offer' | 'answer';
+  sdp: string;
+  seq: number;
+  sharing: boolean;
+  updatedAt: number;
+}
+
 export interface CallSessionRecord {
   id: string;
   callerUid: string;
   calleeUid: string;
   status: CallStatus;
   createdAt: number;
+  connectedAt?: number;
   updatedAt: number;
   endedAt?: number;
   endedBy?: string;
   endReason?: string;
   offer?: CallSdpPayload;
   answer?: CallSdpPayload;
+  screenShare?: CallScreenShareState;
+  renegotiation?: CallRenegotiationPayload;
   callerCandidates?: Record<string, CallIceCandidatePayload>;
   calleeCandidates?: Record<string, CallIceCandidatePayload>;
 }
@@ -623,3 +645,52 @@ export interface UserMusicTrack {
   updatedAt: number;
 }
 
+export interface NotificationSettingsRecord {
+  pushEnabled: boolean;
+  messageNotifications: boolean;
+  callNotifications: boolean;
+  soundEnabled: boolean;
+  updatedAt: number;
+}
+
+export interface PushSubscriptionRef {
+  id: string;
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  userAgent?: string;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface NotificationEventRecord {
+  id: string;
+  type: 'message' | 'incoming_call';
+  senderUid: string;
+  recipientUid: string;
+  convId?: string;
+  callId?: string;
+  createdAt: number;
+}
+
+export type CallHistoryOutcome =
+  | 'connected'
+  | 'missed'
+  | 'rejected'
+  | 'cancelled'
+  | 'failed'
+  | 'busy';
+
+export interface CallHistoryRecord {
+  callId: string;
+  convId: string;
+  callerUid: string;
+  calleeUid: string;
+  status: CallHistoryOutcome;
+  startedAt: number;
+  connectedAt: number | null;
+  endedAt: number;
+  durationSec: number;
+  countedAsConnected: boolean;
+  createdAt: number;
+}

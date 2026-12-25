@@ -16,9 +16,12 @@ import { base64ChunksToBlob, blobToBase64Chunks, decryptChunkedBlob, MAX_RTDB_PH
 import { sanitizeMusicAttachmentForRtdb } from './musicApi.ts';
 import { resolvePostPrivacy } from './postPrivacy.ts';
 import type {
+  NotificationEventRecord,
+  NotificationSettingsRecord,
   PostPrivacy,
   PostStorageBucket,
   ProfileVisibility,
+  PushSubscriptionRef,
   ReactionType,
   RealtimeCommentRecord,
   RealtimeConversationMeta,
@@ -1899,6 +1902,86 @@ export async function fetchRealtimeUserPrivacySettings(uid: string): Promise<{
       screenshotProtection: null,
     };
   }
+}
+
+export async function saveRealtimeNotificationSettings(
+  uid: string,
+  prefs: NotificationSettingsRecord,
+): Promise<void> {
+  const db = getRtdb();
+  if (!db) throw new Error('Database is not configured.');
+  if (!uid) throw new Error('Please sign in to save notification settings.');
+  await set(ref(db, `userNotificationSettings/${uid}`), {
+    pushEnabled: Boolean(prefs.pushEnabled),
+    messageNotifications: Boolean(prefs.messageNotifications),
+    callNotifications: Boolean(prefs.callNotifications),
+    soundEnabled: Boolean(prefs.soundEnabled),
+    updatedAt: typeof prefs.updatedAt === 'number' ? prefs.updatedAt : Date.now(),
+  });
+}
+
+export async function fetchRealtimeNotificationSettings(
+  uid: string,
+): Promise<NotificationSettingsRecord | null> {
+  const db = getRtdb();
+  if (!db || !uid) return null;
+  try {
+    const snap = await get(ref(db, `userNotificationSettings/${uid}`));
+    if (!snap.exists()) return null;
+    const val = snap.val() as Partial<NotificationSettingsRecord>;
+    if (
+      typeof val.pushEnabled !== 'boolean' ||
+      typeof val.messageNotifications !== 'boolean' ||
+      typeof val.callNotifications !== 'boolean' ||
+      typeof val.soundEnabled !== 'boolean'
+    ) {
+      return null;
+    }
+    return {
+      pushEnabled: val.pushEnabled,
+      messageNotifications: val.messageNotifications,
+      callNotifications: val.callNotifications,
+      soundEnabled: val.soundEnabled,
+      updatedAt: typeof val.updatedAt === 'number' ? val.updatedAt : Date.now(),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function saveRealtimePushSubscription(
+  uid: string,
+  sub: PushSubscriptionRef,
+): Promise<void> {
+  const db = getRtdb();
+  if (!db || !uid || !sub.id) return;
+  await set(ref(db, `userPushSubscriptions/${uid}/${sub.id}`), sub);
+}
+
+export async function removeRealtimePushSubscription(
+  uid: string,
+  subId: string,
+): Promise<void> {
+  const db = getRtdb();
+  if (!db || !uid || !subId) return;
+  await remove(ref(db, `userPushSubscriptions/${uid}/${subId}`));
+}
+
+export async function writeRealtimeNotificationEvent(
+  event: NotificationEventRecord,
+): Promise<void> {
+  const db = getRtdb();
+  if (!db || !event.recipientUid || !event.id) return;
+  const payload: Record<string, unknown> = {
+    id: event.id,
+    type: event.type,
+    senderUid: event.senderUid,
+    recipientUid: event.recipientUid,
+    createdAt: event.createdAt || Date.now(),
+  };
+  if (event.convId) payload.convId = event.convId;
+  if (event.callId) payload.callId = event.callId;
+  await set(ref(db, `notificationEvents/${event.recipientUid}/${event.id}`), payload);
 }
 
 export async function getRealtimeUserProfileDetails(

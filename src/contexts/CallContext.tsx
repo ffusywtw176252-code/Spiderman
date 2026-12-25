@@ -24,7 +24,9 @@ import {
   isAcceptedFriendForCall,
   isPeerBusyForCall,
   isRelayCandidate,
+  isScreenShareSupported,
   isWebRtcAudioSupported,
+  recordCallConnectedAt,
   registerIncomingCallDisconnectCleanup,
   requestMicrophoneStream,
   RING_TIMEOUT_MS,
@@ -36,22 +38,31 @@ import {
   subscribeCallSession,
   subscribeIncomingCall,
   subscribeRemoteCandidates,
+  updateCallScreenShare,
   updateCallSessionStatus,
+  writeCallHistoryRecord,
+  writeCallRenegotiation,
   writeIncomingCall,
 } from '../lib/audioCall.ts';
 import {
-  ANDROID_PWA_AUDIO_ROUTE_NOTICE,
   endNativeCallAudioSession,
-  isAndroidWebWithoutNativeAudioRouting,
   isNativeAndroidAudioRoutingSupported,
-  setNativeSpeakerEnabled,
   startNativeCallAudioSession,
-  subscribeNativeAudioRouteChanged,
-  type AudioRouteState,
-  type AudioRouteType,
 } from '../lib/callAudioRouting.ts';
-import { isRealtimeDbConfigured } from '../lib/realtimeDb.ts';
-import type { CallStatus, IncomingCallRecord } from '../lib/types.ts';
+import {
+  closeCallNotification,
+  getNotificationPrefsFromSettings,
+  notifyFriendViaPush,
+  showBrowserNotification,
+} from '../lib/notifications.ts';
+import { getConversationId, getRealtimeUser, isRealtimeDbConfigured } from '../lib/realtimeDb.ts';
+import type {
+  CallHistoryOutcome,
+  CallSessionRecord,
+  CallStatus,
+  IncomingCallRecord,
+  LocalSettings,
+} from '../lib/types.ts';
 
 export type CallUiPhase =
   | 'idle'
@@ -73,11 +84,11 @@ export interface ActiveCallUiState {
   statusLabel: string;
   errorMessage: string | null;
   isMuted: boolean;
-  isSpeakerOn: boolean;
-  audioRouteType: AudioRouteType;
-  audioRouteLabel: string;
-  speakerNotice: string | null;
-  audioRoutingLimited: boolean;
+  isLocalScreenSharing: boolean;
+  isRemoteScreenSharing: boolean;
+  screenSharerUid: string | null;
+  remoteScreenStream: MediaStream | null;
+  screenShareNotice: string | null;
   durationSec: number;
   isDirectVerified: boolean;
   remoteSpeaking: boolean;
@@ -91,7 +102,8 @@ interface CallContextValue {
   rejectIncomingCall: () => Promise<void>;
   endActiveCall: () => Promise<void>;
   toggleMute: () => void;
-  toggleSpeaker: () => Promise<void>;
+  startScreenShare: () => Promise<void>;
+  stopScreenShare: () => Promise<void>;
   dismissCallOverlay: () => void;
 }
 
@@ -103,22 +115,30 @@ const CallContext = createContext<CallContextValue>({
   rejectIncomingCall: async () => {},
   endActiveCall: async () => {},
   toggleMute: () => {},
-  toggleSpeaker: async () => {},
+  startScreenShare: async () => {},
+  stopScreenShare: async () => {},
   dismissCallOverlay: () => {},
 });
 
 export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { authUser } = useLocalApp();
+  const { authUser, settings } = useLocalApp();
   const { ensureSubscribed } = useUserDirectory();
   const myUid = authUser?.uid || null;
-  const audioRoutingLimited = useMemo(() => isAndroidWebWithoutNativeAudioRouting(), []);
 
   const [callState, setCallState] = useState<ActiveCallUiState | null>(null);
+  const settingsRef = useRef<LocalSettings | null>(null);
+
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
 
   const pcRef = useRef<RTCPeerConnection | null>(null);
   const localStreamRef = useRef<MediaStream | null>(null);
+  const localScreenStreamRef = useRef<MediaStream | null>(null);
+  const screenSenderRef = useRef<RTCRtpSender | null>(null);
   const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
   const remoteStreamRef = useRef<MediaStream | null>(null);
+  const remoteScreenStreamRef = useRef<MediaStream | null>(null);
   const audioAnalyserCleanupRef = useRef<(() => void) | null>(null);
 
   const activeCallIdRef = useRef<string | null>(null);
@@ -128,7 +148,6 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const unsubSessionRef = useRef<(() => void) | null>(null);
   const unsubCandidatesRef = useRef<(() => void) | null>(null);
-  const unsubRouteRef = useRef<(() => void) | null>(null);
   const cancelActiveDiscRef = useRef<(() => void) | null>(null);
   const cancelIncomingDiscRef = useRef<(() => void) | null>(null);
   const stopRingtoneRef = useRef<(() => void) | null>(null);
@@ -138,12 +157,21 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const durationTimerRef = useRef<number | null>(null);
   const heartbeatTimerRef = useRef<number | null>(null);
   const autoDismissTimerRef = useRef<number | null>(null);
-  const speakerNoticeTimerRef = useRef<number | null>(null);
-  const speakerOnRef = useRef(false);
+  const screenNoticeTimerRef = useRef<number | null>(null);
+  const localScreenTrackEndedHandlerRef = useRef<(() => void) | null>(null);
+  const remoteScreenEndedHandlerRef = useRef<{ track: MediaStreamTrack; fn: () => void } | null>(null);
+  const screenShareBusyRef = useRef(false);
+  const renegSeqCounterRef = useRef(0);
+  const myPendingRenegSeqRef = useRef(0);
+  const lastHandledRenegKeyRef = useRef<string | null>(null);
   const addedCandidateKeysRef = useRef<Set<string>>(new Set());
   const queuedCandidatesRef = useRef<RTCIceCandidateInit[]>([]);
   const remoteDescSetRef = useRef(false);
   const answeredHandledRef = useRef(false);
+  const callStartedAtRef = useRef<number | null>(null);
+  const callConnectedAtRef = useRef<number | null>(null);
+  const historyWrittenCallIdRef = useRef<string | null>(null);
+  const pendingCallActionRef = useRef<{ callId: string; action: 'accept' | 'reject' } | null>(null);
 
   const updatePhase = useCallback((next: CallUiPhase) => {
     phaseRef.current = next;
@@ -175,9 +203,9 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       window.clearTimeout(autoDismissTimerRef.current);
       autoDismissTimerRef.current = null;
     }
-    if (speakerNoticeTimerRef.current !== null) {
-      window.clearTimeout(speakerNoticeTimerRef.current);
-      speakerNoticeTimerRef.current = null;
+    if (screenNoticeTimerRef.current !== null) {
+      window.clearTimeout(screenNoticeTimerRef.current);
+      screenNoticeTimerRef.current = null;
     }
   }, []);
 
@@ -196,13 +224,45 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     unsubSessionRef.current = null;
     unsubCandidatesRef.current?.();
     unsubCandidatesRef.current = null;
-    unsubRouteRef.current?.();
-    unsubRouteRef.current = null;
 
     cancelActiveDiscRef.current?.();
     cancelActiveDiscRef.current = null;
     cancelIncomingDiscRef.current?.();
     cancelIncomingDiscRef.current = null;
+
+    if (localScreenStreamRef.current) {
+      const tracks = localScreenStreamRef.current.getTracks();
+      if (localScreenTrackEndedHandlerRef.current) {
+        tracks.forEach((t) => {
+          try {
+            t.removeEventListener('ended', localScreenTrackEndedHandlerRef.current!);
+          } catch {
+            // Ignore cleanup errors
+          }
+        });
+        localScreenTrackEndedHandlerRef.current = null;
+      }
+      stopMediaStream(localScreenStreamRef.current);
+      localScreenStreamRef.current = null;
+    }
+    screenSenderRef.current = null;
+    screenShareBusyRef.current = false;
+
+    if (remoteScreenEndedHandlerRef.current) {
+      try {
+        remoteScreenEndedHandlerRef.current.track.removeEventListener(
+          'ended',
+          remoteScreenEndedHandlerRef.current.fn,
+        );
+      } catch {
+        // Ignore cleanup errors
+      }
+      remoteScreenEndedHandlerRef.current = null;
+    }
+    if (remoteScreenStreamRef.current) {
+      stopMediaStream(remoteScreenStreamRef.current);
+      remoteScreenStreamRef.current = null;
+    }
 
     if (pcRef.current) {
       try {
@@ -224,21 +284,10 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       try {
         remoteAudioRef.current.pause();
         remoteAudioRef.current.srcObject = null;
-        const sinkAudio = remoteAudioRef.current as HTMLAudioElement & {
-          setSinkId?: (sinkId: string) => Promise<void>;
-        };
-        if (
-          !isNativeAndroidAudioRoutingSupported() &&
-          speakerOnRef.current &&
-          typeof sinkAudio.setSinkId === 'function'
-        ) {
-          void sinkAudio.setSinkId('').catch(() => {});
-        }
       } catch {
         // Ignore audio element reset errors
       }
     }
-    speakerOnRef.current = false;
     remoteStreamRef.current = null;
 
     // Restore original Android AudioManager mode & route after call ends
@@ -248,6 +297,9 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     queuedCandidatesRef.current = [];
     remoteDescSetRef.current = false;
     answeredHandledRef.current = false;
+    renegSeqCounterRef.current = 0;
+    myPendingRenegSeqRef.current = 0;
+    lastHandledRenegKeyRef.current = null;
 
     const callId = opts?.callIdOverride ?? activeCallIdRef.current;
     const calleeUid = opts?.calleeUidOverride ?? (activeRoleRef.current === 'caller' ? activePeerUidRef.current : myUid);
@@ -262,6 +314,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     activeCallIdRef.current = null;
     activeRoleRef.current = null;
     activePeerUidRef.current = null;
+    callStartedAtRef.current = null;
+    callConnectedAtRef.current = null;
   }, [clearAllTimers, myUid, stopRingtone]);
 
   const scheduleAutoDismiss = useCallback((ms = 2600) => {
@@ -284,6 +338,59 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const role = activeRoleRef.current;
     const peerUid = activePeerUidRef.current;
     const calleeUid = role === 'caller' ? peerUid : myUid;
+    const callerUid = role === 'caller' ? myUid : peerUid;
+    const startedAt = callStartedAtRef.current;
+    const connectedAt = callConnectedAtRef.current;
+
+    if (callId) {
+      closeCallNotification(callId);
+    }
+
+    // Write exactly one idempotent in-chat callHistory record for this callId
+    if (
+      callId &&
+      callerUid &&
+      calleeUid &&
+      callerUid !== calleeUid &&
+      historyWrittenCallIdRef.current !== callId
+    ) {
+      historyWrittenCallIdRef.current = callId;
+      const endedAt = Date.now();
+      const lowerLabel = (params.statusLabel || '').toLowerCase();
+      let outcome: CallHistoryOutcome;
+      if (connectedAt !== null) {
+        outcome = 'connected';
+      } else if (params.signalStatus === 'rejected' || lowerLabel.includes('declined') || lowerLabel.includes('rejected')) {
+        outcome = 'rejected';
+      } else if (params.signalStatus === 'missed' || lowerLabel.includes('no answer') || lowerLabel.includes('missed')) {
+        outcome = 'missed';
+      } else if (params.signalStatus === 'busy' || lowerLabel.includes('busy')) {
+        outcome = 'busy';
+      } else if (params.signalStatus === 'failed' || params.phase === 'error') {
+        outcome = 'failed';
+      } else {
+        outcome = 'cancelled';
+      }
+      const safeStartedAt = Math.min(startedAt ?? endedAt, endedAt);
+      const isConnected = outcome === 'connected' && connectedAt !== null;
+      const durationSec = isConnected
+        ? Math.max(0, Math.round((endedAt - connectedAt) / 1000))
+        : 0;
+      const convId = getConversationId(callerUid, calleeUid);
+      void writeCallHistoryRecord({
+        callId,
+        convId,
+        callerUid,
+        calleeUid,
+        status: outcome,
+        startedAt: safeStartedAt,
+        connectedAt: isConnected ? connectedAt : null,
+        endedAt,
+        durationSec,
+        countedAsConnected: isConnected,
+        createdAt: safeStartedAt,
+      });
+    }
 
     if (callId && params.signalStatus) {
       await updateCallSessionStatus(callId, params.signalStatus, {
@@ -303,6 +410,11 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
             statusLabel: params.statusLabel,
             errorMessage: params.errorMessage ?? null,
             remoteSpeaking: false,
+            isLocalScreenSharing: false,
+            isRemoteScreenSharing: false,
+            screenSharerUid: null,
+            remoteScreenStream: null,
+            screenShareNotice: null,
           }
         : null,
     );
@@ -320,35 +432,119 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [myUid, scheduleAutoDismiss, teardownMediaAndConnections, updatePhase]);
 
-  const applyRouteStateToUi = useCallback((route: AudioRouteState) => {
-    speakerOnRef.current = Boolean(route.speakerOn);
+  const ensureNativeAudioRoutingStarted = useCallback(async () => {
+    if (!isNativeAndroidAudioRoutingSupported()) return;
+    await startNativeCallAudioSession();
+  }, []);
+
+  const showScreenShareNotice = useCallback((message: string) => {
+    if (screenNoticeTimerRef.current !== null) {
+      window.clearTimeout(screenNoticeTimerRef.current);
+    }
+    setCallState((prev) => (prev ? { ...prev, screenShareNotice: message } : null));
+    screenNoticeTimerRef.current = window.setTimeout(() => {
+      setCallState((prev) => (prev ? { ...prev, screenShareNotice: null } : null));
+      screenNoticeTimerRef.current = null;
+    }, 5500);
+  }, []);
+
+  const clearRemoteScreenStream = useCallback(() => {
+    if (remoteScreenEndedHandlerRef.current) {
+      try {
+        remoteScreenEndedHandlerRef.current.track.removeEventListener(
+          'ended',
+          remoteScreenEndedHandlerRef.current.fn,
+        );
+      } catch {
+        // Ignore cleanup errors
+      }
+      remoteScreenEndedHandlerRef.current = null;
+    }
+    if (remoteScreenStreamRef.current) {
+      stopMediaStream(remoteScreenStreamRef.current);
+      remoteScreenStreamRef.current = null;
+    }
     setCallState((prev) =>
-      prev
+      prev && (prev.isRemoteScreenSharing || prev.remoteScreenStream || prev.screenSharerUid)
         ? {
             ...prev,
-            isSpeakerOn: Boolean(route.speakerOn),
-            audioRouteType: route.routeType || (route.speakerOn ? 'speaker' : 'default'),
-            audioRouteLabel: route.routeLabel || (route.speakerOn ? 'Speaker' : 'Default'),
+            isRemoteScreenSharing: false,
+            screenSharerUid: null,
+            remoteScreenStream: null,
           }
-        : null,
+        : prev,
     );
   }, []);
 
-  const ensureNativeAudioRoutingStarted = useCallback(async () => {
-    if (!isNativeAndroidAudioRoutingSupported()) return;
-    if (!unsubRouteRef.current) {
-      const unsub = await subscribeNativeAudioRouteChanged((route) => {
-        if (route?.supported) {
-          applyRouteStateToUi(route);
-        }
-      });
-      unsubRouteRef.current = unsub;
-    }
-    const route = await startNativeCallAudioSession();
-    if (route?.supported) {
-      applyRouteStateToUi(route);
-    }
-  }, [applyRouteStateToUi]);
+  const handleSessionScreenShareAndRenegotiation = useCallback(
+    (session: CallSessionRecord) => {
+      const callId = activeCallIdRef.current;
+      const pc = pcRef.current;
+      if (!myUid || !callId) return;
+
+      // Sync remote sharing banner & clear video immediately when sharer stops
+      const ss = session.screenShare;
+      if (ss?.active && ss.sharerUid && ss.sharerUid !== myUid) {
+        setCallState((prev) =>
+          prev && (!prev.isRemoteScreenSharing || prev.screenSharerUid !== ss.sharerUid)
+            ? { ...prev, isRemoteScreenSharing: true, screenSharerUid: ss.sharerUid }
+            : prev,
+        );
+      } else if (ss && !ss.active) {
+        clearRemoteScreenStream();
+      }
+
+      // Handle WebRTC SDP renegotiation directly over the existing P2P PeerConnection
+      const reneg = session.renegotiation;
+      if (!reneg || !reneg.sdp || !reneg.fromUid || reneg.fromUid === myUid || !pc) return;
+      const key = `${reneg.fromUid}_${reneg.seq}_${reneg.type}`;
+      if (lastHandledRenegKeyRef.current === key) return;
+      lastHandledRenegKeyRef.current = key;
+
+      if (reneg.type === 'offer') {
+        void (async () => {
+          try {
+            if (!reneg.sharing) {
+              clearRemoteScreenStream();
+            }
+            if (pc.signalingState !== 'stable') {
+              await pc.setLocalDescription({ type: 'rollback' }).catch(() => {});
+            }
+            await pc.setRemoteDescription(
+              new RTCSessionDescription({ type: 'offer', sdp: reneg.sdp }),
+            );
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+            await writeCallRenegotiation(callId, {
+              fromUid: myUid,
+              type: 'answer',
+              sdp: answer.sdp || '',
+              seq: reneg.seq,
+              sharing: reneg.sharing,
+            });
+            if (!reneg.sharing) {
+              clearRemoteScreenStream();
+            }
+          } catch {
+            // Keep existing audio call alive if renegotiation fails
+          }
+        })();
+      } else if (reneg.type === 'answer' && reneg.seq === myPendingRenegSeqRef.current) {
+        void (async () => {
+          try {
+            if (pc.signalingState === 'have-local-offer') {
+              await pc.setRemoteDescription(
+                new RTCSessionDescription({ type: 'answer', sdp: reneg.sdp }),
+              );
+            }
+          } catch {
+            // Keep existing audio call alive
+          }
+        })();
+      }
+    },
+    [clearRemoteScreenStream, myUid],
+  );
 
   const primeRemoteAudioElement = useCallback(() => {
     const audioEl = remoteAudioRef.current;
@@ -444,10 +640,60 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
 
       pc.ontrack = (event) => {
+        if (event.track.kind === 'video') {
+          // Ignore duplicate firing for the exact same active video track
+          const currentTrack = remoteScreenStreamRef.current?.getVideoTracks()[0];
+          if (currentTrack && currentTrack.id === event.track.id) {
+            return;
+          }
+
+          // Properly stop and detach any previous screen-share track before showing the new one
+          if (remoteScreenEndedHandlerRef.current) {
+            try {
+              remoteScreenEndedHandlerRef.current.track.removeEventListener(
+                'ended',
+                remoteScreenEndedHandlerRef.current.fn,
+              );
+            } catch {
+              // Ignore cleanup errors
+            }
+            remoteScreenEndedHandlerRef.current = null;
+          }
+          if (remoteScreenStreamRef.current) {
+            stopMediaStream(remoteScreenStreamRef.current);
+            remoteScreenStreamRef.current = null;
+          }
+
+          const videoStream = new MediaStream([event.track]);
+          remoteScreenStreamRef.current = videoStream;
+
+          const handleRemoteEnded = () => {
+            if (remoteScreenStreamRef.current?.getVideoTracks()[0]?.id === event.track.id) {
+              clearRemoteScreenStream();
+            }
+          };
+          remoteScreenEndedHandlerRef.current = { track: event.track, fn: handleRemoteEnded };
+          event.track.addEventListener('ended', handleRemoteEnded);
+
+          setCallState((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  isRemoteScreenSharing: true,
+                  screenSharerUid: prev.screenSharerUid || activePeerUidRef.current,
+                  remoteScreenStream: videoStream,
+                }
+              : null,
+          );
+          return;
+        }
+
         const stream = event.streams[0] || new MediaStream([event.track]);
         remoteStreamRef.current = stream;
         if (remoteAudioRef.current) {
-          remoteAudioRef.current.srcObject = stream;
+          if (remoteAudioRef.current.srcObject !== stream) {
+            remoteAudioRef.current.srcObject = stream;
+          }
           remoteAudioRef.current.muted = false;
           remoteAudioRef.current.volume = 1;
           void remoteAudioRef.current.play().catch(() => {
@@ -479,8 +725,11 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
           window.clearTimeout(connectTimerRef.current);
           connectTimerRef.current = null;
         }
+        const connectedAt = callConnectedAtRef.current ?? Date.now();
+        callConnectedAtRef.current = connectedAt;
+        closeCallNotification(callId);
         updatePhase('connected');
-        void updateCallSessionStatus(callId, 'connected').catch(() => {});
+        void recordCallConnectedAt(callId, connectedAt);
         setCallState((prev) =>
           prev
             ? {
@@ -546,7 +795,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       return pc;
     },
-    [attachRemoteAudioMonitor, finishWithTerminal, startDurationTimer, stopRingtone, updatePhase],
+    [attachRemoteAudioMonitor, clearRemoteScreenStream, finishWithTerminal, startDurationTimer, stopRingtone, updatePhase],
   );
 
   // Global listener for incoming calls on ANY screen
@@ -557,6 +806,33 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (!incoming) {
         // If caller canceled while ringing on our screen
         if (phaseRef.current === 'incoming') {
+          const cancelledCallId = activeCallIdRef.current;
+          const cancelledCallerUid = activePeerUidRef.current;
+          const startedAt = callStartedAtRef.current;
+          closeCallNotification(cancelledCallId);
+          if (
+            cancelledCallId &&
+            cancelledCallerUid &&
+            myUid &&
+            historyWrittenCallIdRef.current !== cancelledCallId
+          ) {
+            historyWrittenCallIdRef.current = cancelledCallId;
+            const endedAt = Date.now();
+            const safeStartedAt = Math.min(startedAt ?? endedAt, endedAt);
+            void writeCallHistoryRecord({
+              callId: cancelledCallId,
+              convId: getConversationId(cancelledCallerUid, myUid),
+              callerUid: cancelledCallerUid,
+              calleeUid: myUid,
+              status: 'missed',
+              startedAt: safeStartedAt,
+              connectedAt: null,
+              endedAt,
+              durationSec: 0,
+              countedAsConnected: false,
+              createdAt: safeStartedAt,
+            });
+          }
           stopRingtone();
           updatePhase('ended');
           setCallState((prev) =>
@@ -565,6 +841,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
           activeCallIdRef.current = null;
           activeRoleRef.current = null;
           activePeerUidRef.current = null;
+          callStartedAtRef.current = null;
+          callConnectedAtRef.current = null;
           scheduleAutoDismiss(2000);
         }
         return;
@@ -572,6 +850,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (incoming.status !== 'ringing') return;
       if (Date.now() - Number(incoming.createdAt || 0) > RING_TIMEOUT_MS + 5_000) {
+        closeCallNotification(incoming.callId);
         void clearIncomingCall(myUid);
         return;
       }
@@ -592,6 +871,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       activeCallIdRef.current = incoming.callId;
       activeRoleRef.current = 'callee';
       activePeerUidRef.current = incoming.callerUid;
+      callStartedAtRef.current = typeof incoming.createdAt === 'number' ? incoming.createdAt : Date.now();
+      callConnectedAtRef.current = null;
       updatePhase('incoming');
 
       setCallState({
@@ -602,18 +883,57 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
         statusLabel: 'Incoming audio call…',
         errorMessage: null,
         isMuted: false,
-        isSpeakerOn: false,
-        audioRouteType: 'default',
-        audioRouteLabel: 'Default',
-        speakerNotice: null,
-        audioRoutingLimited,
+        isLocalScreenSharing: false,
+        isRemoteScreenSharing: false,
+        screenSharerUid: null,
+        remoteScreenStream: null,
+        screenShareNotice: null,
         durationSec: 0,
         isDirectVerified: false,
         remoteSpeaking: false,
       });
 
+      const prefs = getNotificationPrefsFromSettings(settingsRef.current);
       stopRingtone();
-      stopRingtoneRef.current = startLocalRingtone('incoming');
+      if (prefs.pushEnabled && prefs.callNotifications && prefs.soundEnabled) {
+        stopRingtoneRef.current = startLocalRingtone('incoming');
+      }
+
+      if (
+        prefs.pushEnabled &&
+        prefs.callNotifications &&
+        typeof document !== 'undefined' &&
+        document.visibilityState !== 'visible'
+      ) {
+        void getRealtimeUser(incoming.callerUid)
+          .then((caller) => {
+            if (activeCallIdRef.current !== incoming.callId || phaseRef.current !== 'incoming') return;
+            showBrowserNotification(
+              caller?.displayName || 'Incoming Call',
+              'Incoming Audio Call',
+              {
+                tag: `call:${incoming.callId}`,
+                icon: caller?.photoURL || undefined,
+                requireInteraction: true,
+                silent: !prefs.soundEnabled,
+              },
+            );
+          })
+          .catch(() => {});
+      }
+
+      // If user clicked Accept or Reject from a system notification before RTDB snapshot arrived
+      if (pendingCallActionRef.current?.callId === incoming.callId) {
+        const pendingAction = pendingCallActionRef.current.action;
+        pendingCallActionRef.current = null;
+        window.setTimeout(() => {
+          window.dispatchEvent(
+            new CustomEvent('spiderman:exec-call-action', {
+              detail: { callId: incoming.callId, action: pendingAction },
+            }),
+          );
+        }, 60);
+      }
 
       // Watch session for caller hangup/cancel while ringing
       unsubSessionRef.current?.();
@@ -623,12 +943,36 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
           phaseRef.current === 'incoming' &&
           (session.status === 'ended' || session.status === 'missed' || session.status === 'failed')
         ) {
+          closeCallNotification(incoming.callId);
+          if (
+            myUid &&
+            historyWrittenCallIdRef.current !== incoming.callId
+          ) {
+            historyWrittenCallIdRef.current = incoming.callId;
+            const endedAt = Date.now();
+            const safeStartedAt = Math.min(callStartedAtRef.current ?? endedAt, endedAt);
+            void writeCallHistoryRecord({
+              callId: incoming.callId,
+              convId: getConversationId(incoming.callerUid, myUid),
+              callerUid: incoming.callerUid,
+              calleeUid: myUid,
+              status: session.status === 'failed' ? 'failed' : 'missed',
+              startedAt: safeStartedAt,
+              connectedAt: null,
+              endedAt,
+              durationSec: 0,
+              countedAsConnected: false,
+              createdAt: safeStartedAt,
+            });
+          }
           stopRingtone();
           unsubSessionRef.current?.();
           unsubSessionRef.current = null;
           activeCallIdRef.current = null;
           activeRoleRef.current = null;
           activePeerUidRef.current = null;
+          callStartedAtRef.current = null;
+          callConnectedAtRef.current = null;
           updatePhase('ended');
           setCallState((prev) =>
             prev ? { ...prev, phase: 'ended', statusLabel: session.status === 'missed' ? 'Missed call' : 'Call ended' } : null,
@@ -641,7 +985,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return () => {
       unsub();
     };
-  }, [audioRoutingLimited, ensureSubscribed, myUid, scheduleAutoDismiss, stopRingtone, updatePhase]);
+  }, [ensureSubscribed, myUid, scheduleAutoDismiss, stopRingtone, updatePhase]);
 
   // Cleanup everything on unmount / logout
   useEffect(() => {
@@ -663,11 +1007,11 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
           statusLabel: 'Unavailable',
           errorMessage: 'Please sign in to place audio calls.',
           isMuted: false,
-          isSpeakerOn: false,
-          audioRouteType: 'default',
-          audioRouteLabel: 'Default',
-          speakerNotice: null,
-          audioRoutingLimited,
+          isLocalScreenSharing: false,
+          isRemoteScreenSharing: false,
+          screenSharerUid: null,
+          remoteScreenStream: null,
+          screenShareNotice: null,
           durationSec: 0,
           isDirectVerified: false,
           remoteSpeaking: false,
@@ -707,11 +1051,11 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
         statusLabel: 'Calling…',
         errorMessage: null,
         isMuted: false,
-        isSpeakerOn: false,
-        audioRouteType: 'default',
-        audioRouteLabel: 'Default',
-        speakerNotice: null,
-        audioRoutingLimited,
+        isLocalScreenSharing: false,
+        isRemoteScreenSharing: false,
+        screenSharerUid: null,
+        remoteScreenStream: null,
+        screenShareNotice: null,
         durationSec: 0,
         isDirectVerified: false,
         remoteSpeaking: false,
@@ -743,11 +1087,11 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
             statusLabel: 'User is busy on another call',
             errorMessage: null,
             isMuted: false,
-            isSpeakerOn: false,
-            audioRouteType: 'default',
-            audioRouteLabel: 'Default',
-            speakerNotice: null,
-            audioRoutingLimited,
+            isLocalScreenSharing: false,
+            isRemoteScreenSharing: false,
+            screenSharerUid: null,
+            remoteScreenStream: null,
+            screenShareNotice: null,
             durationSec: 0,
             isDirectVerified: false,
             remoteSpeaking: false,
@@ -771,6 +1115,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
         await pc.setLocalDescription(offer);
 
         const now = Date.now();
+        callStartedAtRef.current = now;
+        callConnectedAtRef.current = null;
         await createCallSessionRecord(
           {
             id: tempCallId,
@@ -790,6 +1136,22 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
           status: 'ringing',
           createdAt: now,
         });
+
+        // Fire-and-forget real Web Push notification to callee (strictly deduplicated by callId)
+        void getRealtimeUser(myUid)
+          .then((caller) =>
+            notifyFriendViaPush({
+              type: 'incoming_call',
+              senderUid: myUid,
+              recipientUid: peerUid,
+              eventId: tempCallId,
+              title: caller?.displayName || 'Incoming Call',
+              body: 'Incoming Audio Call',
+              avatarUrl: caller?.photoURL || '',
+              callId: tempCallId,
+            }),
+          )
+          .catch(() => {});
 
         cancelIncomingDiscRef.current = registerIncomingCallDisconnectCleanup(peerUid);
         cancelActiveDiscRef.current = await setMyActiveCall(myUid, tempCallId, peerUid);
@@ -885,6 +1247,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
               errorMessage: DIRECT_P2P_FAILED_MESSAGE,
               deleteSignalingDelayMs: 600,
             });
+          } else if (phaseRef.current === 'connected') {
+            handleSessionScreenShareAndRenegotiation(session);
           }
         });
 
@@ -913,11 +1277,11 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
           statusLabel: 'Call could not start',
           errorMessage: message,
           isMuted: false,
-          isSpeakerOn: false,
-          audioRouteType: 'default',
-          audioRouteLabel: 'Default',
-          speakerNotice: null,
-          audioRoutingLimited,
+          isLocalScreenSharing: false,
+          isRemoteScreenSharing: false,
+          screenSharerUid: null,
+          remoteScreenStream: null,
+          screenShareNotice: null,
           durationSec: 0,
           isDirectVerified: false,
           remoteSpeaking: false,
@@ -925,12 +1289,12 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     },
     [
-      audioRoutingLimited,
       createConfiguredPeerConnection,
       ensureNativeAudioRoutingStarted,
       ensureSubscribed,
       finishWithTerminal,
       flushQueuedCandidates,
+      handleSessionScreenShareAndRenegotiation,
       myUid,
       primeRemoteAudioElement,
       scheduleAutoDismiss,
@@ -1012,6 +1376,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
             errorMessage: DIRECT_P2P_FAILED_MESSAGE,
             deleteSignalingDelayMs: 600,
           });
+        } else if (phaseRef.current === 'connected') {
+          handleSessionScreenShareAndRenegotiation(updated);
         }
       });
 
@@ -1044,6 +1410,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     ensureNativeAudioRoutingStarted,
     finishWithTerminal,
     flushQueuedCandidates,
+    handleSessionScreenShareAndRenegotiation,
     myUid,
     primeRemoteAudioElement,
     scheduleAutoDismiss,
@@ -1056,6 +1423,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const rejectIncomingCall = useCallback(async () => {
     const callId = activeCallIdRef.current;
     if (!myUid || !callId) return;
+    closeCallNotification(callId);
     stopRingtone();
     await clearIncomingCall(myUid);
     await finishWithTerminal({
@@ -1066,6 +1434,30 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       deleteSignalingDelayMs: 1200,
     });
   }, [finishWithTerminal, myUid, stopRingtone]);
+
+  // Execute Accept / Reject actions triggered from Web Push notifications or URL params
+  useEffect(() => {
+    const handleNotificationCallAction = (e: Event) => {
+      const detail = (e as CustomEvent<{ callId?: string; action?: string }>).detail;
+      if (!detail?.callId || (detail.action !== 'accept' && detail.action !== 'reject')) return;
+      if (activeCallIdRef.current === detail.callId && phaseRef.current === 'incoming') {
+        if (detail.action === 'accept') {
+          void acceptIncomingCall();
+        } else {
+          void rejectIncomingCall();
+        }
+      } else if (!activeCallIdRef.current) {
+        pendingCallActionRef.current = {
+          callId: detail.callId,
+          action: detail.action,
+        };
+      }
+    };
+    window.addEventListener('spiderman:exec-call-action', handleNotificationCallAction);
+    return () => {
+      window.removeEventListener('spiderman:exec-call-action', handleNotificationCallAction);
+    };
+  }, [acceptIncomingCall, rejectIncomingCall]);
 
   const endActiveCall = useCallback(async () => {
     if (!activeCallIdRef.current) {
@@ -1098,164 +1490,204 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setCallState((prev) => (prev ? { ...prev, isMuted: nextMuted } : null));
   }, []);
 
-  const showSpeakerNotice = useCallback((message: string) => {
-    if (speakerNoticeTimerRef.current !== null) {
-      window.clearTimeout(speakerNoticeTimerRef.current);
+  const stopScreenShare = useCallback(async () => {
+    const stream = localScreenStreamRef.current;
+    const sender = screenSenderRef.current;
+    const pc = pcRef.current;
+    const callId = activeCallIdRef.current;
+
+    if (stream) {
+      const tracks = stream.getTracks();
+      if (localScreenTrackEndedHandlerRef.current) {
+        tracks.forEach((t) => {
+          try {
+            t.removeEventListener('ended', localScreenTrackEndedHandlerRef.current!);
+          } catch {
+            // Ignore cleanup errors
+          }
+        });
+        localScreenTrackEndedHandlerRef.current = null;
+      }
+      stopMediaStream(stream);
+      localScreenStreamRef.current = null;
     }
-    setCallState((prev) => (prev ? { ...prev, speakerNotice: message } : null));
-    speakerNoticeTimerRef.current = window.setTimeout(() => {
-      setCallState((prev) => (prev ? { ...prev, speakerNotice: null } : null));
-      speakerNoticeTimerRef.current = null;
-    }, 4500);
-  }, []);
 
-  const toggleSpeaker = useCallback(async () => {
-    const nextSpeakerOn = !speakerOnRef.current;
+    screenSenderRef.current = null;
+    screenShareBusyRef.current = false;
+    setCallState((prev) =>
+      prev ? { ...prev, isLocalScreenSharing: false, screenShareNotice: null } : null,
+    );
 
-    // 1. Native Android APK path: use real Android AudioManager routing (API 31+ setCommunicationDevice, legacy fallback on API 23-30)
-    if (isNativeAndroidAudioRoutingSupported()) {
-      const route = await setNativeSpeakerEnabled(nextSpeakerOn);
-      if (!route || !route.supported) {
-        showSpeakerNotice(
-          route?.error || 'Could not control Android audio routing on this device.',
-        );
-        return;
-      }
-
-      applyRouteStateToUi(route);
-      primeRemoteAudioElement();
-
-      if (route.applied === false) {
-        if (nextSpeakerOn && route.hasSpeaker === false) {
-          showSpeakerNotice('No built-in loudspeaker is available on this device.');
-        } else if (route.error) {
-          showSpeakerNotice(route.error);
-        } else {
-          showSpeakerNotice(
-            `Could not switch audio output from ${route.routeLabel || 'the current device'}.`,
-          );
+    // Ensure zero duplicate or stale video senders remain on the PeerConnection
+    if (pc) {
+      const videoSenders = pc.getSenders().filter((s) => s === sender || s.track?.kind === 'video');
+      for (const s of videoSenders) {
+        try {
+          if (s.track) s.track.stop();
+        } catch {
+          // Ignore track stop errors
         }
-        return;
+        try {
+          pc.removeTrack(s);
+        } catch {
+          // Ignore sender removal errors
+        }
       }
+    }
 
-      if (speakerNoticeTimerRef.current !== null) {
-        window.clearTimeout(speakerNoticeTimerRef.current);
-        speakerNoticeTimerRef.current = null;
+    if (callId && myUid) {
+      await updateCallScreenShare(callId, { active: false, sharerUid: '' });
+      if (pc && pc.signalingState === 'stable') {
+        try {
+          const seq = ++renegSeqCounterRef.current;
+          myPendingRenegSeqRef.current = seq;
+          const offer = await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          await writeCallRenegotiation(callId, {
+            fromUid: myUid,
+            type: 'offer',
+            sdp: offer.sdp || '',
+            seq,
+            sharing: false,
+          });
+        } catch {
+          // Audio call remains active even if cleanup renegotiation fails
+        }
       }
-      setCallState((prev) => (prev ? { ...prev, speakerNotice: null } : null));
+    }
+  }, [myUid]);
+
+  const startScreenShare = useCallback(async () => {
+    if (screenShareBusyRef.current) return;
+    if (localScreenStreamRef.current) {
+      await stopScreenShare();
       return;
     }
 
-    // 2. Browser / PWA path: strictly use supported HTMLAudioElement.setSinkId() only
-    const audioEl = remoteAudioRef.current as
-      | (HTMLAudioElement & {
-          sinkId?: string;
-          setSinkId?: (sinkId: string) => Promise<void>;
-        })
-      | null;
+    if (phaseRef.current !== 'connected' || !pcRef.current || !activeCallIdRef.current || !myUid) {
+      showScreenShareNotice('Wait until the call is connected before sharing your screen.');
+      return;
+    }
 
-    if (!audioEl || typeof audioEl.setSinkId !== 'function') {
-      showSpeakerNotice(
-        audioRoutingLimited
-          ? ANDROID_PWA_AUDIO_ROUTE_NOTICE
-          : 'Manual speaker switching is not supported in this browser. Use your device’s audio output control instead.',
+    if (remoteScreenStreamRef.current) {
+      showScreenShareNotice('The other person is currently sharing their screen.');
+      return;
+    }
+
+    if (!isScreenShareSupported()) {
+      showScreenShareNotice(
+        'Phone screen sharing is not supported in this Chrome PWA or browser version. Open the site in a browser with screen capture support to share your screen.',
       );
       return;
     }
 
-    let devices: MediaDeviceInfo[] = [];
+    screenShareBusyRef.current = true;
+    let screenStream: MediaStream;
     try {
-      if (navigator.mediaDevices && typeof navigator.mediaDevices.enumerateDevices === 'function') {
-        const all = await navigator.mediaDevices.enumerateDevices();
-        devices = all.filter((d) => d.kind === 'audiooutput');
-      }
-    } catch {
-      devices = [];
-    }
-
-    try {
-      if (nextSpeakerOn) {
-        const labeledOutputs = devices.filter((d) => d.label.trim().length > 0);
-        const speakerDevice =
-          labeledOutputs.find(
-            (d) =>
-              /speaker|loudspeaker|built-in/i.test(d.label) &&
-              !/earpiece|handset|receiver|headphone|headset|bluetooth|airpod|communications/i.test(
-                d.label,
-              ),
-          ) ||
-          labeledOutputs.find(
-            (d) =>
-              d.deviceId !== 'default' &&
-              d.deviceId !== 'communications' &&
-              !/earpiece|handset|receiver|headphone|headset|bluetooth|airpod/i.test(d.label),
-          );
-
-        const currentSink = typeof audioEl.sinkId === 'string' ? audioEl.sinkId : '';
-        if (
-          !speakerDevice ||
-          labeledOutputs.length < 2 ||
-          (currentSink && speakerDevice.deviceId === currentSink)
-        ) {
-          showSpeakerNotice(
-            audioRoutingLimited
-              ? ANDROID_PWA_AUDIO_ROUTE_NOTICE
-              : 'This browser does not expose a separate loudspeaker route. Use your phone’s audio output control instead.',
-          );
-          return;
-        }
-
-        await audioEl.setSinkId(speakerDevice.deviceId);
-        speakerOnRef.current = true;
-        setCallState((prev) =>
-          prev
-            ? {
-                ...prev,
-                isSpeakerOn: true,
-                audioRouteType: 'speaker',
-                audioRouteLabel: 'Speaker',
-                speakerNotice: null,
-              }
-            : null,
-        );
+      // Request immediately inside the user click handler for Android Chrome permission compliance
+      screenStream = await navigator.mediaDevices.getDisplayMedia({
+        video: {
+          frameRate: { ideal: 15, max: 30 },
+        },
+        audio: false,
+      });
+    } catch (err) {
+      screenShareBusyRef.current = false;
+      const name = err instanceof DOMException ? err.name : '';
+      if (name === 'NotAllowedError' || name === 'AbortError') {
+        showScreenShareNotice('Screen sharing was canceled.');
       } else {
-        const earpieceDevice = devices.find((d) =>
-          /earpiece|handset|receiver/i.test(d.label),
-        );
-        await audioEl.setSinkId(earpieceDevice?.deviceId || '');
-        speakerOnRef.current = false;
-        setCallState((prev) =>
-          prev
-            ? {
-                ...prev,
-                isSpeakerOn: false,
-                audioRouteType: earpieceDevice ? 'earpiece' : 'default',
-                audioRouteLabel: earpieceDevice ? 'Earpiece' : 'Default',
-                speakerNotice: null,
-              }
-            : null,
+        showScreenShareNotice(
+          'Screen sharing is unavailable on this device or browser.',
         );
       }
-
-      // Ensure remote audio remains unmuted and playing after switching output
-      audioEl.muted = false;
-      audioEl.volume = 1;
-      if (remoteStreamRef.current && audioEl.paused) {
-        await audioEl.play().catch(() => {});
-      }
-
-      if (speakerNoticeTimerRef.current !== null) {
-        window.clearTimeout(speakerNoticeTimerRef.current);
-        speakerNoticeTimerRef.current = null;
-      }
-    } catch {
-      showSpeakerNotice(
-        audioRoutingLimited
-          ? ANDROID_PWA_AUDIO_ROUTE_NOTICE
-          : 'Could not switch audio output in this browser. Use your device’s audio output control instead.',
-      );
+      return;
     }
-  }, [applyRouteStateToUi, audioRoutingLimited, primeRemoteAudioElement, showSpeakerNotice]);
+
+    const videoTracks = screenStream.getVideoTracks();
+    const videoTrack = videoTracks[0];
+    // Stop any unexpected extra video/audio tracks so only ONE screen video track is ever sent
+    for (let i = 1; i < videoTracks.length; i += 1) {
+      try {
+        videoTracks[i].stop();
+      } catch {
+        // Ignore
+      }
+    }
+    screenStream.getAudioTracks().forEach((t) => {
+      try {
+        t.stop();
+      } catch {
+        // Ignore
+      }
+    });
+
+    const pc = pcRef.current;
+    const callId = activeCallIdRef.current;
+
+    if (!videoTrack || !pc || !callId || phaseRef.current !== 'connected') {
+      stopMediaStream(screenStream);
+      screenShareBusyRef.current = false;
+      showScreenShareNotice('Could not start screen sharing. Please try again.');
+      return;
+    }
+
+    try {
+      // Remove any stale video sender before attaching the single active screen track
+      const staleVideoSenders = pc.getSenders().filter((s) => s.track?.kind === 'video');
+      for (const s of staleVideoSenders) {
+        try {
+          if (s.track && s.track.id !== videoTrack.id) s.track.stop();
+        } catch {
+          // Ignore
+        }
+        try {
+          pc.removeTrack(s);
+        } catch {
+          // Ignore
+        }
+      }
+
+      const singleVideoStream = new MediaStream([videoTrack]);
+      localScreenStreamRef.current = singleVideoStream;
+      const sender = pc.addTrack(videoTrack, singleVideoStream);
+      screenSenderRef.current = sender;
+
+      const handleTrackEnded = () => {
+        void stopScreenShare();
+      };
+      localScreenTrackEndedHandlerRef.current = handleTrackEnded;
+      videoTrack.addEventListener('ended', handleTrackEnded);
+
+      if (screenNoticeTimerRef.current !== null) {
+        window.clearTimeout(screenNoticeTimerRef.current);
+        screenNoticeTimerRef.current = null;
+      }
+
+      setCallState((prev) =>
+        prev ? { ...prev, isLocalScreenSharing: true, screenShareNotice: null } : null,
+      );
+
+      await updateCallScreenShare(callId, { active: true, sharerUid: myUid });
+
+      const seq = ++renegSeqCounterRef.current;
+      myPendingRenegSeqRef.current = seq;
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await writeCallRenegotiation(callId, {
+        fromUid: myUid,
+        type: 'offer',
+        sdp: offer.sdp || '',
+        seq,
+        sharing: true,
+      });
+      screenShareBusyRef.current = false;
+    } catch {
+      screenShareBusyRef.current = false;
+      await stopScreenShare();
+      showScreenShareNotice('Could not share your screen over this call. Audio call is still active.');
+    }
+  }, [myUid, showScreenShareNotice, stopScreenShare]);
 
   const dismissCallOverlay = useCallback(() => {
     if (autoDismissTimerRef.current !== null) {
@@ -1284,7 +1716,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       rejectIncomingCall,
       endActiveCall,
       toggleMute,
-      toggleSpeaker,
+      startScreenShare,
+      stopScreenShare,
       dismissCallOverlay,
     }),
     [
@@ -1295,8 +1728,9 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
       isBusy,
       rejectIncomingCall,
       startAudioCall,
+      startScreenShare,
+      stopScreenShare,
       toggleMute,
-      toggleSpeaker,
     ],
   );
 

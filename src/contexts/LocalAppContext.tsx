@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { subscribeUpdates } from '../lib/backgroundSync.ts';
 import {
   changeCurrentUserPassword,
@@ -20,6 +20,12 @@ import {
   updateSelfProfile,
   updateSettings,
 } from '../lib/localDb.ts';
+import {
+  getNotificationPrefsFromSettings,
+  playMessageNotificationSound,
+  showBrowserNotification,
+  syncPushPreferencesToServer,
+} from '../lib/notifications.ts';
 import type { AuthUserSession, LocalProfile, LocalSettings } from '../lib/types.ts';
 import { extractErrorMessage } from '../lib/utils.ts';
 
@@ -84,6 +90,12 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [enteredApp, setEnteredApp] = useState(false);
   const [initError, setInitError] = useState<string | null>(null);
   const [incomingCount, setIncomingCount] = useState(0);
+  const settingsRef = useRef<LocalSettings | null>(null);
+  const notifiedMsgIdsRef = useRef<Set<string>>(new Set());
+
+  useEffect(() => {
+    settingsRef.current = settings;
+  }, [settings]);
 
   const isAuthConfigured = isFirebaseAuthConfigured();
   const missingEnvVars = getMissingFirebaseEnvVars();
@@ -208,35 +220,62 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (!authUser?.uid || !dbReady) return;
     let cancelled = false;
     void import('../lib/realtimeDb.ts')
-      .then(async ({ isRealtimeDbConfigured, fetchRealtimeUserPrivacySettings }) => {
-        if (cancelled || !isRealtimeDbConfigured()) return;
-        const remote = await fetchRealtimeUserPrivacySettings(authUser.uid);
-        if (cancelled) return;
-        const patch: Record<string, unknown> = {};
-        if (remote.postPrivacy && settings?.postPrivacy !== remote.postPrivacy) {
-          patch.postPrivacy = remote.postPrivacy;
-        }
-        if (remote.profileVisibility && settings?.profileVisibility !== remote.profileVisibility) {
-          patch.profileVisibility = remote.profileVisibility;
-        }
-        if (
-          typeof remote.allowFriendRequests === 'boolean' &&
-          settings?.allowFriendRequests !== remote.allowFriendRequests
-        ) {
-          patch.allowFriendRequests = remote.allowFriendRequests;
-        }
-        if (
-          typeof remote.screenshotProtection === 'boolean' &&
-          Boolean(settings?.screenshotProtection) !== remote.screenshotProtection
-        ) {
-          patch.screenshotProtection = remote.screenshotProtection;
-        }
-        if (Object.keys(patch).length === 0) return;
-        const updated = await updateSettings(patch);
-        if (!cancelled) {
-          setSettings(updated);
-        }
-      })
+      .then(
+        async ({
+          isRealtimeDbConfigured,
+          fetchRealtimeUserPrivacySettings,
+          fetchRealtimeNotificationSettings,
+        }) => {
+          if (cancelled || !isRealtimeDbConfigured()) return;
+          const [remote, remoteNotif] = await Promise.all([
+            fetchRealtimeUserPrivacySettings(authUser.uid),
+            fetchRealtimeNotificationSettings(authUser.uid),
+          ]);
+          if (cancelled) return;
+          const patch: Record<string, unknown> = {};
+          if (remote.postPrivacy && settings?.postPrivacy !== remote.postPrivacy) {
+            patch.postPrivacy = remote.postPrivacy;
+          }
+          if (remote.profileVisibility && settings?.profileVisibility !== remote.profileVisibility) {
+            patch.profileVisibility = remote.profileVisibility;
+          }
+          if (
+            typeof remote.allowFriendRequests === 'boolean' &&
+            settings?.allowFriendRequests !== remote.allowFriendRequests
+          ) {
+            patch.allowFriendRequests = remote.allowFriendRequests;
+          }
+          if (
+            typeof remote.screenshotProtection === 'boolean' &&
+            Boolean(settings?.screenshotProtection) !== remote.screenshotProtection
+          ) {
+            patch.screenshotProtection = remote.screenshotProtection;
+          }
+          if (remoteNotif) {
+            if (settings?.notificationsEnabled !== remoteNotif.pushEnabled) {
+              patch.notificationsEnabled = remoteNotif.pushEnabled;
+            }
+            if (settings?.pushNotificationsEnabled !== remoteNotif.pushEnabled) {
+              patch.pushNotificationsEnabled = remoteNotif.pushEnabled;
+            }
+            if (settings?.messageNotificationsEnabled !== remoteNotif.messageNotifications) {
+              patch.messageNotificationsEnabled = remoteNotif.messageNotifications;
+            }
+            if (settings?.callNotificationsEnabled !== remoteNotif.callNotifications) {
+              patch.callNotificationsEnabled = remoteNotif.callNotifications;
+            }
+            if (settings?.notificationSoundEnabled !== remoteNotif.soundEnabled) {
+              patch.notificationSoundEnabled = remoteNotif.soundEnabled;
+            }
+            void syncPushPreferencesToServer(remoteNotif);
+          }
+          if (Object.keys(patch).length === 0) return;
+          const updated = await updateSettings(patch);
+          if (!cancelled) {
+            setSettings(updated);
+          }
+        },
+      )
       .catch(() => {
         // Silent if RTDB is unavailable
       });
@@ -285,12 +324,57 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       ([rtdb, sync]) => {
         if (!active || !rtdb.isRealtimeDbConfigured()) return;
 
+        let firstSnapshot = true;
         unsubInbox = rtdb.subscribePendingInbox(
           authUser.uid,
           (items) => {
+            const isInitial = firstSnapshot;
+            firstSnapshot = false;
             for (const item of items) {
+              const alreadyNotified = notifiedMsgIdsRef.current.has(item.msgId);
+              if (!alreadyNotified) {
+                notifiedMsgIdsRef.current.add(item.msgId);
+              }
               void sync
                 .processPendingInboxItem(item.conversationId, item.msgId, authUser.uid)
+                .then(() => {
+                  // Only alert for newly arriving messages (not historical backlog on initial login)
+                  if (isInitial || alreadyNotified || item.senderId === authUser.uid) return;
+                  const prefs = getNotificationPrefsFromSettings(settingsRef.current);
+                  if (!prefs.pushEnabled || !prefs.messageNotifications) return;
+                  if (prefs.soundEnabled) {
+                    playMessageNotificationSound();
+                  }
+                  if (typeof document !== 'undefined' && document.visibilityState !== 'visible') {
+                    void Promise.all([
+                      rtdb.getRealtimeUser(item.senderId),
+                      rtdb.getRealtimeMessage(item.conversationId, item.msgId),
+                    ])
+                      .then(([sender, msg]) => {
+                        const preview =
+                          msg?.type === 'photo'
+                            ? msg.text || 'Sent a photo'
+                            : msg?.type === 'voice'
+                              ? 'Sent a voice message'
+                              : msg?.type === 'link'
+                                ? msg.linkHost || msg.text || 'Shared a link'
+                                : (msg?.text || 'Sent you a message').slice(0, 120);
+                        showBrowserNotification(sender?.displayName || 'New Message', preview, {
+                          tag: `event:${item.msgId}`,
+                          icon: sender?.photoURL || undefined,
+                          silent: !prefs.soundEnabled,
+                          onClick: () => {
+                            window.dispatchEvent(
+                              new CustomEvent('spiderman:open-chat', {
+                                detail: { peerUid: item.senderId },
+                              }),
+                            );
+                          },
+                        });
+                      })
+                      .catch(() => {});
+                  }
+                })
                 .catch(() => {});
             }
           },

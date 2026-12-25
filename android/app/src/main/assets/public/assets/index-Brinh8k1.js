@@ -11674,7 +11674,7 @@ var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = require_react_jsx_runtime_production();
 })))();
 var APP_VERSION = "1.1.0";
-var APP_BUILD_ID = "1.1.0-20261225181249";
+var APP_BUILD_ID = "1.1.0-20261225183640";
 var PWAContext = import_react$1.createContext(null);
 function detectStandalone() {
 	if (typeof window === "undefined") return false;
@@ -12779,6 +12779,30 @@ var MapPin = createLucideIcon("map-pin", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Maximize2 = createLucideIcon("maximize-2", [
+	["path", {
+		d: "M15 3h6v6",
+		key: "1q9fwt"
+	}],
+	["path", {
+		d: "m21 3-7 7",
+		key: "1l2asr"
+	}],
+	["path", {
+		d: "m3 21 7-7",
+		key: "tjx5ai"
+	}],
+	["path", {
+		d: "M9 21H3v-6",
+		key: "wtvkvv"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Megaphone = createLucideIcon("megaphone", [
 	["path", {
 		d: "M11 6a13 13 0 0 0 8.4-2.8A1 1 0 0 1 21 4v12a1 1 0 0 1-1.6.8A13 13 0 0 0 11 14H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z",
@@ -12867,6 +12891,90 @@ var Mic = createLucideIcon("mic", [
 		height: "13",
 		rx: "3",
 		key: "s6n7sd"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Minimize2 = createLucideIcon("minimize-2", [
+	["path", {
+		d: "m14 10 7-7",
+		key: "oa77jy"
+	}],
+	["path", {
+		d: "M20 10h-6V4",
+		key: "mjg0md"
+	}],
+	["path", {
+		d: "m3 21 7-7",
+		key: "tjx5ai"
+	}],
+	["path", {
+		d: "M4 14h6v6",
+		key: "rmj7iw"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var MonitorOff = createLucideIcon("monitor-off", [
+	["path", {
+		d: "M17 17H4a2 2 0 0 1-2-2V5c0-1.5 1-2 1-2",
+		key: "k0q8oc"
+	}],
+	["path", {
+		d: "M22 15V5a2 2 0 0 0-2-2H9",
+		key: "cp1ac0"
+	}],
+	["path", {
+		d: "M8 21h8",
+		key: "1ev6f3"
+	}],
+	["path", {
+		d: "M12 17v4",
+		key: "1riwvh"
+	}],
+	["path", {
+		d: "m2 2 20 20",
+		key: "1ooewy"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var MonitorUp = createLucideIcon("monitor-up", [
+	["path", {
+		d: "m9 10 3-3 3 3",
+		key: "11gsxs"
+	}],
+	["path", {
+		d: "M12 13V7",
+		key: "h0r20n"
+	}],
+	["rect", {
+		width: "20",
+		height: "14",
+		x: "2",
+		y: "3",
+		rx: "2",
+		key: "48i651"
+	}],
+	["path", {
+		d: "M12 17v4",
+		key: "1riwvh"
+	}],
+	["path", {
+		d: "M8 21h8",
+		key: "1ev6f3"
 	}]
 ]);
 /**
@@ -12977,6 +13085,46 @@ var Pencil = createLucideIcon("pencil", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var PhoneIncoming = createLucideIcon("phone-incoming", [
+	["path", {
+		d: "M16 2v6h6",
+		key: "1mfrl5"
+	}],
+	["path", {
+		d: "m22 2-6 6",
+		key: "6f0sa0"
+	}],
+	["path", {
+		d: "M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384",
+		key: "9njp5v"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var PhoneMissed = createLucideIcon("phone-missed", [
+	["path", {
+		d: "m16 2 6 6",
+		key: "1gw87d"
+	}],
+	["path", {
+		d: "m22 2-6 6",
+		key: "6f0sa0"
+	}],
+	["path", {
+		d: "M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384",
+		key: "9njp5v"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var PhoneOff = createLucideIcon("phone-off", [
 	["path", {
 		d: "M10.1 13.9a14 14 0 0 0 3.732 2.668 1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2 18 18 0 0 1-12.728-5.272",
@@ -12989,6 +13137,26 @@ var PhoneOff = createLucideIcon("phone-off", [
 	["path", {
 		d: "M4.76 13.582A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 .244.473",
 		key: "10hv5p"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var PhoneOutgoing = createLucideIcon("phone-outgoing", [
+	["path", {
+		d: "m16 8 6-6",
+		key: "oawc05"
+	}],
+	["path", {
+		d: "M22 8V2h-6",
+		key: "oqy2zc"
+	}],
+	["path", {
+		d: "M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384",
+		key: "9njp5v"
 	}]
 ]);
 /**
@@ -13468,19 +13636,6 @@ var Users = createLucideIcon("users", [
 		key: "nufk8"
 	}]
 ]);
-/**
-* @license lucide-react v0.546.0 - ISC
-*
-* This source code is licensed under the ISC license.
-* See the LICENSE file in the root directory of this source tree.
-*/
-var Volume1 = createLucideIcon("volume-1", [["path", {
-	d: "M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z",
-	key: "uqj9uw"
-}], ["path", {
-	d: "M16 9a5 5 0 0 1 0 6",
-	key: "1q6k2b"
-}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -30593,520 +30748,6 @@ async function clearAllLocalData() {
 		settings: blankSettings
 	};
 }
-// src/contexts/LocalAppContext.tsx
-var LocalAppContext = import_react$1.createContext(null);
-var LocalAppProvider = ({ children }) => {
-	const [profile, setProfile] = import_react$1.useState(null);
-	const [settings, setSettings] = import_react$1.useState(null);
-	const [authUser, setAuthUser] = import_react$1.useState(null);
-	const [authReady, setAuthReady] = import_react$1.useState(false);
-	const [dbReady, setDbReady] = import_react$1.useState(false);
-	const [authBusy, setAuthBusy] = import_react$1.useState(false);
-	const [authError, setAuthError] = import_react$1.useState(null);
-	const [authNotice, setAuthNotice] = import_react$1.useState(null);
-	const [enteredApp, setEnteredApp] = import_react$1.useState(false);
-	const [initError, setInitError] = import_react$1.useState(null);
-	const [incomingCount, setIncomingCount] = import_react$1.useState(0);
-	const isAuthConfigured = isFirebaseAuthConfigured();
-	const missingEnvVars = getMissingFirebaseEnvVars();
-	const refreshIncomingCount = import_react$1.useCallback(async () => {
-		try {
-			const count = (await listFriendEntries()).filter((e) => e.friendship.status === "pending_in").length;
-			setIncomingCount(count);
-		} catch {}
-	}, []);
-	const refreshLocalState = import_react$1.useCallback(async () => {
-		setInitError(null);
-		try {
-			const data = await ensureLocalInitialized();
-			setProfile(data.profile);
-			setSettings(data.settings);
-			await refreshIncomingCount();
-		} catch (err) {
-			setInitError(extractErrorMessage(err));
-		} finally {
-			setDbReady(true);
-		}
-	}, [refreshIncomingCount]);
-	import_react$1.useEffect(() => {
-		refreshLocalState();
-	}, [refreshLocalState]);
-	import_react$1.useEffect(() => {
-		return subscribeToAuthState((user) => {
-			setAuthUser(user);
-			if (user) setEnteredApp(true);
-			setAuthReady(true);
-		}, (errMessage) => {
-			setAuthError(errMessage);
-			setAuthReady(true);
-		});
-	}, []);
-	import_react$1.useEffect(() => {
-		if (!authUser || !profile) return;
-		const needsName = profile.displayName === "You" || !profile.displayName;
-		const canSyncRemotePhoto = !profile.avatarMediaId && Boolean(authUser.photoURL) && profile.avatarRemoteUrl !== authUser.photoURL;
-		if (!needsName && !canSyncRemotePhoto) return;
-		const cleanUsername = (authUser.email || "").split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 24);
-		const updates = {};
-		if (needsName) {
-			updates.displayName = authUser.displayName;
-			if (profile.username === "member" && cleanUsername.length >= 3) updates.username = cleanUsername;
-		}
-		if (canSyncRemotePhoto) updates.avatarRemoteUrl = authUser.photoURL;
-		updateSelfProfile(updates).then((updated) => setProfile(updated)).catch(() => {});
-	}, [authUser, profile]);
-	import_react$1.useEffect(() => {
-		if (!authUser || !profile) return;
-		if (profile.displayName === "You" && authUser.displayName && authUser.displayName !== "You") return;
-		let cancelled = false;
-		__vitePreload(async () => {
-			const { isRealtimeDbConfigured, upsertRealtimeUserProfile } = await Promise.resolve().then(() => realtimeDb_exports);
-			return {
-				isRealtimeDbConfigured,
-				upsertRealtimeUserProfile
-			};
-		}, void 0, import.meta.url).then(({ isRealtimeDbConfigured, upsertRealtimeUserProfile }) => {
-			if (cancelled || !isRealtimeDbConfigured()) return;
-			return upsertRealtimeUserProfile({
-				uid: authUser.uid,
-				displayName: profile.displayName || authUser.displayName,
-				username: profile.username || authUser.email.split("@")[0] || "member",
-				email: authUser.email || "",
-				bio: profile.bio || "",
-				location: profile.location || "",
-				photoURL: profile.avatarRemoteUrl || void 0
-			});
-		}).catch(() => {});
-		return () => {
-			cancelled = true;
-		};
-	}, [
-		authUser,
-		profile?.displayName,
-		profile?.username,
-		profile?.bio,
-		profile?.location,
-		profile?.avatarRemoteUrl
-	]);
-	import_react$1.useEffect(() => {
-		if (!authUser?.uid || !dbReady) return;
-		let cancelled = false;
-		__vitePreload(async () => {
-			const { isRealtimeDbConfigured, fetchRealtimeUserPrivacySettings } = await Promise.resolve().then(() => realtimeDb_exports);
-			return {
-				isRealtimeDbConfigured,
-				fetchRealtimeUserPrivacySettings
-			};
-		}, void 0, import.meta.url).then(async ({ isRealtimeDbConfigured, fetchRealtimeUserPrivacySettings }) => {
-			if (cancelled || !isRealtimeDbConfigured()) return;
-			const remote = await fetchRealtimeUserPrivacySettings(authUser.uid);
-			if (cancelled) return;
-			const patch = {};
-			if (remote.postPrivacy && settings?.postPrivacy !== remote.postPrivacy) patch.postPrivacy = remote.postPrivacy;
-			if (remote.profileVisibility && settings?.profileVisibility !== remote.profileVisibility) patch.profileVisibility = remote.profileVisibility;
-			if (typeof remote.allowFriendRequests === "boolean" && settings?.allowFriendRequests !== remote.allowFriendRequests) patch.allowFriendRequests = remote.allowFriendRequests;
-			if (typeof remote.screenshotProtection === "boolean" && Boolean(settings?.screenshotProtection) !== remote.screenshotProtection) patch.screenshotProtection = remote.screenshotProtection;
-			if (Object.keys(patch).length === 0) return;
-			const updated = await updateSettings(patch);
-			if (!cancelled) setSettings(updated);
-		}).catch(() => {});
-		return () => {
-			cancelled = true;
-		};
-	}, [authUser?.uid, dbReady]);
-	import_react$1.useEffect(() => {
-		if (!authUser) return;
-		let unsub = null;
-		let active = true;
-		__vitePreload(async () => {
-			const { isRealtimeDbConfigured, subscribeIncomingRequests } = await Promise.resolve().then(() => realtimeDb_exports);
-			return {
-				isRealtimeDbConfigured,
-				subscribeIncomingRequests
-			};
-		}, void 0, import.meta.url).then(({ isRealtimeDbConfigured, subscribeIncomingRequests }) => {
-			if (!active || !isRealtimeDbConfigured()) return;
-			unsub = subscribeIncomingRequests(authUser.uid, (requests) => setIncomingCount(requests.length), () => {});
-		});
-		return () => {
-			active = false;
-			unsub?.();
-		};
-	}, [authUser]);
-	import_react$1.useEffect(() => {
-		if (!authUser) return;
-		let active = true;
-		let unsubInbox = null;
-		let unsubConn = null;
-		const triggerFlush = () => {
-			__vitePreload(async () => {
-				const { flushPendingOutgoingQueue } = await Promise.resolve().then(() => messageSync_exports);
-				return { flushPendingOutgoingQueue };
-			}, void 0, import.meta.url).then(({ flushPendingOutgoingQueue }) => flushPendingOutgoingQueue(authUser.uid)).catch(() => {});
-		};
-		Promise.all([__vitePreload(() => Promise.resolve().then(() => realtimeDb_exports), void 0, import.meta.url), __vitePreload(() => Promise.resolve().then(() => messageSync_exports), void 0, import.meta.url)]).then(([rtdb, sync]) => {
-			if (!active || !rtdb.isRealtimeDbConfigured()) return;
-			unsubInbox = rtdb.subscribePendingInbox(authUser.uid, (items) => {
-				for (const item of items) sync.processPendingInboxItem(item.conversationId, item.msgId, authUser.uid).catch(() => {});
-			}, () => {});
-			unsubConn = rtdb.subscribeConnectionState((connected) => {
-				if (connected) triggerFlush();
-			});
-		});
-		const onOnline = () => triggerFlush();
-		window.addEventListener("online", onOnline);
-		return () => {
-			active = false;
-			unsubInbox?.();
-			unsubConn?.();
-			window.removeEventListener("online", onOnline);
-		};
-	}, [authUser]);
-	import_react$1.useEffect(() => {
-		return subscribeUpdates((topic) => {
-			if (topic === "friends" && !authUser) refreshIncomingCount();
-			else if (topic === "profile" || topic === "settings") refreshLocalState();
-		});
-	}, [
-		authUser,
-		refreshIncomingCount,
-		refreshLocalState
-	]);
-	const signInWithEmail = import_react$1.useCallback(async (email, password) => {
-		setAuthBusy(true);
-		setAuthError(null);
-		setAuthNotice(null);
-		try {
-			const user = await signInWithEmailPassword(email, password);
-			setAuthUser(user);
-			setEnteredApp(true);
-			return true;
-		} catch (err) {
-			setAuthError(extractErrorMessage(err));
-			return false;
-		} finally {
-			setAuthBusy(false);
-		}
-	}, []);
-	const registerAccount = import_react$1.useCallback(async (params) => {
-		setAuthBusy(true);
-		setAuthError(null);
-		setAuthNotice(null);
-		try {
-			const res = await registerWithEmailPassword(params);
-			await updateSelfProfile({
-				displayName: params.fullName.trim(),
-				username: params.username.trim().toLowerCase()
-			}).then((updated) => setProfile(updated)).catch(() => {});
-			setAuthUser(res.user);
-			setEnteredApp(true);
-			if (res.verificationSent) setAuthNotice(`Account created. A verification link has been sent to ${res.user.email}.`);
-			return {
-				ok: true,
-				verificationSent: res.verificationSent,
-				warning: res.profileWarning
-			};
-		} catch (err) {
-			setAuthError(extractErrorMessage(err));
-			return { ok: false };
-		} finally {
-			setAuthBusy(false);
-		}
-	}, []);
-	const requestPasswordReset = import_react$1.useCallback(async (email) => {
-		setAuthBusy(true);
-		setAuthError(null);
-		setAuthNotice(null);
-		try {
-			await sendPasswordReset(email);
-			setAuthNotice(`If an account exists for ${email.trim()}, a password reset link has been sent.`);
-			return true;
-		} catch (err) {
-			setAuthError(extractErrorMessage(err));
-			return false;
-		} finally {
-			setAuthBusy(false);
-		}
-	}, []);
-	const resendVerificationEmail = import_react$1.useCallback(async () => {
-		setAuthBusy(true);
-		setAuthError(null);
-		setAuthNotice(null);
-		try {
-			await sendVerificationEmail();
-			setAuthNotice("Verification email sent. Please check your inbox.");
-			return true;
-		} catch (err) {
-			setAuthError(extractErrorMessage(err));
-			return false;
-		} finally {
-			setAuthBusy(false);
-		}
-	}, []);
-	const refreshAuthUser = import_react$1.useCallback(async () => {
-		setAuthBusy(true);
-		setAuthError(null);
-		try {
-			const updated = await reloadCurrentAuthUser();
-			if (updated) setAuthUser(updated);
-			return updated;
-		} catch (err) {
-			setAuthError(extractErrorMessage(err));
-			return null;
-		} finally {
-			setAuthBusy(false);
-		}
-	}, []);
-	const linkPasswordToAccount = import_react$1.useCallback(async (newPassword) => {
-		setAuthBusy(true);
-		setAuthError(null);
-		setAuthNotice(null);
-		try {
-			const updated = await linkEmailPasswordToCurrentUser(newPassword);
-			setAuthUser(updated);
-			setAuthNotice("Email and password login has been linked to your account.");
-			return true;
-		} catch (err) {
-			setAuthError(extractErrorMessage(err));
-			return false;
-		} finally {
-			setAuthBusy(false);
-		}
-	}, []);
-	const changePassword = import_react$1.useCallback(async (currentPassword, newPassword) => {
-		setAuthBusy(true);
-		setAuthError(null);
-		setAuthNotice(null);
-		try {
-			await changeCurrentUserPassword(currentPassword, newPassword);
-			setAuthNotice("Your password has been updated.");
-			return true;
-		} catch (err) {
-			setAuthError(extractErrorMessage(err));
-			return false;
-		} finally {
-			setAuthBusy(false);
-		}
-	}, []);
-	const signOut = import_react$1.useCallback(async () => {
-		setAuthError(null);
-		setAuthNotice(null);
-		try {
-			await signOutFromFirebase();
-		} catch (err) {
-			setAuthError(extractErrorMessage(err));
-		} finally {
-			setAuthUser(null);
-			setEnteredApp(false);
-		}
-	}, []);
-	const clearAuthError = import_react$1.useCallback(() => setAuthError(null), []);
-	const clearAuthNotice = import_react$1.useCallback(() => setAuthNotice(null), []);
-	const enterApp = import_react$1.useCallback(() => setEnteredApp(true), []);
-	const saveProfile = import_react$1.useCallback(async (updates) => {
-		const updated = await updateSelfProfile(updates);
-		setProfile(updated);
-		return updated;
-	}, []);
-	const saveSettings = import_react$1.useCallback(async (partial) => {
-		const next = await updateSettings(partial);
-		setSettings(next);
-		return next;
-	}, []);
-	const resetAllLocalData = import_react$1.useCallback(async () => {
-		const fresh = await clearAllLocalData();
-		setProfile(fresh.profile);
-		setSettings(fresh.settings);
-		setIncomingCount(0);
-	}, []);
-	return /* @__PURE__ */ import_jsx_runtime.jsx(LocalAppContext.Provider, {
-		value: {
-			profile,
-			settings,
-			authUser,
-			isAuthConfigured,
-			missingEnvVars,
-			authBusy,
-			authError,
-			authNotice,
-			enteredApp,
-			ready: dbReady && authReady,
-			initError,
-			incomingCount,
-			setIncomingCount,
-			refreshIncomingCount,
-			refreshLocalState,
-			signInWithEmail,
-			registerAccount,
-			requestPasswordReset,
-			resendVerificationEmail,
-			refreshAuthUser,
-			linkPasswordToAccount,
-			changePassword,
-			signOut,
-			clearAuthError,
-			clearAuthNotice,
-			enterApp,
-			saveProfile,
-			saveSettings,
-			resetAllLocalData
-		},
-		children
-	});
-};
-function useLocalApp() {
-	const ctx = import_react$1.useContext(LocalAppContext);
-	if (!ctx) throw new Error("useLocalApp must be used inside LocalAppProvider");
-	return ctx;
-}
-// src/lib/adminConfig.ts
-/**
-* Exactly ONE account can ever hold Super Admin privileges.
-* Enforced both on the Express server (Firebase ID token verification)
-* and inside Firebase Realtime Database Security Rules.
-*/
-var SUPER_ADMIN_EMAIL = "asajim343@gmail.com";
-function isSuperAdminEmail(email, emailVerified) {
-	if (!email || !emailVerified) return false;
-	return email.trim().toLowerCase() === SUPER_ADMIN_EMAIL;
-}
-var PLAN_META = {
-	monthly: {
-		id: "monthly",
-		name: "Monthly",
-		durationLabel: "30 days",
-		durationDays: 30
-	},
-	six_months: {
-		id: "six_months",
-		name: "6 Months",
-		durationLabel: "180 days",
-		durationDays: 180
-	},
-	yearly: {
-		id: "yearly",
-		name: "Yearly",
-		durationLabel: "365 days",
-		durationDays: 365
-	}
-};
-var DEFAULT_PLATFORM_CONFIG = {
-	pricing: {
-		monthly: 5,
-		sixMonths: 25,
-		yearly: 45
-	},
-	benefits: [
-		"Premium profile badge next to your name",
-		"Exclusive monochrome & accent profile themes",
-		"Special Premium membership label on your profile",
-		"Custom profile header accent customization",
-		"Priority support review from the platform team",
-		"Early access to upcoming SPIDERMAN features"
-	],
-	paymentMethodsText: "Pay using an approved payment method arranged by the platform (for example: Bank Transfer, Mobile Banking, or PayPal), then submit your transaction ID / payment reference below. Never enter card numbers, CVVs, or passwords.",
-	verificationSettings: {
-		enabled: true,
-		feeUsd: 5,
-		requirements: "Active account with a verified email address, completed profile photo and username, and a valid payment reference submitted for Super Admin review.",
-		policyText: "This is a platform membership / paid verification badge reviewed by the Super Admin. It does NOT automatically represent government-issued identity verification. The badge may be removed if your membership expires, payment cannot be verified, or platform rules are violated."
-	},
-	announcement: {
-		enabled: false,
-		title: "",
-		body: "",
-		updatedAt: 0
-	},
-	updatedAt: 0
-};
-function getPlanPrice(config, plan) {
-	const pricing = config?.pricing ?? DEFAULT_PLATFORM_CONFIG.pricing;
-	switch (plan) {
-		case "monthly": return pricing.monthly;
-		case "six_months": return pricing.sixMonths;
-		case "yearly": return pricing.yearly;
-	}
-}
-var PROFILE_THEMES = [
-	{
-		id: "obsidian",
-		label: "Obsidian (Default)",
-		premiumOnly: false,
-		borderClass: "border-neutral-800",
-		headerAccentClass: "from-neutral-900 to-black",
-		ringClass: "ring-neutral-800"
-	},
-	{
-		id: "midnight",
-		label: "Midnight Blue",
-		premiumOnly: true,
-		borderClass: "border-sky-500/40",
-		headerAccentClass: "from-sky-950/80 to-black",
-		ringClass: "ring-sky-500/40"
-	},
-	{
-		id: "crimson",
-		label: "Spider Crimson",
-		premiumOnly: true,
-		borderClass: "border-rose-500/40",
-		headerAccentClass: "from-rose-950/80 to-black",
-		ringClass: "ring-rose-500/40"
-	},
-	{
-		id: "graphite",
-		label: "Silver Graphite",
-		premiumOnly: true,
-		borderClass: "border-neutral-400/50",
-		headerAccentClass: "from-neutral-700/60 to-black",
-		ringClass: "ring-neutral-400/50"
-	},
-	{
-		id: "gold",
-		label: "Obsidian Gold",
-		premiumOnly: true,
-		borderClass: "border-amber-400/45",
-		headerAccentClass: "from-amber-950/70 to-black",
-		ringClass: "ring-amber-400/45"
-	}
-];
-function getProfileThemeMeta(themeId) {
-	return PROFILE_THEMES.find((t) => t.id === themeId) ?? PROFILE_THEMES[0];
-}
-function isBadgePremiumActive(badge) {
-	if (!badge?.premium) return false;
-	if (badge.premiumExpiresAt && badge.premiumExpiresAt > 0 && badge.premiumExpiresAt < Date.now()) return false;
-	return true;
-}
-function isMembershipActive(membership) {
-	if (!membership || membership.status !== "active") return false;
-	return membership.expiresAt > Date.now();
-}
-function isAdCurrentlyActive(ad, now = Date.now()) {
-	if (!ad.active) return false;
-	if (ad.startDate && ad.startDate > now) return false;
-	if (ad.endDate && ad.endDate > 0 && ad.endDate < now) return false;
-	return true;
-}
-function sanitizeSafeHttpUrl(raw) {
-	if (!raw || typeof raw !== "string") return "";
-	try {
-		const parsed = new URL(raw.trim());
-		if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return "";
-		return parsed.toString();
-	} catch {
-		return "";
-	}
-}
-function sanitizeSafeHttpsUrl(raw) {
-	if (!raw || typeof raw !== "string") return "";
-	try {
-		const parsed = new URL(raw.trim());
-		if (parsed.protocol !== "https:") return "";
-		return parsed.toString();
-	} catch {
-		return "";
-	}
-}
 // node_modules/@firebase/database/dist/index.esm.js
 var name$1 = "@firebase/database";
 var version$1 = "1.1.8";
@@ -41641,754 +41282,6 @@ async function compressPhotoForRelay(file) {
 	if (bestBlob.size > 1258291.2) throw new Error("This photo is too large to send for offline delivery (limit: 1.2 MB). Please try a smaller photo.");
 	return bestBlob;
 }
-// src/lib/platformDb.ts
-function getRtdb$3() {
-	return getSharedRtdb();
-}
-async function fetchServerSuperAdminStatus() {
-	const token = await getCurrentUserIdToken();
-	if (!token) return {
-		isSuperAdmin: false,
-		emailVerified: false,
-		role: "USER"
-	};
-	try {
-		const resp = await fetch("/api/admin/me", {
-			headers: { Authorization: `Bearer ${token}` },
-			cache: "no-store"
-		});
-		if (!resp.ok) return {
-			isSuperAdmin: false,
-			emailVerified: false,
-			role: "USER"
-		};
-		const data = await resp.json();
-		return {
-			isSuperAdmin: Boolean(data.isSuperAdmin),
-			emailVerified: Boolean(data.emailVerified),
-			role: data.isSuperAdmin ? "SUPER_ADMIN" : "USER"
-		};
-	} catch {
-		return {
-			isSuperAdmin: false,
-			emailVerified: false,
-			role: "USER"
-		};
-	}
-}
-async function claimSuperAdminRoleRecord(uid, email) {
-	const db = getRtdb$3();
-	if (!db || email.trim().toLowerCase() !== "asajim343@gmail.com") return;
-	try {
-		const now = Date.now();
-		await set(ref$2(db, "superAdminRole"), {
-			uid,
-			email: SUPER_ADMIN_EMAIL,
-			updatedAt: now
-		});
-		if (!(await get(ref$2(db, `platformBadges/${uid}`))).val()?.isSuperAdmin) await update(ref$2(db, `platformBadges/${uid}`), {
-			uid,
-			isSuperAdmin: true,
-			updatedAt: now
-		});
-	} catch {}
-}
-function startRealtimePresence(uid) {
-	const db = getRtdb$3();
-	if (!db || !uid) return () => {};
-	const pRef = ref$2(db, `presence/${uid}`);
-	const beat = () => {
-		set(pRef, {
-			online: true,
-			lastActiveAt: Date.now()
-		}).catch(() => {});
-	};
-	beat();
-	const interval = window.setInterval(beat, 6e4);
-	const onVis = () => {
-		if (document.visibilityState === "visible") beat();
-	};
-	document.addEventListener("visibilitychange", onVis);
-	return () => {
-		window.clearInterval(interval);
-		document.removeEventListener("visibilitychange", onVis);
-		set(pRef, {
-			online: false,
-			lastActiveAt: Date.now()
-		}).catch(() => {});
-	};
-}
-function subscribeAllPresence(onUpdate) {
-	const db = getRtdb$3();
-	if (!db) {
-		onUpdate({});
-		return () => {};
-	}
-	return onValue(ref$2(db, "presence"), (snap) => {
-		onUpdate(snap.val() || {});
-	}, () => onUpdate({}));
-}
-function subscribeAllPlatformBadges(onUpdate) {
-	const db = getRtdb$3();
-	if (!db) {
-		onUpdate({});
-		return () => {};
-	}
-	return onValue(ref$2(db, "platformBadges"), (snap) => {
-		onUpdate(snap.val() || {});
-	}, () => onUpdate({}));
-}
-function subscribeOwnSuspension(uid, onUpdate) {
-	const db = getRtdb$3();
-	if (!db || !uid) {
-		onUpdate(null);
-		return () => {};
-	}
-	return onValue(ref$2(db, `userStatuses/${uid}`), (snap) => {
-		onUpdate(snap.val() || null);
-	}, () => onUpdate(null));
-}
-async function updateUserProfileTheme(uid, theme) {
-	const db = getRtdb$3();
-	if (!db || !uid) return;
-	await update(ref$2(db, `users/${uid}`), {
-		profileTheme: theme,
-		updatedAt: Date.now()
-	});
-}
-function normalizePlatformConfig(raw) {
-	if (!raw || typeof raw !== "object") return DEFAULT_PLATFORM_CONFIG;
-	const obj = raw;
-	return {
-		pricing: {
-			monthly: typeof obj.pricing?.monthly === "number" && Number.isFinite(obj.pricing.monthly) ? obj.pricing.monthly : DEFAULT_PLATFORM_CONFIG.pricing.monthly,
-			sixMonths: typeof obj.pricing?.sixMonths === "number" && Number.isFinite(obj.pricing.sixMonths) ? obj.pricing.sixMonths : DEFAULT_PLATFORM_CONFIG.pricing.sixMonths,
-			yearly: typeof obj.pricing?.yearly === "number" && Number.isFinite(obj.pricing.yearly) ? obj.pricing.yearly : DEFAULT_PLATFORM_CONFIG.pricing.yearly
-		},
-		benefits: Array.isArray(obj.benefits) ? obj.benefits.filter((b) => typeof b === "string" && b.trim().length > 0) : DEFAULT_PLATFORM_CONFIG.benefits,
-		paymentMethodsText: typeof obj.paymentMethodsText === "string" && obj.paymentMethodsText.trim() ? obj.paymentMethodsText : DEFAULT_PLATFORM_CONFIG.paymentMethodsText,
-		verificationSettings: {
-			enabled: typeof obj.verificationSettings?.enabled === "boolean" ? obj.verificationSettings.enabled : true,
-			feeUsd: typeof obj.verificationSettings?.feeUsd === "number" && Number.isFinite(obj.verificationSettings.feeUsd) ? obj.verificationSettings.feeUsd : DEFAULT_PLATFORM_CONFIG.verificationSettings.feeUsd,
-			requirements: typeof obj.verificationSettings?.requirements === "string" ? obj.verificationSettings.requirements : DEFAULT_PLATFORM_CONFIG.verificationSettings.requirements,
-			policyText: typeof obj.verificationSettings?.policyText === "string" && obj.verificationSettings.policyText.trim() ? obj.verificationSettings.policyText : DEFAULT_PLATFORM_CONFIG.verificationSettings.policyText
-		},
-		announcement: {
-			enabled: Boolean(obj.announcement?.enabled),
-			title: typeof obj.announcement?.title === "string" ? obj.announcement.title : "",
-			body: typeof obj.announcement?.body === "string" ? obj.announcement.body : "",
-			updatedAt: typeof obj.announcement?.updatedAt === "number" ? obj.announcement.updatedAt : 0
-		},
-		updatedAt: typeof obj.updatedAt === "number" ? obj.updatedAt : 0
-	};
-}
-function subscribePlatformConfig(onUpdate) {
-	const db = getRtdb$3();
-	if (!db) {
-		onUpdate(DEFAULT_PLATFORM_CONFIG);
-		return () => {};
-	}
-	return onValue(ref$2(db, "platformConfig"), (snap) => {
-		onUpdate(normalizePlatformConfig(snap.val()));
-	}, () => onUpdate(DEFAULT_PLATFORM_CONFIG));
-}
-async function savePlatformConfig(config) {
-	const db = getRtdb$3();
-	if (!db) throw new Error("Firebase Realtime Database is not configured.");
-	const now = Date.now();
-	const payload = {
-		...config,
-		pricing: {
-			monthly: Math.max(0, Number(config.pricing.monthly) || 0),
-			sixMonths: Math.max(0, Number(config.pricing.sixMonths) || 0),
-			yearly: Math.max(0, Number(config.pricing.yearly) || 0)
-		},
-		benefits: config.benefits.map((b) => b.trim()).filter(Boolean).slice(0, 20),
-		announcement: {
-			...config.announcement,
-			title: config.announcement.title.trim().slice(0, 120),
-			body: config.announcement.body.trim().slice(0, 600),
-			updatedAt: now
-		},
-		updatedAt: now
-	};
-	await set(ref$2(db, "platformConfig"), payload);
-	await logAdminAction("config_updated", "Updated platform pricing, benefits, verification, or announcement.");
-}
-async function logAdminAction(action, details, target) {
-	const db = getRtdb$3();
-	if (!db) return;
-	try {
-		const id = generateId("log");
-		const record = {
-			id,
-			action: action.slice(0, 80),
-			details: details.slice(0, 600),
-			actorEmail: SUPER_ADMIN_EMAIL,
-			createdAt: Date.now()
-		};
-		if (target?.id) record.targetId = target.id.slice(0, 120);
-		if (target?.label) record.targetLabel = target.label.slice(0, 120);
-		await set(ref$2(db, `adminLogs/${id}`), record);
-	} catch {}
-}
-function subscribeAdminLogs(onUpdate) {
-	const db = getRtdb$3();
-	if (!db) {
-		onUpdate([]);
-		return () => {};
-	}
-	return onValue(ref$2(db, "adminLogs"), (snap) => {
-		const val = snap.val();
-		const list = val ? Object.values(val).filter((x) => x && x.id) : [];
-		list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-		onUpdate(list.slice(0, 150));
-	}, () => onUpdate([]));
-}
-async function sendUserNotification(params) {
-	const db = getRtdb$3();
-	if (!db || !params.uid) return;
-	const id = generateId("notif");
-	const record = {
-		id,
-		type: params.type,
-		title: params.title.slice(0, 120),
-		message: params.message.slice(0, 600),
-		read: false,
-		createdAt: Date.now()
-	};
-	await set(ref$2(db, `notifications/${params.uid}/${id}`), record);
-}
-function subscribeOwnNotifications(uid, onUpdate) {
-	const db = getRtdb$3();
-	if (!db || !uid) {
-		onUpdate([]);
-		return () => {};
-	}
-	return onValue(ref$2(db, `notifications/${uid}`), (snap) => {
-		const val = snap.val();
-		const list = val ? Object.values(val).filter((x) => x && x.id) : [];
-		list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-		onUpdate(list);
-	}, () => onUpdate([]));
-}
-async function markNotificationRead(uid, notifId) {
-	const db = getRtdb$3();
-	if (!db || !uid || !notifId) return;
-	await update(ref$2(db, `notifications/${uid}/${notifId}`), { read: true });
-}
-async function uploadImageChunks(basePath, file) {
-	const db = getRtdb$3();
-	if (!db) throw new Error("Firebase Realtime Database is not configured.");
-	const encoded = await blobToBase64Chunks(await compressPhotoForRelay(file));
-	for (let i = 0; i < encoded.chunks.length; i += 1) await update(ref$2(db, `${basePath}/chunks`), { [String(i)]: encoded.chunks[i] });
-	await update(ref$2(db, basePath), {
-		mimeType: encoded.mimeType,
-		chunkCount: encoded.chunks.length,
-		updatedAt: Date.now()
-	});
-	return encoded.mimeType;
-}
-async function downloadChunkedImageBlob(basePath) {
-	const db = getRtdb$3();
-	if (!db) return null;
-	try {
-		const snap = await get(ref$2(db, basePath));
-		if (!snap.exists()) return null;
-		const val = snap.val();
-		const count = Number(val.chunkCount || 0);
-		if (!count || !val.chunks) return null;
-		const ordered = [];
-		for (let i = 0; i < count; i += 1) {
-			const piece = Array.isArray(val.chunks) ? val.chunks[i] : val.chunks[String(i)];
-			if (typeof piece !== "string" || !piece) return null;
-			ordered.push(piece);
-		}
-		return base64ChunksToBlob(ordered, val.mimeType || "image/webp");
-	} catch {
-		return null;
-	}
-}
-function subscribeBannerAds(onUpdate) {
-	const db = getRtdb$3();
-	if (!db) {
-		onUpdate([]);
-		return () => {};
-	}
-	return onValue(ref$2(db, "bannerAds"), (snap) => {
-		const val = snap.val();
-		const list = val ? Object.values(val).filter((x) => x && x.id) : [];
-		list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-		onUpdate(list);
-	}, () => onUpdate([]));
-}
-function subscribeBannerAdMetrics(onUpdate) {
-	const db = getRtdb$3();
-	if (!db) {
-		onUpdate({});
-		return () => {};
-	}
-	return onValue(ref$2(db, "bannerAdMetrics"), (snap) => {
-		onUpdate(snap.val() || {});
-	}, () => onUpdate({}));
-}
-async function saveBannerAd(params) {
-	const db = getRtdb$3();
-	if (!db) throw new Error("Firebase Realtime Database is not configured.");
-	const now = Date.now();
-	const id = params.id || generateId("ad");
-	let hasImage = Boolean(params.existingHasImage);
-	if (params.imageFile) {
-		await uploadImageChunks(`bannerAdMedia/${id}`, params.imageFile);
-		hasImage = true;
-	}
-	const safeImage = sanitizeSafeHttpsUrl(params.imageUrl);
-	const safeLink = sanitizeSafeHttpUrl(params.linkUrl);
-	const record = {
-		id,
-		title: params.title.trim().slice(0, 120),
-		description: params.description.trim().slice(0, 500),
-		imageUrl: safeImage,
-		hasImage,
-		linkUrl: safeLink,
-		startDate: params.startDate || 0,
-		endDate: params.endDate || 0,
-		active: Boolean(params.active),
-		createdAt: params.createdAt || now,
-		updatedAt: now
-	};
-	await set(ref$2(db, `bannerAds/${id}`), record);
-	await logAdminAction(params.id ? "ad_updated" : "ad_created", `${params.id ? "Updated" : "Created"} banner ad "${record.title}".`, {
-		id,
-		label: record.title
-	});
-	return record;
-}
-async function toggleBannerAdActive(ad, active) {
-	const db = getRtdb$3();
-	if (!db) throw new Error("Firebase Realtime Database is not configured.");
-	await update(ref$2(db, `bannerAds/${ad.id}`), {
-		active,
-		updatedAt: Date.now()
-	});
-	await logAdminAction(active ? "ad_activated" : "ad_deactivated", `${active ? "Activated" : "Deactivated"} banner ad "${ad.title}".`, {
-		id: ad.id,
-		label: ad.title
-	});
-}
-async function deleteBannerAd(ad) {
-	const db = getRtdb$3();
-	if (!db) throw new Error("Firebase Realtime Database is not configured.");
-	await update(ref$2(db), {
-		[`bannerAds/${ad.id}`]: null,
-		[`bannerAdMedia/${ad.id}`]: null
-	});
-	await logAdminAction("ad_deleted", `Deleted banner ad "${ad.title}".`, {
-		id: ad.id,
-		label: ad.title
-	});
-}
-async function recordAdImpression(adId) {
-	const db = getRtdb$3();
-	if (!db || !adId) return;
-	try {
-		await runTransaction(ref$2(db, `bannerAdMetrics/${adId}/impressions`), (curr) => typeof curr === "number" && Number.isFinite(curr) ? curr + 1 : 1);
-	} catch {}
-}
-async function recordAdClick(adId) {
-	const db = getRtdb$3();
-	if (!db || !adId) return;
-	try {
-		await runTransaction(ref$2(db, `bannerAdMetrics/${adId}/clicks`), (curr) => typeof curr === "number" && Number.isFinite(curr) ? curr + 1 : 1);
-	} catch {}
-}
-async function submitPremiumApplication(params) {
-	const db = getRtdb$3();
-	if (!db) throw new Error("Firebase Realtime Database is not configured.");
-	const id = generateId("prem");
-	const now = Date.now();
-	let hasScreenshot = false;
-	if (params.screenshotFile) {
-		await uploadImageChunks(`premiumAppScreenshots/${id}`, params.screenshotFile);
-		hasScreenshot = true;
-	}
-	const meta = PLAN_META[params.plan];
-	const record = {
-		id,
-		userId: params.userId,
-		username: params.username.trim().slice(0, 40),
-		email: params.email.trim().slice(0, 160),
-		plan: params.plan,
-		amountUsd: getPlanPrice(params.config, params.plan),
-		durationDays: meta.durationDays,
-		paymentMethod: params.paymentMethod.trim().slice(0, 80),
-		transactionId: params.transactionId.trim().slice(0, 140),
-		hasScreenshot,
-		status: "pending",
-		createdAt: now,
-		updatedAt: now
-	};
-	await set(ref$2(db, `premiumApplications/${id}`), record);
-	return record;
-}
-function subscribeOwnPremiumApplications(uid, onUpdate) {
-	const db = getRtdb$3();
-	if (!db || !uid) {
-		onUpdate([]);
-		return () => {};
-	}
-	return onValue(query(ref$2(db, "premiumApplications"), orderByChild("userId"), equalTo(uid)), (snap) => {
-		const val = snap.val();
-		const list = val ? Object.values(val).filter((x) => x && x.id) : [];
-		list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-		onUpdate(list);
-	}, () => onUpdate([]));
-}
-function subscribeAllPremiumApplications(onUpdate) {
-	const db = getRtdb$3();
-	if (!db) {
-		onUpdate([]);
-		return () => {};
-	}
-	return onValue(ref$2(db, "premiumApplications"), (snap) => {
-		const val = snap.val();
-		const list = val ? Object.values(val).filter((x) => x && x.id) : [];
-		list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-		onUpdate(list);
-	}, () => onUpdate([]));
-}
-async function approvePremiumApplication(app, expiresAtOverride) {
-	const db = getRtdb$3();
-	if (!db) throw new Error("Firebase Realtime Database is not configured.");
-	const now = Date.now();
-	const expiresAt = expiresAtOverride && expiresAtOverride > now ? expiresAtOverride : now + app.durationDays * 24 * 60 * 60 * 1e3;
-	await update(ref$2(db), {
-		[`premiumApplications/${app.id}/status`]: "approved",
-		[`premiumApplications/${app.id}/reviewedAt`]: now,
-		[`premiumApplications/${app.id}/updatedAt`]: now,
-		[`memberships/${app.userId}`]: {
-			uid: app.userId,
-			plan: app.plan,
-			amountUsd: app.amountUsd,
-			status: "active",
-			startedAt: now,
-			expiresAt,
-			updatedAt: now
-		},
-		[`platformBadges/${app.userId}/uid`]: app.userId,
-		[`platformBadges/${app.userId}/premium`]: true,
-		[`platformBadges/${app.userId}/premiumPlan`]: app.plan,
-		[`platformBadges/${app.userId}/premiumExpiresAt`]: expiresAt,
-		[`platformBadges/${app.userId}/updatedAt`]: now
-	});
-	await sendUserNotification({
-		uid: app.userId,
-		type: "premium_approved",
-		title: "Premium Membership Approved",
-		message: `Your ${PLAN_META[app.plan].name} Premium application was approved! Active until ${new Date(expiresAt).toLocaleDateString()}.`
-	});
-	await logAdminAction("premium_approved", `Approved ${PLAN_META[app.plan].name} Premium ($${app.amountUsd}) for @${app.username}.`, {
-		id: app.userId,
-		label: `@${app.username}`
-	});
-}
-async function rejectPremiumApplication(app, reason) {
-	const db = getRtdb$3();
-	if (!db) throw new Error("Firebase Realtime Database is not configured.");
-	const now = Date.now();
-	const cleanReason = reason.trim().slice(0, 400) || "Payment reference could not be verified.";
-	await update(ref$2(db, `premiumApplications/${app.id}`), {
-		status: "rejected",
-		rejectReason: cleanReason,
-		reviewedAt: now,
-		updatedAt: now
-	});
-	await sendUserNotification({
-		uid: app.userId,
-		type: "premium_rejected",
-		title: "Premium Application Rejected",
-		message: `Your ${PLAN_META[app.plan].name} application was rejected. Reason: ${cleanReason}`
-	});
-	await logAdminAction("premium_rejected", `Rejected Premium application for @${app.username}: ${cleanReason}`, {
-		id: app.userId,
-		label: `@${app.username}`
-	});
-}
-async function revokeUserMembership(uid, username) {
-	const db = getRtdb$3();
-	if (!db) throw new Error("Firebase Realtime Database is not configured.");
-	const now = Date.now();
-	await update(ref$2(db), {
-		[`memberships/${uid}/status`]: "revoked",
-		[`memberships/${uid}/updatedAt`]: now,
-		[`platformBadges/${uid}/uid`]: uid,
-		[`platformBadges/${uid}/premium`]: false,
-		[`platformBadges/${uid}/premiumPlan`]: "",
-		[`platformBadges/${uid}/premiumExpiresAt`]: now,
-		[`platformBadges/${uid}/updatedAt`]: now
-	});
-	await sendUserNotification({
-		uid,
-		type: "premium_revoked",
-		title: "Premium Membership Ended",
-		message: "Your Premium membership has been revoked by the Super Admin."
-	});
-	await logAdminAction("premium_revoked", `Revoked Premium membership for @${username}.`, {
-		id: uid,
-		label: `@${username}`
-	});
-}
-async function updateUserMembershipExpiry(uid, username, expiresAt) {
-	const db = getRtdb$3();
-	if (!db) throw new Error("Firebase Realtime Database is not configured.");
-	const now = Date.now();
-	const isActive = expiresAt > now;
-	await update(ref$2(db), {
-		[`memberships/${uid}/expiresAt`]: expiresAt,
-		[`memberships/${uid}/status`]: isActive ? "active" : "expired",
-		[`memberships/${uid}/updatedAt`]: now,
-		[`platformBadges/${uid}/uid`]: uid,
-		[`platformBadges/${uid}/premium`]: isActive,
-		[`platformBadges/${uid}/premiumExpiresAt`]: expiresAt,
-		[`platformBadges/${uid}/updatedAt`]: now
-	});
-	await logAdminAction("premium_expiry_updated", `Updated Premium expiry for @${username} to ${new Date(expiresAt).toLocaleDateString()}.`, {
-		id: uid,
-		label: `@${username}`
-	});
-}
-function subscribeAllMemberships(onUpdate) {
-	const db = getRtdb$3();
-	if (!db) {
-		onUpdate({});
-		return () => {};
-	}
-	return onValue(ref$2(db, "memberships"), (snap) => {
-		onUpdate(snap.val() || {});
-	}, () => onUpdate({}));
-}
-function subscribeOwnMembership(uid, onUpdate) {
-	const db = getRtdb$3();
-	if (!db || !uid) {
-		onUpdate(null);
-		return () => {};
-	}
-	return onValue(ref$2(db, `memberships/${uid}`), (snap) => {
-		onUpdate(snap.val() || null);
-	}, () => onUpdate(null));
-}
-async function submitVerificationApplication(params) {
-	const db = getRtdb$3();
-	if (!db) throw new Error("Firebase Realtime Database is not configured.");
-	const id = generateId("ver");
-	const now = Date.now();
-	let hasScreenshot = false;
-	if (params.screenshotFile) {
-		await uploadImageChunks(`verificationAppScreenshots/${id}`, params.screenshotFile);
-		hasScreenshot = true;
-	}
-	const record = {
-		id,
-		userId: params.userId,
-		username: params.username.trim().slice(0, 40),
-		email: params.email.trim().slice(0, 160),
-		paymentMethod: params.paymentMethod.trim().slice(0, 80),
-		transactionId: params.transactionId.trim().slice(0, 140),
-		note: (params.note || "").trim().slice(0, 500),
-		hasScreenshot,
-		status: "pending",
-		createdAt: now,
-		updatedAt: now
-	};
-	await set(ref$2(db, `verificationApplications/${id}`), record);
-	return record;
-}
-function subscribeOwnVerificationApplications(uid, onUpdate) {
-	const db = getRtdb$3();
-	if (!db || !uid) {
-		onUpdate([]);
-		return () => {};
-	}
-	return onValue(query(ref$2(db, "verificationApplications"), orderByChild("userId"), equalTo(uid)), (snap) => {
-		const val = snap.val();
-		const list = val ? Object.values(val).filter((x) => x && x.id) : [];
-		list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-		onUpdate(list);
-	}, () => onUpdate([]));
-}
-function subscribeAllVerificationApplications(onUpdate) {
-	const db = getRtdb$3();
-	if (!db) {
-		onUpdate([]);
-		return () => {};
-	}
-	return onValue(ref$2(db, "verificationApplications"), (snap) => {
-		const val = snap.val();
-		const list = val ? Object.values(val).filter((x) => x && x.id) : [];
-		list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-		onUpdate(list);
-	}, () => onUpdate([]));
-}
-async function approveVerificationApplication(app) {
-	const db = getRtdb$3();
-	if (!db) throw new Error("Firebase Realtime Database is not configured.");
-	const now = Date.now();
-	await update(ref$2(db), {
-		[`verificationApplications/${app.id}/status`]: "approved",
-		[`verificationApplications/${app.id}/reviewedAt`]: now,
-		[`verificationApplications/${app.id}/updatedAt`]: now,
-		[`platformBadges/${app.userId}/uid`]: app.userId,
-		[`platformBadges/${app.userId}/verified`]: true,
-		[`platformBadges/${app.userId}/verifiedAt`]: now,
-		[`platformBadges/${app.userId}/verifiedLabel`]: "Platform Verified Membership",
-		[`platformBadges/${app.userId}/updatedAt`]: now
-	});
-	await sendUserNotification({
-		uid: app.userId,
-		type: "verification_approved",
-		title: "Verification Badge Approved",
-		message: "Your blue platform verification badge is now active next to your name."
-	});
-	await logAdminAction("verification_approved", `Approved verification badge for @${app.username}.`, {
-		id: app.userId,
-		label: `@${app.username}`
-	});
-}
-async function rejectVerificationApplication(app, reason) {
-	const db = getRtdb$3();
-	if (!db) throw new Error("Firebase Realtime Database is not configured.");
-	const now = Date.now();
-	const cleanReason = reason.trim().slice(0, 400) || "Verification requirements or payment reference were incomplete.";
-	await update(ref$2(db, `verificationApplications/${app.id}`), {
-		status: "rejected",
-		rejectReason: cleanReason,
-		reviewedAt: now,
-		updatedAt: now
-	});
-	await sendUserNotification({
-		uid: app.userId,
-		type: "verification_rejected",
-		title: "Verification Application Rejected",
-		message: `Your verification badge application was rejected. Reason: ${cleanReason}`
-	});
-	await logAdminAction("verification_rejected", `Rejected verification application for @${app.username}: ${cleanReason}`, {
-		id: app.userId,
-		label: `@${app.username}`
-	});
-}
-async function revokeVerificationBadge(uid, username) {
-	const db = getRtdb$3();
-	if (!db) throw new Error("Firebase Realtime Database is not configured.");
-	const now = Date.now();
-	await update(ref$2(db, `platformBadges/${uid}`), {
-		uid,
-		verified: false,
-		updatedAt: now
-	});
-	await sendUserNotification({
-		uid,
-		type: "verification_revoked",
-		title: "Verification Badge Removed",
-		message: "Your platform verification badge has been removed by the Super Admin."
-	});
-	await logAdminAction("verification_revoked", `Revoked verification badge for @${username}.`, {
-		id: uid,
-		label: `@${username}`
-	});
-}
-function subscribeAllUsersForAdmin(onUpdate) {
-	const db = getRtdb$3();
-	if (!db) {
-		onUpdate([]);
-		return () => {};
-	}
-	return onValue(ref$2(db, "users"), (snap) => {
-		const val = snap.val();
-		const list = val ? Object.values(val).filter((u) => u && u.uid) : [];
-		list.sort((a, b) => (b.createdAt || b.updatedAt || 0) - (a.createdAt || a.updatedAt || 0));
-		onUpdate(list);
-	}, () => onUpdate([]));
-}
-function subscribeAllUserStatuses(onUpdate) {
-	const db = getRtdb$3();
-	if (!db) {
-		onUpdate({});
-		return () => {};
-	}
-	return onValue(ref$2(db, "userStatuses"), (snap) => {
-		onUpdate(snap.val() || {});
-	}, () => onUpdate({}));
-}
-async function setUserSuspension(params) {
-	const db = getRtdb$3();
-	if (!db) throw new Error("Firebase Realtime Database is not configured.");
-	if (params.username.toLowerCase() === "asajim343@gmail.com") throw new Error("The Super Admin account cannot be suspended.");
-	const now = Date.now();
-	const reason = (params.reason || "").trim().slice(0, 400);
-	await update(ref$2(db), {
-		[`userStatuses/${params.uid}`]: {
-			suspended: params.suspended,
-			reason: params.suspended ? reason : "",
-			updatedAt: now
-		},
-		[`platformBadges/${params.uid}/uid`]: params.uid,
-		[`platformBadges/${params.uid}/suspended`]: params.suspended,
-		[`platformBadges/${params.uid}/updatedAt`]: now
-	});
-	await sendUserNotification({
-		uid: params.uid,
-		type: params.suspended ? "account_suspended" : "account_reactivated",
-		title: params.suspended ? "Account Suspended" : "Account Reactivated",
-		message: params.suspended ? `Your account has been suspended by the Super Admin.${reason ? ` Reason: ${reason}` : ""}` : "Your account has been reactivated. Welcome back."
-	});
-	await logAdminAction(params.suspended ? "user_suspended" : "user_reactivated", `${params.suspended ? "Suspended" : "Reactivated"} @${params.username}.${reason ? ` Reason: ${reason}` : ""}`, {
-		id: params.uid,
-		label: `@${params.username}`
-	});
-}
-async function submitReport(params) {
-	const db = getRtdb$3();
-	if (!db) throw new Error("Firebase Realtime Database is not configured.");
-	const id = generateId("rep");
-	const record = {
-		id,
-		reporterUid: params.reporterUid,
-		targetType: params.targetType,
-		targetId: params.targetId.slice(0, 120),
-		targetLabel: (params.targetLabel || "").slice(0, 120),
-		reason: params.reason.trim().slice(0, 160),
-		details: (params.details || "").trim().slice(0, 800),
-		status: "open",
-		createdAt: Date.now()
-	};
-	await set(ref$2(db, `reports/${id}`), record);
-}
-function subscribeAllReports(onUpdate) {
-	const db = getRtdb$3();
-	if (!db) {
-		onUpdate([]);
-		return () => {};
-	}
-	return onValue(ref$2(db, "reports"), (snap) => {
-		const val = snap.val();
-		const list = val ? Object.values(val).filter((x) => x && x.id) : [];
-		list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-		onUpdate(list);
-	}, () => onUpdate([]));
-}
-async function resolveReport(report, status) {
-	const db = getRtdb$3();
-	if (!db) throw new Error("Firebase Realtime Database is not configured.");
-	const now = Date.now();
-	await update(ref$2(db, `reports/${report.id}`), {
-		status,
-		resolvedAt: now
-	});
-	await logAdminAction(`report_${status}`, `Marked report on ${report.targetType} (${report.targetLabel || report.targetId}) as ${status}.`, {
-		id: report.targetId,
-		label: report.targetLabel
-	});
-}
 var ALLOWED_AUDIO_MIME_TYPES = /* @__PURE__ */ new Set([
 	"audio/mpeg",
 	"audio/mp3",
@@ -42675,6 +41568,7 @@ var realtimeDb_exports = /* @__PURE__ */ __exportAll({
 	downloadUserCoverBlob: () => downloadUserCoverBlob,
 	fetchAuthorizedAuthorPosts: () => fetchAuthorizedAuthorPosts,
 	fetchAuthorizedPostsForUser: () => fetchAuthorizedPostsForUser,
+	fetchRealtimeNotificationSettings: () => fetchRealtimeNotificationSettings,
 	fetchRealtimeUserPostPrivacy: () => fetchRealtimeUserPostPrivacy,
 	fetchRealtimeUserPrivacySettings: () => fetchRealtimeUserPrivacySettings,
 	friendlyRealtimeError: () => friendlyRealtimeError,
@@ -42693,8 +41587,11 @@ var realtimeDb_exports = /* @__PURE__ */ __exportAll({
 	rejectRealtimeFriendRequest: () => rejectRealtimeFriendRequest,
 	removeRealtimeFriend: () => removeRealtimeFriend,
 	removeRealtimePostReaction: () => removeRealtimePostReaction,
+	removeRealtimePushSubscription: () => removeRealtimePushSubscription,
 	removeUserAvatar: () => removeUserAvatar,
 	removeUserCover: () => removeUserCover,
+	saveRealtimeNotificationSettings: () => saveRealtimeNotificationSettings,
+	saveRealtimePushSubscription: () => saveRealtimePushSubscription,
 	saveUserMusicTrack: () => saveUserMusicTrack,
 	searchRealtimeUsers: () => searchRealtimeUsers,
 	sendRealtimeFriendRequest: () => sendRealtimeFriendRequest,
@@ -42722,7 +41619,8 @@ var realtimeDb_exports = /* @__PURE__ */ __exportAll({
 	uploadPostMediaChunks: () => uploadPostMediaChunks,
 	uploadUserAvatar: () => uploadUserAvatar,
 	uploadUserCover: () => uploadUserCover,
-	upsertRealtimeUserProfile: () => upsertRealtimeUserProfile
+	upsertRealtimeUserProfile: () => upsertRealtimeUserProfile,
+	writeRealtimeNotificationEvent: () => writeRealtimeNotificationEvent
 });
 var MediaPayloadMissingError = class extends Error {
 	constructor(message = "Media payload is no longer available.") {
@@ -42730,7 +41628,7 @@ var MediaPayloadMissingError = class extends Error {
 		this.name = "MediaPayloadMissingError";
 	}
 };
-function getRtdb$2() {
+function getRtdb$3() {
 	return getSharedRtdb();
 }
 function isRealtimeDbConfigured() {
@@ -42758,7 +41656,7 @@ function safeHttpsPhoto$1(url) {
 	return "";
 }
 async function isUsernameAvailable(rawUsername) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) return null;
 	const cleaned = rawUsername.trim().toLowerCase();
 	if (!/^[a-z0-9_]{3,30}$/.test(cleaned)) return false;
@@ -42769,7 +41667,7 @@ async function isUsernameAvailable(rawUsername) {
 	}
 }
 async function upsertRealtimeUserProfile(params) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Messaging service is not configured.");
 	const safeDisplayName = params.displayName.trim().slice(0, 60) || "Member";
 	const baseUsername = params.strictUsername ? params.username.trim().toLowerCase() : sanitizeUsernameCandidate(params.username, params.uid);
@@ -42823,13 +41721,13 @@ async function upsertRealtimeUserProfile(params) {
 	return record;
 }
 async function getRealtimeUser(uid) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) return null;
 	const snap = await get(ref$2(db, `users/${uid}`));
 	return snap.exists() ? snap.val() : null;
 }
 function subscribeRealtimeUser(uid, onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) {
 		onUpdate(null);
 		return () => {};
@@ -42839,7 +41737,7 @@ function subscribeRealtimeUser(uid, onUpdate) {
 	}, () => {});
 }
 async function searchRealtimeUsers(rawQuery, currentUid) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Messaging service is not configured.");
 	const snap = await get(ref$2(db, "users"));
 	if (!snap.exists()) return [];
@@ -42848,7 +41746,7 @@ async function searchRealtimeUsers(rawQuery, currentUid) {
 	return (normalized ? all.filter((u) => (u.displayName || "").toLowerCase().includes(normalized) || (u.username || "").toLowerCase().includes(normalized)) : all).sort((a, b) => (a.displayName || "").localeCompare(b.displayName || ""));
 }
 function subscribeIncomingRequests(myUid, onUpdate, onError) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onUpdate([]);
 		return () => {};
@@ -42862,7 +41760,7 @@ function subscribeIncomingRequests(myUid, onUpdate, onError) {
 	}, (err) => onError?.(err));
 }
 function subscribeSentRequests(myUid, onUpdate, onError) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onUpdate([]);
 		return () => {};
@@ -42876,7 +41774,7 @@ function subscribeSentRequests(myUid, onUpdate, onError) {
 	}, (err) => onError?.(err));
 }
 function subscribeFriends(myUid, onUpdate, onError) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onUpdate([]);
 		return () => {};
@@ -42890,7 +41788,7 @@ function subscribeFriends(myUid, onUpdate, onError) {
 	}, (err) => onError?.(err));
 }
 async function sendRealtimeFriendRequest(fromUid, toUid) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Messaging service is not configured.");
 	if (!fromUid || !toUid || fromUid === toUid) throw new Error("Cannot send a friend request to yourself.");
 	const [existingFriendSnap, existingOutSnap, existingInSnap, allowReqSnap] = await Promise.all([
@@ -42917,7 +41815,7 @@ async function sendRealtimeFriendRequest(fromUid, toUid) {
 	});
 }
 async function acceptRealtimeFriendRequest(myUid, fromUid) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Messaging service is not configured.");
 	const now = Date.now();
 	const convId = getConversationId(myUid, fromUid);
@@ -42950,7 +41848,7 @@ async function acceptRealtimeFriendRequest(myUid, fromUid) {
 	return convId;
 }
 async function rejectRealtimeFriendRequest(myUid, fromUid) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Messaging service is not configured.");
 	const now = Date.now();
 	const reqSnap = await get(ref$2(db, `friendRequests/${myUid}/${fromUid}`));
@@ -42968,7 +41866,7 @@ async function rejectRealtimeFriendRequest(myUid, fromUid) {
 	});
 }
 async function cancelRealtimeFriendRequest(fromUid, toUid) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Messaging service is not configured.");
 	await update(ref$2(db), {
 		[`friendRequests/${toUid}/${fromUid}`]: null,
@@ -42976,7 +41874,7 @@ async function cancelRealtimeFriendRequest(fromUid, toUid) {
 	});
 }
 async function removeRealtimeFriend(myUid, friendUid) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Messaging service is not configured.");
 	await update(ref$2(db), {
 		[`friends/${myUid}/${friendUid}`]: null,
@@ -42984,7 +41882,7 @@ async function removeRealtimeFriend(myUid, friendUid) {
 	});
 }
 function subscribeConversationMessages(convId, onMessages, onError) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onMessages([]);
 		return () => {};
@@ -42998,7 +41896,7 @@ function subscribeConversationMessages(convId, onMessages, onError) {
 	}, (err) => onError?.(err));
 }
 function subscribeConversationMeta(convId, onMeta) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onMeta(null);
 		return () => {};
@@ -43008,7 +41906,7 @@ function subscribeConversationMeta(convId, onMeta) {
 	});
 }
 function subscribePendingInbox(myUid, onItems, onError) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onItems([]);
 		return () => {};
@@ -43022,7 +41920,7 @@ function subscribePendingInbox(myUid, onItems, onError) {
 	}, (err) => onError?.(err));
 }
 function subscribeConnectionState(onChange) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onChange(false);
 		return () => {};
@@ -43032,7 +41930,7 @@ function subscribeConnectionState(onChange) {
 	});
 }
 async function uploadEncryptedMediaChunks(convId, msgId, chunks) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Messaging service is not configured.");
 	if (!Array.isArray(chunks) || chunks.length === 0) throw new Error("Selected media could not be prepared for upload.");
 	for (let i = 0; i < chunks.length; i += 1) {
@@ -43051,7 +41949,7 @@ async function uploadEncryptedMediaChunks(convId, msgId, chunks) {
 	}
 }
 async function publishRealtimeMessage(record) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Messaging service is not configured.");
 	const summary = record.type === "photo" ? record.text || "Photo" : record.type === "voice" ? "Voice message" : record.type === "link" ? record.linkHost || record.text : record.text;
 	const pendingItem = {
@@ -43075,13 +41973,13 @@ async function publishRealtimeMessage(record) {
 	});
 }
 async function getRealtimeMessage(convId, msgId) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) return null;
 	const snap = await get(ref$2(db, `conversations/${convId}/messages/${msgId}`));
 	return snap.exists() ? snap.val() : null;
 }
 async function downloadAndDecryptMessageMedia(record) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Messaging service is not configured.");
 	if (!record.encKey || !record.encIv || !record.mediaChunks || record.mediaChunks < 1) throw new MediaPayloadMissingError("Media details are incomplete.");
 	const snap = await get(ref$2(db, `conversations/${record.conversationId}/mediaPayloads/${record.id}/chunks`));
@@ -43101,7 +41999,7 @@ async function downloadAndDecryptMessageMedia(record) {
 	});
 }
 async function acknowledgeMessageDelivered(params) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) return;
 	const updates = { [`inboxPending/${params.myUid}/${params.msgId}`]: null };
 	if (params.currentStatus === "sent") {
@@ -43112,7 +42010,7 @@ async function acknowledgeMessageDelivered(params) {
 	await update(ref$2(db), updates);
 }
 async function acknowledgeMessageRead(convId, msgId) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) return;
 	const now = Date.now();
 	await update(ref$2(db, `conversations/${convId}/messages/${msgId}`), {
@@ -43121,14 +42019,14 @@ async function acknowledgeMessageRead(convId, msgId) {
 	});
 }
 async function deleteRealtimeMessage(convId, msgId, recipientId) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) return;
 	await remove(ref$2(db, `conversations/${convId}/messages/${msgId}`));
 	await remove(ref$2(db, `conversations/${convId}/mediaPayloads/${msgId}`)).catch(() => {});
 	if (recipientId) await remove(ref$2(db, `inboxPending/${recipientId}/${msgId}`)).catch(() => {});
 }
 async function deleteRealtimeMessageForEveryone(params) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Database is not configured.");
 	const deletedAt = Date.now();
 	await update(ref$2(db, `conversations/${params.convId}/messages/${params.msgId}`), {
@@ -43158,12 +42056,12 @@ async function deleteRealtimeMessageForEveryone(params) {
 	return deletedAt;
 }
 async function hideMessageForMe(uid, scopeId, msgId) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid || !scopeId || !msgId) return;
 	await set(ref$2(db, `messageHidden/${uid}/${scopeId}/${msgId}`), true);
 }
 function subscribeHiddenMessages(uid, scopeId, onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid || !scopeId) {
 		onUpdate(/* @__PURE__ */ new Set());
 		return () => {};
@@ -43182,7 +42080,7 @@ function subscribeHiddenMessages(uid, scopeId, onUpdate) {
 	});
 }
 function subscribePostComments(postAuthorId, postId, onUpdate, onError) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !postAuthorId || !postId) {
 		onUpdate([]);
 		return () => {};
@@ -43197,7 +42095,7 @@ function subscribePostComments(postAuthorId, postId, onUpdate, onError) {
 	}, (err) => onError?.(err));
 }
 async function publishPostComment(params) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Database is not configured.");
 	const commentId = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? `cmt_${crypto.randomUUID().replace(/-/g, "")}` : `cmt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 	const now = Date.now();
@@ -43217,12 +42115,12 @@ async function publishPostComment(params) {
 	return record;
 }
 async function deleteRealtimePostComment(postAuthorId, postId, commentId) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Database is not configured.");
 	await remove(ref$2(db, `postComments/${postAuthorId}/${postId}/${commentId}`));
 }
 function subscribePostReactions(postAuthorId, postId, onUpdate, onError) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !postAuthorId || !postId) {
 		onUpdate([]);
 		return () => {};
@@ -43237,7 +42135,7 @@ function subscribePostReactions(postAuthorId, postId, onUpdate, onError) {
 	}, (err) => onError?.(err));
 }
 async function setRealtimePostReaction(params) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Database is not configured.");
 	const now = Date.now();
 	const record = {
@@ -43253,7 +42151,7 @@ async function setRealtimePostReaction(params) {
 	return record;
 }
 async function removeRealtimePostReaction(postAuthorId, postId, uid) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Database is not configured.");
 	await remove(ref$2(db, `postReactions/${postAuthorId}/${postId}/${uid}`));
 }
@@ -43311,7 +42209,7 @@ function isMissingIndexError(err) {
 	return (err instanceof Error ? err.message : String(err || "")).toLowerCase().includes("index not defined");
 }
 async function updateRealtimeUserPostPrivacy(uid, postPrivacy) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) return;
 	await update(ref$2(db, `users/${uid}`), {
 		postPrivacy,
@@ -43319,7 +42217,7 @@ async function updateRealtimeUserPostPrivacy(uid, postPrivacy) {
 	});
 }
 async function fetchRealtimeUserPostPrivacy(uid) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) return null;
 	try {
 		const val = (await get(ref$2(db, `users/${uid}/postPrivacy`))).val();
@@ -43330,7 +42228,7 @@ async function fetchRealtimeUserPostPrivacy(uid) {
 	}
 }
 async function uploadPostMediaChunks(postId, chunks, options) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Database is not configured.");
 	if (!Array.isArray(chunks) || chunks.length === 0) throw new Error("Selected photo could not be prepared for upload.");
 	const { mediaChunksPath } = getPostPaths({
@@ -43346,7 +42244,7 @@ async function uploadPostMediaChunks(postId, chunks, options) {
 	}
 }
 async function downloadPostMediaBlob(record) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Database is not configured.");
 	if (!record.hasPhoto || !record.mediaChunks || record.mediaChunks < 1) throw new MediaPayloadMissingError("Post photo details are incomplete.");
 	const { mediaChunksPath } = getPostPaths(record);
@@ -43362,7 +42260,7 @@ async function downloadPostMediaBlob(record) {
 	return base64ChunksToBlob(ordered, record.mimeType || "image/webp");
 }
 async function publishRealtimePost(record) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Database is not configured.");
 	const privacy = resolvePostPrivacy(record);
 	const { postPath } = getPostPaths({
@@ -43386,7 +42284,7 @@ async function publishRealtimePost(record) {
 	await update(ref$2(db), { [postPath]: safeRecord });
 }
 async function updateRealtimePost(params) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Database is not configured.");
 	const { postPath } = getPostPaths({
 		id: params.postId,
@@ -43402,7 +42300,7 @@ async function updateRealtimePost(params) {
 	});
 }
 async function deleteRealtimePost(params) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Database is not configured.");
 	const { postPath, mediaBasePath } = getPostPaths({
 		id: params.postId,
@@ -43425,7 +42323,7 @@ async function deleteRealtimePost(params) {
 * - legacy posts owned by viewerUid (owner only)
 */
 function subscribeAuthorizedFeedPosts(viewerUid, onUpdate, onError) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onUpdate([], []);
 		return () => {};
@@ -43509,7 +42407,7 @@ function subscribeAuthorizedFeedPosts(viewerUid, onUpdate, onError) {
 	};
 }
 async function fetchAuthorizedAuthorPosts(authorUid) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !authorUid) return [];
 	const readPublic = async () => {
 		const q = query(ref$2(db, "publicPosts"), orderByChild("authorId"), equalTo(authorUid));
@@ -43562,7 +42460,7 @@ async function fetchAuthorizedAuthorPosts(authorUid) {
 	]);
 }
 function subscribeAuthorizedAuthorPosts(authorUid, onPosts, onError) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !authorUid) {
 		onPosts([]);
 		return () => {};
@@ -43633,7 +42531,7 @@ function subscribeAuthorizedAuthorPosts(authorUid, onPosts, onError) {
 async function fetchAuthorizedPostsForUser(targetUid, viewerUid, isAcceptedFriend) {
 	if (!targetUid) return [];
 	if (viewerUid && viewerUid === targetUid) return fetchAuthorizedAuthorPosts(targetUid);
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) return [];
 	const readPublic = async () => {
 		const q = query(ref$2(db, "publicPosts"), orderByChild("authorId"), equalTo(targetUid));
@@ -43661,7 +42559,7 @@ async function fetchAuthorizedPostsForUser(targetUid, viewerUid, isAcceptedFrien
 	return mergeAndSortPosts([pub, fr]);
 }
 async function isRealtimeFriend(myUid, otherUid) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !myUid || !otherUid || myUid === otherUid) return false;
 	try {
 		return (await get(ref$2(db, `friends/${myUid}/${otherUid}`))).exists();
@@ -43737,7 +42635,7 @@ async function compressProfileImage(file, maxDim, targetBytes) {
 	return finalBlob;
 }
 async function uploadUserAvatar(uid, file) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Database is not configured.");
 	if (!uid) throw new Error("You must be signed in to upload a profile photo.");
 	const { chunks, originalSize, mimeType } = await blobToBase64Chunks(await compressProfileImage(file, 480, 26e4));
@@ -43768,7 +42666,7 @@ async function uploadUserAvatar(uid, file) {
 	};
 }
 async function removeUserAvatar(uid) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) return;
 	const now = Date.now();
 	await update(ref$2(db), {
@@ -43780,7 +42678,7 @@ async function removeUserAvatar(uid) {
 	});
 }
 async function downloadUserAvatarBlob(uid) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) return null;
 	try {
 		const snap = await get(ref$2(db, `userAvatars/${uid}`));
@@ -43803,7 +42701,7 @@ async function downloadUserAvatarBlob(uid) {
 	}
 }
 async function uploadUserCover(uid, file) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Database is not configured.");
 	if (!uid) throw new Error("You must be signed in to upload a cover photo.");
 	const { chunks, originalSize, mimeType } = await blobToBase64Chunks(await compressProfileImage(file, 1280, 62e4));
@@ -43834,7 +42732,7 @@ async function uploadUserCover(uid, file) {
 	};
 }
 async function removeUserCover(uid) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) return;
 	const now = Date.now();
 	await update(ref$2(db), {
@@ -43845,7 +42743,7 @@ async function removeUserCover(uid) {
 	});
 }
 async function downloadUserCoverBlob(uid) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) return null;
 	try {
 		const snap = await get(ref$2(db, `userCovers/${uid}`));
@@ -43868,7 +42766,7 @@ async function downloadUserCoverBlob(uid) {
 	}
 }
 async function updateRealtimeUserProfileVisibility(uid, profileVisibility) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) return;
 	const now = Date.now();
 	const [userSnap, detailsSnap] = await Promise.all([get(ref$2(db, `users/${uid}`)).catch(() => null), get(ref$2(db, `userProfileDetails/${uid}`)).catch(() => null)]);
@@ -43895,7 +42793,7 @@ async function updateRealtimeUserProfileVisibility(uid, profileVisibility) {
 	await update(ref$2(db), updates);
 }
 async function updateRealtimeUserAllowFriendRequests(uid, allowFriendRequests) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) return;
 	await update(ref$2(db, `users/${uid}`), {
 		allowFriendRequests,
@@ -43903,7 +42801,7 @@ async function updateRealtimeUserAllowFriendRequests(uid, allowFriendRequests) {
 	});
 }
 async function updateRealtimeUserScreenshotProtection(uid, screenshotProtection) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Database is not configured.");
 	if (!uid) throw new Error("Please sign in to save this setting.");
 	await update(ref$2(db, `users/${uid}`), {
@@ -43912,7 +42810,7 @@ async function updateRealtimeUserScreenshotProtection(uid, screenshotProtection)
 	});
 }
 async function fetchRealtimeUserPrivacySettings(uid) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) return {
 		postPrivacy: null,
 		profileVisibility: null,
@@ -43945,8 +42843,63 @@ async function fetchRealtimeUserPrivacySettings(uid) {
 		};
 	}
 }
+async function saveRealtimeNotificationSettings(uid, prefs) {
+	const db = getRtdb$3();
+	if (!db) throw new Error("Database is not configured.");
+	if (!uid) throw new Error("Please sign in to save notification settings.");
+	await set(ref$2(db, `userNotificationSettings/${uid}`), {
+		pushEnabled: Boolean(prefs.pushEnabled),
+		messageNotifications: Boolean(prefs.messageNotifications),
+		callNotifications: Boolean(prefs.callNotifications),
+		soundEnabled: Boolean(prefs.soundEnabled),
+		updatedAt: typeof prefs.updatedAt === "number" ? prefs.updatedAt : Date.now()
+	});
+}
+async function fetchRealtimeNotificationSettings(uid) {
+	const db = getRtdb$3();
+	if (!db || !uid) return null;
+	try {
+		const snap = await get(ref$2(db, `userNotificationSettings/${uid}`));
+		if (!snap.exists()) return null;
+		const val = snap.val();
+		if (typeof val.pushEnabled !== "boolean" || typeof val.messageNotifications !== "boolean" || typeof val.callNotifications !== "boolean" || typeof val.soundEnabled !== "boolean") return null;
+		return {
+			pushEnabled: val.pushEnabled,
+			messageNotifications: val.messageNotifications,
+			callNotifications: val.callNotifications,
+			soundEnabled: val.soundEnabled,
+			updatedAt: typeof val.updatedAt === "number" ? val.updatedAt : Date.now()
+		};
+	} catch {
+		return null;
+	}
+}
+async function saveRealtimePushSubscription(uid, sub) {
+	const db = getRtdb$3();
+	if (!db || !uid || !sub.id) return;
+	await set(ref$2(db, `userPushSubscriptions/${uid}/${sub.id}`), sub);
+}
+async function removeRealtimePushSubscription(uid, subId) {
+	const db = getRtdb$3();
+	if (!db || !uid || !subId) return;
+	await remove(ref$2(db, `userPushSubscriptions/${uid}/${subId}`));
+}
+async function writeRealtimeNotificationEvent(event) {
+	const db = getRtdb$3();
+	if (!db || !event.recipientUid || !event.id) return;
+	const payload = {
+		id: event.id,
+		type: event.type,
+		senderUid: event.senderUid,
+		recipientUid: event.recipientUid,
+		createdAt: event.createdAt || Date.now()
+	};
+	if (event.convId) payload.convId = event.convId;
+	if (event.callId) payload.callId = event.callId;
+	await set(ref$2(db, `notificationEvents/${event.recipientUid}/${event.id}`), payload);
+}
 async function getRealtimeUserProfileDetails(uid) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) return null;
 	try {
 		const snap = await get(ref$2(db, `userProfileDetails/${uid}`));
@@ -43956,7 +42909,7 @@ async function getRealtimeUserProfileDetails(uid) {
 	}
 }
 async function getMutualFriendUids(myUid, targetUid, myFriendUids) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !myUid || !targetUid || myUid === targetUid || myFriendUids.length === 0) return [];
 	const candidates = myFriendUids.filter((id) => id && id !== myUid && id !== targetUid).slice(0, 40);
 	return (await Promise.all(candidates.map(async (fUid) => {
@@ -43968,7 +42921,7 @@ async function getMutualFriendUids(myUid, targetUid, myFriendUids) {
 	}))).filter((id) => Boolean(id));
 }
 function subscribeUserMusic(uid, onUpdate, onError) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) {
 		onUpdate([]);
 		return () => {};
@@ -44004,7 +42957,7 @@ function subscribeUserMusic(uid, onUpdate, onError) {
 	});
 }
 async function saveUserMusicTrack(track) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Database is not configured.");
 	if (!track.ownerUid || !track.id) throw new Error("Invalid music track data.");
 	const record = {
@@ -44023,9 +42976,1659 @@ async function saveUserMusicTrack(track) {
 	await set(ref$2(db, `userMusic/${track.ownerUid}/${track.id}`), record);
 }
 async function deleteUserMusicTrack(uid, trackId) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid || !trackId) return;
 	await remove(ref$2(db, `userMusic/${uid}/${trackId}`));
+}
+// src/lib/notifications.ts
+var DEFAULT_PREFS = {
+	pushEnabled: true,
+	messageNotifications: true,
+	callNotifications: true,
+	soundEnabled: true
+};
+var SUB_STORAGE_KEY = "spiderman_push_sub_id_v1";
+var seenLocalTags = /* @__PURE__ */ new Set();
+var MAX_SEEN_LOCAL_TAGS = 200;
+function rememberLocalTag(tag) {
+	if (!tag) return false;
+	if (seenLocalTags.has(tag)) return true;
+	seenLocalTags.add(tag);
+	if (seenLocalTags.size > MAX_SEEN_LOCAL_TAGS) {
+		const oldest = seenLocalTags.values().next().value;
+		if (oldest) seenLocalTags.delete(oldest);
+	}
+	return false;
+}
+function getNotificationPrefsFromSettings(settings) {
+	if (!settings) return { ...DEFAULT_PREFS };
+	const masterPush = typeof settings.pushNotificationsEnabled === "boolean" ? settings.pushNotificationsEnabled : settings.notificationsEnabled;
+	return {
+		pushEnabled: Boolean(masterPush),
+		messageNotifications: typeof settings.messageNotificationsEnabled === "boolean" ? settings.messageNotificationsEnabled : true,
+		callNotifications: typeof settings.callNotificationsEnabled === "boolean" ? settings.callNotificationsEnabled : true,
+		soundEnabled: typeof settings.notificationSoundEnabled === "boolean" ? settings.notificationSoundEnabled : true
+	};
+}
+function canUseBrowserNotifications() {
+	return typeof window !== "undefined" && "Notification" in window;
+}
+function isWebPushSupported() {
+	return typeof window !== "undefined" && "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+}
+function getNotificationPermission() {
+	if (!canUseBrowserNotifications()) return "unsupported";
+	return Notification.permission;
+}
+async function requestNotificationPermission() {
+	if (!canUseBrowserNotifications()) return "unsupported";
+	try {
+		return await Notification.requestPermission();
+	} catch {
+		return "denied";
+	}
+}
+function showBrowserNotification(title, body, options) {
+	if (!canUseBrowserNotifications()) return;
+	if (Notification.permission !== "granted") return;
+	if (options?.tag && rememberLocalTag(options.tag)) return;
+	try {
+		const defaultIcon = `./pwa-192x192.png`;
+		const iconUrl = options?.icon && /^https:\/\//i.test(options.icon.trim()) ? options.icon.trim() : defaultIcon;
+		const notif = new Notification(title, {
+			body,
+			icon: iconUrl,
+			badge: defaultIcon,
+			tag: options?.tag,
+			requireInteraction: Boolean(options?.requireInteraction),
+			silent: Boolean(options?.silent)
+		});
+		if (options?.onClick) notif.onclick = () => {
+			try {
+				window.focus();
+				options.onClick?.();
+			} catch {}
+			notif.close();
+		};
+	} catch {}
+}
+/**
+* Play a short, clean chime for incoming messages when the app is active.
+* Respects browser autoplay restrictions without throwing errors.
+*/
+var sharedSoundCtx = null;
+var lastChimeAt = 0;
+function playMessageNotificationSound() {
+	if (typeof window === "undefined") return;
+	const nowMs = Date.now();
+	if (nowMs - lastChimeAt < 800) return;
+	lastChimeAt = nowMs;
+	const AudioCtx = window.AudioContext || window.webkitAudioContext;
+	if (!AudioCtx) return;
+	try {
+		if (!sharedSoundCtx || sharedSoundCtx.state === "closed") sharedSoundCtx = new AudioCtx();
+		const ctx = sharedSoundCtx;
+		if (ctx.state === "suspended") {
+			ctx.resume().catch(() => {});
+			return;
+		}
+		const now = ctx.currentTime;
+		const osc = ctx.createOscillator();
+		const gain = ctx.createGain();
+		osc.type = "sine";
+		osc.frequency.setValueAtTime(659.25, now);
+		osc.frequency.exponentialRampToValueAtTime(880, now + .08);
+		gain.gain.setValueAtTime(1e-4, now);
+		gain.gain.exponentialRampToValueAtTime(.07, now + .02);
+		gain.gain.exponentialRampToValueAtTime(1e-4, now + .24);
+		osc.connect(gain);
+		gain.connect(ctx.destination);
+		osc.start(now);
+		osc.stop(now + .26);
+	} catch {}
+}
+function urlBase64ToUint8Array(base64String) {
+	const base64 = (base64String + "=".repeat((4 - base64String.length % 4) % 4)).replace(/-/g, "+").replace(/_/g, "/");
+	const rawData = window.atob(base64);
+	const buffer = new ArrayBuffer(rawData.length);
+	const outputArray = new Uint8Array(buffer);
+	for (let i = 0; i < rawData.length; i += 1) outputArray[i] = rawData.charCodeAt(i);
+	return outputArray;
+}
+function getOrCreateLocalSubId() {
+	try {
+		const existing = window.localStorage.getItem(SUB_STORAGE_KEY);
+		if (existing && /^[a-zA-Z0-9_-]{6,80}$/.test(existing)) return existing;
+		const created = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? `sub_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}` : `sub_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+		window.localStorage.setItem(SUB_STORAGE_KEY, created);
+		return created;
+	} catch {
+		return `sub_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+	}
+}
+async function fetchPushServerConfig() {
+	try {
+		const resp = await fetch("/api/push/config", { cache: "no-store" });
+		if (!resp.ok) return {
+			configured: false,
+			publicKey: null,
+			firebaseAdminConfigured: false,
+			missing: ["PUSH_ENDPOINT"]
+		};
+		const data = await resp.json();
+		return {
+			configured: Boolean(data.configured && data.publicKey),
+			publicKey: typeof data.publicKey === "string" ? data.publicKey : null,
+			firebaseAdminConfigured: Boolean(data.firebaseAdminConfigured),
+			missing: Array.isArray(data.missing) ? data.missing.map(String) : []
+		};
+	} catch {
+		return {
+			configured: false,
+			publicKey: null,
+			firebaseAdminConfigured: false,
+			missing: ["NETWORK"]
+		};
+	}
+}
+async function syncPushPreferencesToServer(prefs) {
+	try {
+		const token = await getCurrentUserIdToken();
+		if (!token) return;
+		await fetch("/api/push/preferences", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				Authorization: `Bearer ${token}`
+			},
+			body: JSON.stringify({
+				pushEnabled: prefs.pushEnabled,
+				messageNotifications: prefs.messageNotifications,
+				callNotifications: prefs.callNotifications,
+				soundEnabled: prefs.soundEnabled
+			})
+		});
+	} catch {}
+}
+async function subscribeDeviceToWebPush(uid, prefs) {
+	if (!uid) return {
+		ok: false,
+		subscribed: false,
+		reason: "Please sign in first."
+	};
+	if (!isWebPushSupported()) return {
+		ok: false,
+		subscribed: false,
+		reason: "Background Web Push is not supported in this browser or context."
+	};
+	if (Notification.permission !== "granted") return {
+		ok: false,
+		subscribed: false,
+		reason: "Notification permission has not been granted."
+	};
+	const config = await fetchPushServerConfig();
+	if (!config.configured || !config.publicKey) {
+		await syncPushPreferencesToServer(prefs);
+		return {
+			ok: false,
+			subscribed: false,
+			serverConfigured: false,
+			reason: "Background push delivery requires VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY to be configured on the server."
+		};
+	}
+	try {
+		const reg = await navigator.serviceWorker.ready;
+		let sub = await reg.pushManager.getSubscription();
+		if (!sub) sub = await reg.pushManager.subscribe({
+			userVisibleOnly: true,
+			applicationServerKey: urlBase64ToUint8Array(config.publicKey)
+		});
+		const json = sub.toJSON();
+		const endpoint = json.endpoint || "";
+		const p256dh = json.keys?.p256dh || "";
+		const auth = json.keys?.auth || "";
+		if (!endpoint || !p256dh || !auth) return {
+			ok: false,
+			subscribed: false,
+			serverConfigured: true,
+			reason: "Browser returned an incomplete push subscription."
+		};
+		const subId = getOrCreateLocalSubId();
+		const now = Date.now();
+		const record = {
+			id: subId,
+			endpoint,
+			p256dh,
+			auth,
+			userAgent: (navigator.userAgent || "").slice(0, 300),
+			createdAt: now,
+			updatedAt: now
+		};
+		if (isRealtimeDbConfigured()) await saveRealtimePushSubscription(uid, record).catch(() => {});
+		const token = await getCurrentUserIdToken();
+		if (token) {
+			if (!(await fetch("/api/push/subscribe", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					Authorization: `Bearer ${token}`
+				},
+				body: JSON.stringify({
+					id: subId,
+					endpoint,
+					p256dh,
+					auth,
+					userAgent: record.userAgent,
+					prefs
+				})
+			})).ok) return {
+				ok: false,
+				subscribed: false,
+				serverConfigured: true,
+				reason: "Could not register push subscription on the server."
+			};
+		}
+		return {
+			ok: true,
+			subscribed: true,
+			serverConfigured: true
+		};
+	} catch (err) {
+		return {
+			ok: false,
+			subscribed: false,
+			serverConfigured: true,
+			reason: err instanceof Error ? err.message : "Unable to enable background push notifications."
+		};
+	}
+}
+async function unsubscribeDeviceFromWebPush(uid) {
+	let subId;
+	let endpoint;
+	try {
+		subId = window.localStorage.getItem(SUB_STORAGE_KEY) || void 0;
+	} catch {}
+	if (typeof navigator !== "undefined" && "serviceWorker" in navigator) try {
+		const sub = await (await navigator.serviceWorker.ready).pushManager.getSubscription();
+		if (sub) {
+			endpoint = sub.endpoint;
+			await sub.unsubscribe().catch(() => {});
+		}
+	} catch {}
+	if (uid && subId && isRealtimeDbConfigured()) await removeRealtimePushSubscription(uid, subId).catch(() => {});
+	try {
+		const token = await getCurrentUserIdToken();
+		if (token) await fetch("/api/push/unsubscribe", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				Authorization: `Bearer ${token}`
+			},
+			body: JSON.stringify({
+				id: subId,
+				endpoint
+			})
+		});
+	} catch {}
+}
+async function notifyFriendViaPush(params) {
+	if (!params.senderUid || !params.recipientUid || params.senderUid === params.recipientUid) return;
+	if (isRealtimeDbConfigured()) writeRealtimeNotificationEvent({
+		id: params.eventId,
+		type: params.type,
+		senderUid: params.senderUid,
+		recipientUid: params.recipientUid,
+		convId: params.convId,
+		callId: params.callId,
+		createdAt: Date.now()
+	}).catch(() => {});
+	try {
+		const token = await getCurrentUserIdToken();
+		if (!token) return;
+		await fetch("/api/push/notify", {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/json",
+				Authorization: `Bearer ${token}`
+			},
+			body: JSON.stringify({
+				type: params.type,
+				recipientUid: params.recipientUid,
+				eventId: params.eventId,
+				title: params.title.slice(0, 80),
+				body: params.body.slice(0, 200),
+				avatarUrl: params.avatarUrl || "",
+				convId: params.convId,
+				callId: params.callId
+			})
+		});
+	} catch {}
+}
+function closeCallNotification(callId) {
+	if (!callId || typeof navigator === "undefined" || !("serviceWorker" in navigator)) return;
+	try {
+		navigator.serviceWorker.controller?.postMessage({
+			type: "CLOSE_CALL_NOTIFICATION",
+			callId
+		});
+		navigator.serviceWorker.ready.then((reg) => {
+			reg.active?.postMessage({
+				type: "CLOSE_CALL_NOTIFICATION",
+				callId
+			});
+			return reg.getNotifications?.({ tag: `call:${callId}` });
+		}).then((list) => {
+			if (Array.isArray(list)) list.forEach((n) => n.close());
+		}).catch(() => {});
+	} catch {}
+}
+function toNotificationSettingsRecord(prefs) {
+	return {
+		pushEnabled: Boolean(prefs.pushEnabled),
+		messageNotifications: Boolean(prefs.messageNotifications),
+		callNotifications: Boolean(prefs.callNotifications),
+		soundEnabled: Boolean(prefs.soundEnabled),
+		updatedAt: Date.now()
+	};
+}
+// src/contexts/LocalAppContext.tsx
+var LocalAppContext = import_react$1.createContext(null);
+var LocalAppProvider = ({ children }) => {
+	const [profile, setProfile] = import_react$1.useState(null);
+	const [settings, setSettings] = import_react$1.useState(null);
+	const [authUser, setAuthUser] = import_react$1.useState(null);
+	const [authReady, setAuthReady] = import_react$1.useState(false);
+	const [dbReady, setDbReady] = import_react$1.useState(false);
+	const [authBusy, setAuthBusy] = import_react$1.useState(false);
+	const [authError, setAuthError] = import_react$1.useState(null);
+	const [authNotice, setAuthNotice] = import_react$1.useState(null);
+	const [enteredApp, setEnteredApp] = import_react$1.useState(false);
+	const [initError, setInitError] = import_react$1.useState(null);
+	const [incomingCount, setIncomingCount] = import_react$1.useState(0);
+	const settingsRef = import_react$1.useRef(null);
+	const notifiedMsgIdsRef = import_react$1.useRef(/* @__PURE__ */ new Set());
+	import_react$1.useEffect(() => {
+		settingsRef.current = settings;
+	}, [settings]);
+	const isAuthConfigured = isFirebaseAuthConfigured();
+	const missingEnvVars = getMissingFirebaseEnvVars();
+	const refreshIncomingCount = import_react$1.useCallback(async () => {
+		try {
+			const count = (await listFriendEntries()).filter((e) => e.friendship.status === "pending_in").length;
+			setIncomingCount(count);
+		} catch {}
+	}, []);
+	const refreshLocalState = import_react$1.useCallback(async () => {
+		setInitError(null);
+		try {
+			const data = await ensureLocalInitialized();
+			setProfile(data.profile);
+			setSettings(data.settings);
+			await refreshIncomingCount();
+		} catch (err) {
+			setInitError(extractErrorMessage(err));
+		} finally {
+			setDbReady(true);
+		}
+	}, [refreshIncomingCount]);
+	import_react$1.useEffect(() => {
+		refreshLocalState();
+	}, [refreshLocalState]);
+	import_react$1.useEffect(() => {
+		return subscribeToAuthState((user) => {
+			setAuthUser(user);
+			if (user) setEnteredApp(true);
+			setAuthReady(true);
+		}, (errMessage) => {
+			setAuthError(errMessage);
+			setAuthReady(true);
+		});
+	}, []);
+	import_react$1.useEffect(() => {
+		if (!authUser || !profile) return;
+		const needsName = profile.displayName === "You" || !profile.displayName;
+		const canSyncRemotePhoto = !profile.avatarMediaId && Boolean(authUser.photoURL) && profile.avatarRemoteUrl !== authUser.photoURL;
+		if (!needsName && !canSyncRemotePhoto) return;
+		const cleanUsername = (authUser.email || "").split("@")[0].toLowerCase().replace(/[^a-z0-9_]/g, "").slice(0, 24);
+		const updates = {};
+		if (needsName) {
+			updates.displayName = authUser.displayName;
+			if (profile.username === "member" && cleanUsername.length >= 3) updates.username = cleanUsername;
+		}
+		if (canSyncRemotePhoto) updates.avatarRemoteUrl = authUser.photoURL;
+		updateSelfProfile(updates).then((updated) => setProfile(updated)).catch(() => {});
+	}, [authUser, profile]);
+	import_react$1.useEffect(() => {
+		if (!authUser || !profile) return;
+		if (profile.displayName === "You" && authUser.displayName && authUser.displayName !== "You") return;
+		let cancelled = false;
+		__vitePreload(async () => {
+			const { isRealtimeDbConfigured, upsertRealtimeUserProfile } = await Promise.resolve().then(() => realtimeDb_exports);
+			return {
+				isRealtimeDbConfigured,
+				upsertRealtimeUserProfile
+			};
+		}, void 0, import.meta.url).then(({ isRealtimeDbConfigured, upsertRealtimeUserProfile }) => {
+			if (cancelled || !isRealtimeDbConfigured()) return;
+			return upsertRealtimeUserProfile({
+				uid: authUser.uid,
+				displayName: profile.displayName || authUser.displayName,
+				username: profile.username || authUser.email.split("@")[0] || "member",
+				email: authUser.email || "",
+				bio: profile.bio || "",
+				location: profile.location || "",
+				photoURL: profile.avatarRemoteUrl || void 0
+			});
+		}).catch(() => {});
+		return () => {
+			cancelled = true;
+		};
+	}, [
+		authUser,
+		profile?.displayName,
+		profile?.username,
+		profile?.bio,
+		profile?.location,
+		profile?.avatarRemoteUrl
+	]);
+	import_react$1.useEffect(() => {
+		if (!authUser?.uid || !dbReady) return;
+		let cancelled = false;
+		__vitePreload(async () => {
+			const { isRealtimeDbConfigured, fetchRealtimeUserPrivacySettings, fetchRealtimeNotificationSettings } = await Promise.resolve().then(() => realtimeDb_exports);
+			return {
+				isRealtimeDbConfigured,
+				fetchRealtimeUserPrivacySettings,
+				fetchRealtimeNotificationSettings
+			};
+		}, void 0, import.meta.url).then(async ({ isRealtimeDbConfigured, fetchRealtimeUserPrivacySettings, fetchRealtimeNotificationSettings }) => {
+			if (cancelled || !isRealtimeDbConfigured()) return;
+			const [remote, remoteNotif] = await Promise.all([fetchRealtimeUserPrivacySettings(authUser.uid), fetchRealtimeNotificationSettings(authUser.uid)]);
+			if (cancelled) return;
+			const patch = {};
+			if (remote.postPrivacy && settings?.postPrivacy !== remote.postPrivacy) patch.postPrivacy = remote.postPrivacy;
+			if (remote.profileVisibility && settings?.profileVisibility !== remote.profileVisibility) patch.profileVisibility = remote.profileVisibility;
+			if (typeof remote.allowFriendRequests === "boolean" && settings?.allowFriendRequests !== remote.allowFriendRequests) patch.allowFriendRequests = remote.allowFriendRequests;
+			if (typeof remote.screenshotProtection === "boolean" && Boolean(settings?.screenshotProtection) !== remote.screenshotProtection) patch.screenshotProtection = remote.screenshotProtection;
+			if (remoteNotif) {
+				if (settings?.notificationsEnabled !== remoteNotif.pushEnabled) patch.notificationsEnabled = remoteNotif.pushEnabled;
+				if (settings?.pushNotificationsEnabled !== remoteNotif.pushEnabled) patch.pushNotificationsEnabled = remoteNotif.pushEnabled;
+				if (settings?.messageNotificationsEnabled !== remoteNotif.messageNotifications) patch.messageNotificationsEnabled = remoteNotif.messageNotifications;
+				if (settings?.callNotificationsEnabled !== remoteNotif.callNotifications) patch.callNotificationsEnabled = remoteNotif.callNotifications;
+				if (settings?.notificationSoundEnabled !== remoteNotif.soundEnabled) patch.notificationSoundEnabled = remoteNotif.soundEnabled;
+				syncPushPreferencesToServer(remoteNotif);
+			}
+			if (Object.keys(patch).length === 0) return;
+			const updated = await updateSettings(patch);
+			if (!cancelled) setSettings(updated);
+		}).catch(() => {});
+		return () => {
+			cancelled = true;
+		};
+	}, [authUser?.uid, dbReady]);
+	import_react$1.useEffect(() => {
+		if (!authUser) return;
+		let unsub = null;
+		let active = true;
+		__vitePreload(async () => {
+			const { isRealtimeDbConfigured, subscribeIncomingRequests } = await Promise.resolve().then(() => realtimeDb_exports);
+			return {
+				isRealtimeDbConfigured,
+				subscribeIncomingRequests
+			};
+		}, void 0, import.meta.url).then(({ isRealtimeDbConfigured, subscribeIncomingRequests }) => {
+			if (!active || !isRealtimeDbConfigured()) return;
+			unsub = subscribeIncomingRequests(authUser.uid, (requests) => setIncomingCount(requests.length), () => {});
+		});
+		return () => {
+			active = false;
+			unsub?.();
+		};
+	}, [authUser]);
+	import_react$1.useEffect(() => {
+		if (!authUser) return;
+		let active = true;
+		let unsubInbox = null;
+		let unsubConn = null;
+		const triggerFlush = () => {
+			__vitePreload(async () => {
+				const { flushPendingOutgoingQueue } = await Promise.resolve().then(() => messageSync_exports);
+				return { flushPendingOutgoingQueue };
+			}, void 0, import.meta.url).then(({ flushPendingOutgoingQueue }) => flushPendingOutgoingQueue(authUser.uid)).catch(() => {});
+		};
+		Promise.all([__vitePreload(() => Promise.resolve().then(() => realtimeDb_exports), void 0, import.meta.url), __vitePreload(() => Promise.resolve().then(() => messageSync_exports), void 0, import.meta.url)]).then(([rtdb, sync]) => {
+			if (!active || !rtdb.isRealtimeDbConfigured()) return;
+			let firstSnapshot = true;
+			unsubInbox = rtdb.subscribePendingInbox(authUser.uid, (items) => {
+				const isInitial = firstSnapshot;
+				firstSnapshot = false;
+				for (const item of items) {
+					const alreadyNotified = notifiedMsgIdsRef.current.has(item.msgId);
+					if (!alreadyNotified) notifiedMsgIdsRef.current.add(item.msgId);
+					sync.processPendingInboxItem(item.conversationId, item.msgId, authUser.uid).then(() => {
+						if (isInitial || alreadyNotified || item.senderId === authUser.uid) return;
+						const prefs = getNotificationPrefsFromSettings(settingsRef.current);
+						if (!prefs.pushEnabled || !prefs.messageNotifications) return;
+						if (prefs.soundEnabled) playMessageNotificationSound();
+						if (typeof document !== "undefined" && document.visibilityState !== "visible") Promise.all([rtdb.getRealtimeUser(item.senderId), rtdb.getRealtimeMessage(item.conversationId, item.msgId)]).then(([sender, msg]) => {
+							const preview = msg?.type === "photo" ? msg.text || "Sent a photo" : msg?.type === "voice" ? "Sent a voice message" : msg?.type === "link" ? msg.linkHost || msg.text || "Shared a link" : (msg?.text || "Sent you a message").slice(0, 120);
+							showBrowserNotification(sender?.displayName || "New Message", preview, {
+								tag: `event:${item.msgId}`,
+								icon: sender?.photoURL || void 0,
+								silent: !prefs.soundEnabled,
+								onClick: () => {
+									window.dispatchEvent(new CustomEvent("spiderman:open-chat", { detail: { peerUid: item.senderId } }));
+								}
+							});
+						}).catch(() => {});
+					}).catch(() => {});
+				}
+			}, () => {});
+			unsubConn = rtdb.subscribeConnectionState((connected) => {
+				if (connected) triggerFlush();
+			});
+		});
+		const onOnline = () => triggerFlush();
+		window.addEventListener("online", onOnline);
+		return () => {
+			active = false;
+			unsubInbox?.();
+			unsubConn?.();
+			window.removeEventListener("online", onOnline);
+		};
+	}, [authUser]);
+	import_react$1.useEffect(() => {
+		return subscribeUpdates((topic) => {
+			if (topic === "friends" && !authUser) refreshIncomingCount();
+			else if (topic === "profile" || topic === "settings") refreshLocalState();
+		});
+	}, [
+		authUser,
+		refreshIncomingCount,
+		refreshLocalState
+	]);
+	const signInWithEmail = import_react$1.useCallback(async (email, password) => {
+		setAuthBusy(true);
+		setAuthError(null);
+		setAuthNotice(null);
+		try {
+			const user = await signInWithEmailPassword(email, password);
+			setAuthUser(user);
+			setEnteredApp(true);
+			return true;
+		} catch (err) {
+			setAuthError(extractErrorMessage(err));
+			return false;
+		} finally {
+			setAuthBusy(false);
+		}
+	}, []);
+	const registerAccount = import_react$1.useCallback(async (params) => {
+		setAuthBusy(true);
+		setAuthError(null);
+		setAuthNotice(null);
+		try {
+			const res = await registerWithEmailPassword(params);
+			await updateSelfProfile({
+				displayName: params.fullName.trim(),
+				username: params.username.trim().toLowerCase()
+			}).then((updated) => setProfile(updated)).catch(() => {});
+			setAuthUser(res.user);
+			setEnteredApp(true);
+			if (res.verificationSent) setAuthNotice(`Account created. A verification link has been sent to ${res.user.email}.`);
+			return {
+				ok: true,
+				verificationSent: res.verificationSent,
+				warning: res.profileWarning
+			};
+		} catch (err) {
+			setAuthError(extractErrorMessage(err));
+			return { ok: false };
+		} finally {
+			setAuthBusy(false);
+		}
+	}, []);
+	const requestPasswordReset = import_react$1.useCallback(async (email) => {
+		setAuthBusy(true);
+		setAuthError(null);
+		setAuthNotice(null);
+		try {
+			await sendPasswordReset(email);
+			setAuthNotice(`If an account exists for ${email.trim()}, a password reset link has been sent.`);
+			return true;
+		} catch (err) {
+			setAuthError(extractErrorMessage(err));
+			return false;
+		} finally {
+			setAuthBusy(false);
+		}
+	}, []);
+	const resendVerificationEmail = import_react$1.useCallback(async () => {
+		setAuthBusy(true);
+		setAuthError(null);
+		setAuthNotice(null);
+		try {
+			await sendVerificationEmail();
+			setAuthNotice("Verification email sent. Please check your inbox.");
+			return true;
+		} catch (err) {
+			setAuthError(extractErrorMessage(err));
+			return false;
+		} finally {
+			setAuthBusy(false);
+		}
+	}, []);
+	const refreshAuthUser = import_react$1.useCallback(async () => {
+		setAuthBusy(true);
+		setAuthError(null);
+		try {
+			const updated = await reloadCurrentAuthUser();
+			if (updated) setAuthUser(updated);
+			return updated;
+		} catch (err) {
+			setAuthError(extractErrorMessage(err));
+			return null;
+		} finally {
+			setAuthBusy(false);
+		}
+	}, []);
+	const linkPasswordToAccount = import_react$1.useCallback(async (newPassword) => {
+		setAuthBusy(true);
+		setAuthError(null);
+		setAuthNotice(null);
+		try {
+			const updated = await linkEmailPasswordToCurrentUser(newPassword);
+			setAuthUser(updated);
+			setAuthNotice("Email and password login has been linked to your account.");
+			return true;
+		} catch (err) {
+			setAuthError(extractErrorMessage(err));
+			return false;
+		} finally {
+			setAuthBusy(false);
+		}
+	}, []);
+	const changePassword = import_react$1.useCallback(async (currentPassword, newPassword) => {
+		setAuthBusy(true);
+		setAuthError(null);
+		setAuthNotice(null);
+		try {
+			await changeCurrentUserPassword(currentPassword, newPassword);
+			setAuthNotice("Your password has been updated.");
+			return true;
+		} catch (err) {
+			setAuthError(extractErrorMessage(err));
+			return false;
+		} finally {
+			setAuthBusy(false);
+		}
+	}, []);
+	const signOut = import_react$1.useCallback(async () => {
+		setAuthError(null);
+		setAuthNotice(null);
+		try {
+			await signOutFromFirebase();
+		} catch (err) {
+			setAuthError(extractErrorMessage(err));
+		} finally {
+			setAuthUser(null);
+			setEnteredApp(false);
+		}
+	}, []);
+	const clearAuthError = import_react$1.useCallback(() => setAuthError(null), []);
+	const clearAuthNotice = import_react$1.useCallback(() => setAuthNotice(null), []);
+	const enterApp = import_react$1.useCallback(() => setEnteredApp(true), []);
+	const saveProfile = import_react$1.useCallback(async (updates) => {
+		const updated = await updateSelfProfile(updates);
+		setProfile(updated);
+		return updated;
+	}, []);
+	const saveSettings = import_react$1.useCallback(async (partial) => {
+		const next = await updateSettings(partial);
+		setSettings(next);
+		return next;
+	}, []);
+	const resetAllLocalData = import_react$1.useCallback(async () => {
+		const fresh = await clearAllLocalData();
+		setProfile(fresh.profile);
+		setSettings(fresh.settings);
+		setIncomingCount(0);
+	}, []);
+	return /* @__PURE__ */ import_jsx_runtime.jsx(LocalAppContext.Provider, {
+		value: {
+			profile,
+			settings,
+			authUser,
+			isAuthConfigured,
+			missingEnvVars,
+			authBusy,
+			authError,
+			authNotice,
+			enteredApp,
+			ready: dbReady && authReady,
+			initError,
+			incomingCount,
+			setIncomingCount,
+			refreshIncomingCount,
+			refreshLocalState,
+			signInWithEmail,
+			registerAccount,
+			requestPasswordReset,
+			resendVerificationEmail,
+			refreshAuthUser,
+			linkPasswordToAccount,
+			changePassword,
+			signOut,
+			clearAuthError,
+			clearAuthNotice,
+			enterApp,
+			saveProfile,
+			saveSettings,
+			resetAllLocalData
+		},
+		children
+	});
+};
+function useLocalApp() {
+	const ctx = import_react$1.useContext(LocalAppContext);
+	if (!ctx) throw new Error("useLocalApp must be used inside LocalAppProvider");
+	return ctx;
+}
+// src/lib/adminConfig.ts
+/**
+* Exactly ONE account can ever hold Super Admin privileges.
+* Enforced both on the Express server (Firebase ID token verification)
+* and inside Firebase Realtime Database Security Rules.
+*/
+var SUPER_ADMIN_EMAIL = "asajim343@gmail.com";
+function isSuperAdminEmail(email, emailVerified) {
+	if (!email || !emailVerified) return false;
+	return email.trim().toLowerCase() === SUPER_ADMIN_EMAIL;
+}
+var PLAN_META = {
+	monthly: {
+		id: "monthly",
+		name: "Monthly",
+		durationLabel: "30 days",
+		durationDays: 30
+	},
+	six_months: {
+		id: "six_months",
+		name: "6 Months",
+		durationLabel: "180 days",
+		durationDays: 180
+	},
+	yearly: {
+		id: "yearly",
+		name: "Yearly",
+		durationLabel: "365 days",
+		durationDays: 365
+	}
+};
+var DEFAULT_PLATFORM_CONFIG = {
+	pricing: {
+		monthly: 5,
+		sixMonths: 25,
+		yearly: 45
+	},
+	benefits: [
+		"Premium profile badge next to your name",
+		"Exclusive monochrome & accent profile themes",
+		"Special Premium membership label on your profile",
+		"Custom profile header accent customization",
+		"Priority support review from the platform team",
+		"Early access to upcoming SPIDERMAN features"
+	],
+	paymentMethodsText: "Pay using an approved payment method arranged by the platform (for example: Bank Transfer, Mobile Banking, or PayPal), then submit your transaction ID / payment reference below. Never enter card numbers, CVVs, or passwords.",
+	verificationSettings: {
+		enabled: true,
+		feeUsd: 5,
+		requirements: "Active account with a verified email address, completed profile photo and username, and a valid payment reference submitted for Super Admin review.",
+		policyText: "This is a platform membership / paid verification badge reviewed by the Super Admin. It does NOT automatically represent government-issued identity verification. The badge may be removed if your membership expires, payment cannot be verified, or platform rules are violated."
+	},
+	announcement: {
+		enabled: false,
+		title: "",
+		body: "",
+		updatedAt: 0
+	},
+	updatedAt: 0
+};
+function getPlanPrice(config, plan) {
+	const pricing = config?.pricing ?? DEFAULT_PLATFORM_CONFIG.pricing;
+	switch (plan) {
+		case "monthly": return pricing.monthly;
+		case "six_months": return pricing.sixMonths;
+		case "yearly": return pricing.yearly;
+	}
+}
+var PROFILE_THEMES = [
+	{
+		id: "obsidian",
+		label: "Obsidian (Default)",
+		premiumOnly: false,
+		borderClass: "border-neutral-800",
+		headerAccentClass: "from-neutral-900 to-black",
+		ringClass: "ring-neutral-800"
+	},
+	{
+		id: "midnight",
+		label: "Midnight Blue",
+		premiumOnly: true,
+		borderClass: "border-sky-500/40",
+		headerAccentClass: "from-sky-950/80 to-black",
+		ringClass: "ring-sky-500/40"
+	},
+	{
+		id: "crimson",
+		label: "Spider Crimson",
+		premiumOnly: true,
+		borderClass: "border-rose-500/40",
+		headerAccentClass: "from-rose-950/80 to-black",
+		ringClass: "ring-rose-500/40"
+	},
+	{
+		id: "graphite",
+		label: "Silver Graphite",
+		premiumOnly: true,
+		borderClass: "border-neutral-400/50",
+		headerAccentClass: "from-neutral-700/60 to-black",
+		ringClass: "ring-neutral-400/50"
+	},
+	{
+		id: "gold",
+		label: "Obsidian Gold",
+		premiumOnly: true,
+		borderClass: "border-amber-400/45",
+		headerAccentClass: "from-amber-950/70 to-black",
+		ringClass: "ring-amber-400/45"
+	}
+];
+function getProfileThemeMeta(themeId) {
+	return PROFILE_THEMES.find((t) => t.id === themeId) ?? PROFILE_THEMES[0];
+}
+function isBadgePremiumActive(badge) {
+	if (!badge?.premium) return false;
+	if (badge.premiumExpiresAt && badge.premiumExpiresAt > 0 && badge.premiumExpiresAt < Date.now()) return false;
+	return true;
+}
+function isMembershipActive(membership) {
+	if (!membership || membership.status !== "active") return false;
+	return membership.expiresAt > Date.now();
+}
+function isAdCurrentlyActive(ad, now = Date.now()) {
+	if (!ad.active) return false;
+	if (ad.startDate && ad.startDate > now) return false;
+	if (ad.endDate && ad.endDate > 0 && ad.endDate < now) return false;
+	return true;
+}
+function sanitizeSafeHttpUrl(raw) {
+	if (!raw || typeof raw !== "string") return "";
+	try {
+		const parsed = new URL(raw.trim());
+		if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return "";
+		return parsed.toString();
+	} catch {
+		return "";
+	}
+}
+function sanitizeSafeHttpsUrl(raw) {
+	if (!raw || typeof raw !== "string") return "";
+	try {
+		const parsed = new URL(raw.trim());
+		if (parsed.protocol !== "https:") return "";
+		return parsed.toString();
+	} catch {
+		return "";
+	}
+}
+// src/lib/platformDb.ts
+function getRtdb$2() {
+	return getSharedRtdb();
+}
+async function fetchServerSuperAdminStatus() {
+	const token = await getCurrentUserIdToken();
+	if (!token) return {
+		isSuperAdmin: false,
+		emailVerified: false,
+		role: "USER"
+	};
+	try {
+		const resp = await fetch("/api/admin/me", {
+			headers: { Authorization: `Bearer ${token}` },
+			cache: "no-store"
+		});
+		if (!resp.ok) return {
+			isSuperAdmin: false,
+			emailVerified: false,
+			role: "USER"
+		};
+		const data = await resp.json();
+		return {
+			isSuperAdmin: Boolean(data.isSuperAdmin),
+			emailVerified: Boolean(data.emailVerified),
+			role: data.isSuperAdmin ? "SUPER_ADMIN" : "USER"
+		};
+	} catch {
+		return {
+			isSuperAdmin: false,
+			emailVerified: false,
+			role: "USER"
+		};
+	}
+}
+async function claimSuperAdminRoleRecord(uid, email) {
+	const db = getRtdb$2();
+	if (!db || email.trim().toLowerCase() !== "asajim343@gmail.com") return;
+	try {
+		const now = Date.now();
+		await set(ref$2(db, "superAdminRole"), {
+			uid,
+			email: SUPER_ADMIN_EMAIL,
+			updatedAt: now
+		});
+		if (!(await get(ref$2(db, `platformBadges/${uid}`))).val()?.isSuperAdmin) await update(ref$2(db, `platformBadges/${uid}`), {
+			uid,
+			isSuperAdmin: true,
+			updatedAt: now
+		});
+	} catch {}
+}
+function startRealtimePresence(uid) {
+	const db = getRtdb$2();
+	if (!db || !uid) return () => {};
+	const pRef = ref$2(db, `presence/${uid}`);
+	const beat = () => {
+		set(pRef, {
+			online: true,
+			lastActiveAt: Date.now()
+		}).catch(() => {});
+	};
+	beat();
+	const interval = window.setInterval(beat, 6e4);
+	const onVis = () => {
+		if (document.visibilityState === "visible") beat();
+	};
+	document.addEventListener("visibilitychange", onVis);
+	return () => {
+		window.clearInterval(interval);
+		document.removeEventListener("visibilitychange", onVis);
+		set(pRef, {
+			online: false,
+			lastActiveAt: Date.now()
+		}).catch(() => {});
+	};
+}
+function subscribeAllPresence(onUpdate) {
+	const db = getRtdb$2();
+	if (!db) {
+		onUpdate({});
+		return () => {};
+	}
+	return onValue(ref$2(db, "presence"), (snap) => {
+		onUpdate(snap.val() || {});
+	}, () => onUpdate({}));
+}
+function subscribeAllPlatformBadges(onUpdate) {
+	const db = getRtdb$2();
+	if (!db) {
+		onUpdate({});
+		return () => {};
+	}
+	return onValue(ref$2(db, "platformBadges"), (snap) => {
+		onUpdate(snap.val() || {});
+	}, () => onUpdate({}));
+}
+function subscribeOwnSuspension(uid, onUpdate) {
+	const db = getRtdb$2();
+	if (!db || !uid) {
+		onUpdate(null);
+		return () => {};
+	}
+	return onValue(ref$2(db, `userStatuses/${uid}`), (snap) => {
+		onUpdate(snap.val() || null);
+	}, () => onUpdate(null));
+}
+async function updateUserProfileTheme(uid, theme) {
+	const db = getRtdb$2();
+	if (!db || !uid) return;
+	await update(ref$2(db, `users/${uid}`), {
+		profileTheme: theme,
+		updatedAt: Date.now()
+	});
+}
+function normalizePlatformConfig(raw) {
+	if (!raw || typeof raw !== "object") return DEFAULT_PLATFORM_CONFIG;
+	const obj = raw;
+	return {
+		pricing: {
+			monthly: typeof obj.pricing?.monthly === "number" && Number.isFinite(obj.pricing.monthly) ? obj.pricing.monthly : DEFAULT_PLATFORM_CONFIG.pricing.monthly,
+			sixMonths: typeof obj.pricing?.sixMonths === "number" && Number.isFinite(obj.pricing.sixMonths) ? obj.pricing.sixMonths : DEFAULT_PLATFORM_CONFIG.pricing.sixMonths,
+			yearly: typeof obj.pricing?.yearly === "number" && Number.isFinite(obj.pricing.yearly) ? obj.pricing.yearly : DEFAULT_PLATFORM_CONFIG.pricing.yearly
+		},
+		benefits: Array.isArray(obj.benefits) ? obj.benefits.filter((b) => typeof b === "string" && b.trim().length > 0) : DEFAULT_PLATFORM_CONFIG.benefits,
+		paymentMethodsText: typeof obj.paymentMethodsText === "string" && obj.paymentMethodsText.trim() ? obj.paymentMethodsText : DEFAULT_PLATFORM_CONFIG.paymentMethodsText,
+		verificationSettings: {
+			enabled: typeof obj.verificationSettings?.enabled === "boolean" ? obj.verificationSettings.enabled : true,
+			feeUsd: typeof obj.verificationSettings?.feeUsd === "number" && Number.isFinite(obj.verificationSettings.feeUsd) ? obj.verificationSettings.feeUsd : DEFAULT_PLATFORM_CONFIG.verificationSettings.feeUsd,
+			requirements: typeof obj.verificationSettings?.requirements === "string" ? obj.verificationSettings.requirements : DEFAULT_PLATFORM_CONFIG.verificationSettings.requirements,
+			policyText: typeof obj.verificationSettings?.policyText === "string" && obj.verificationSettings.policyText.trim() ? obj.verificationSettings.policyText : DEFAULT_PLATFORM_CONFIG.verificationSettings.policyText
+		},
+		announcement: {
+			enabled: Boolean(obj.announcement?.enabled),
+			title: typeof obj.announcement?.title === "string" ? obj.announcement.title : "",
+			body: typeof obj.announcement?.body === "string" ? obj.announcement.body : "",
+			updatedAt: typeof obj.announcement?.updatedAt === "number" ? obj.announcement.updatedAt : 0
+		},
+		updatedAt: typeof obj.updatedAt === "number" ? obj.updatedAt : 0
+	};
+}
+function subscribePlatformConfig(onUpdate) {
+	const db = getRtdb$2();
+	if (!db) {
+		onUpdate(DEFAULT_PLATFORM_CONFIG);
+		return () => {};
+	}
+	return onValue(ref$2(db, "platformConfig"), (snap) => {
+		onUpdate(normalizePlatformConfig(snap.val()));
+	}, () => onUpdate(DEFAULT_PLATFORM_CONFIG));
+}
+async function savePlatformConfig(config) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Firebase Realtime Database is not configured.");
+	const now = Date.now();
+	const payload = {
+		...config,
+		pricing: {
+			monthly: Math.max(0, Number(config.pricing.monthly) || 0),
+			sixMonths: Math.max(0, Number(config.pricing.sixMonths) || 0),
+			yearly: Math.max(0, Number(config.pricing.yearly) || 0)
+		},
+		benefits: config.benefits.map((b) => b.trim()).filter(Boolean).slice(0, 20),
+		announcement: {
+			...config.announcement,
+			title: config.announcement.title.trim().slice(0, 120),
+			body: config.announcement.body.trim().slice(0, 600),
+			updatedAt: now
+		},
+		updatedAt: now
+	};
+	await set(ref$2(db, "platformConfig"), payload);
+	await logAdminAction("config_updated", "Updated platform pricing, benefits, verification, or announcement.");
+}
+async function logAdminAction(action, details, target) {
+	const db = getRtdb$2();
+	if (!db) return;
+	try {
+		const id = generateId("log");
+		const record = {
+			id,
+			action: action.slice(0, 80),
+			details: details.slice(0, 600),
+			actorEmail: SUPER_ADMIN_EMAIL,
+			createdAt: Date.now()
+		};
+		if (target?.id) record.targetId = target.id.slice(0, 120);
+		if (target?.label) record.targetLabel = target.label.slice(0, 120);
+		await set(ref$2(db, `adminLogs/${id}`), record);
+	} catch {}
+}
+function subscribeAdminLogs(onUpdate) {
+	const db = getRtdb$2();
+	if (!db) {
+		onUpdate([]);
+		return () => {};
+	}
+	return onValue(ref$2(db, "adminLogs"), (snap) => {
+		const val = snap.val();
+		const list = val ? Object.values(val).filter((x) => x && x.id) : [];
+		list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+		onUpdate(list.slice(0, 150));
+	}, () => onUpdate([]));
+}
+async function sendUserNotification(params) {
+	const db = getRtdb$2();
+	if (!db || !params.uid) return;
+	const id = generateId("notif");
+	const record = {
+		id,
+		type: params.type,
+		title: params.title.slice(0, 120),
+		message: params.message.slice(0, 600),
+		read: false,
+		createdAt: Date.now()
+	};
+	await set(ref$2(db, `notifications/${params.uid}/${id}`), record);
+}
+function subscribeOwnNotifications(uid, onUpdate) {
+	const db = getRtdb$2();
+	if (!db || !uid) {
+		onUpdate([]);
+		return () => {};
+	}
+	return onValue(ref$2(db, `notifications/${uid}`), (snap) => {
+		const val = snap.val();
+		const list = val ? Object.values(val).filter((x) => x && x.id) : [];
+		list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+		onUpdate(list);
+	}, () => onUpdate([]));
+}
+async function markNotificationRead(uid, notifId) {
+	const db = getRtdb$2();
+	if (!db || !uid || !notifId) return;
+	await update(ref$2(db, `notifications/${uid}/${notifId}`), { read: true });
+}
+async function uploadImageChunks(basePath, file) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Firebase Realtime Database is not configured.");
+	const encoded = await blobToBase64Chunks(await compressPhotoForRelay(file));
+	for (let i = 0; i < encoded.chunks.length; i += 1) await update(ref$2(db, `${basePath}/chunks`), { [String(i)]: encoded.chunks[i] });
+	await update(ref$2(db, basePath), {
+		mimeType: encoded.mimeType,
+		chunkCount: encoded.chunks.length,
+		updatedAt: Date.now()
+	});
+	return encoded.mimeType;
+}
+async function downloadChunkedImageBlob(basePath) {
+	const db = getRtdb$2();
+	if (!db) return null;
+	try {
+		const snap = await get(ref$2(db, basePath));
+		if (!snap.exists()) return null;
+		const val = snap.val();
+		const count = Number(val.chunkCount || 0);
+		if (!count || !val.chunks) return null;
+		const ordered = [];
+		for (let i = 0; i < count; i += 1) {
+			const piece = Array.isArray(val.chunks) ? val.chunks[i] : val.chunks[String(i)];
+			if (typeof piece !== "string" || !piece) return null;
+			ordered.push(piece);
+		}
+		return base64ChunksToBlob(ordered, val.mimeType || "image/webp");
+	} catch {
+		return null;
+	}
+}
+function subscribeBannerAds(onUpdate) {
+	const db = getRtdb$2();
+	if (!db) {
+		onUpdate([]);
+		return () => {};
+	}
+	return onValue(ref$2(db, "bannerAds"), (snap) => {
+		const val = snap.val();
+		const list = val ? Object.values(val).filter((x) => x && x.id) : [];
+		list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+		onUpdate(list);
+	}, () => onUpdate([]));
+}
+function subscribeBannerAdMetrics(onUpdate) {
+	const db = getRtdb$2();
+	if (!db) {
+		onUpdate({});
+		return () => {};
+	}
+	return onValue(ref$2(db, "bannerAdMetrics"), (snap) => {
+		onUpdate(snap.val() || {});
+	}, () => onUpdate({}));
+}
+async function saveBannerAd(params) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Firebase Realtime Database is not configured.");
+	const now = Date.now();
+	const id = params.id || generateId("ad");
+	let hasImage = Boolean(params.existingHasImage);
+	if (params.imageFile) {
+		await uploadImageChunks(`bannerAdMedia/${id}`, params.imageFile);
+		hasImage = true;
+	}
+	const safeImage = sanitizeSafeHttpsUrl(params.imageUrl);
+	const safeLink = sanitizeSafeHttpUrl(params.linkUrl);
+	const record = {
+		id,
+		title: params.title.trim().slice(0, 120),
+		description: params.description.trim().slice(0, 500),
+		imageUrl: safeImage,
+		hasImage,
+		linkUrl: safeLink,
+		startDate: params.startDate || 0,
+		endDate: params.endDate || 0,
+		active: Boolean(params.active),
+		createdAt: params.createdAt || now,
+		updatedAt: now
+	};
+	await set(ref$2(db, `bannerAds/${id}`), record);
+	await logAdminAction(params.id ? "ad_updated" : "ad_created", `${params.id ? "Updated" : "Created"} banner ad "${record.title}".`, {
+		id,
+		label: record.title
+	});
+	return record;
+}
+async function toggleBannerAdActive(ad, active) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Firebase Realtime Database is not configured.");
+	await update(ref$2(db, `bannerAds/${ad.id}`), {
+		active,
+		updatedAt: Date.now()
+	});
+	await logAdminAction(active ? "ad_activated" : "ad_deactivated", `${active ? "Activated" : "Deactivated"} banner ad "${ad.title}".`, {
+		id: ad.id,
+		label: ad.title
+	});
+}
+async function deleteBannerAd(ad) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Firebase Realtime Database is not configured.");
+	await update(ref$2(db), {
+		[`bannerAds/${ad.id}`]: null,
+		[`bannerAdMedia/${ad.id}`]: null
+	});
+	await logAdminAction("ad_deleted", `Deleted banner ad "${ad.title}".`, {
+		id: ad.id,
+		label: ad.title
+	});
+}
+async function recordAdImpression(adId) {
+	const db = getRtdb$2();
+	if (!db || !adId) return;
+	try {
+		await runTransaction(ref$2(db, `bannerAdMetrics/${adId}/impressions`), (curr) => typeof curr === "number" && Number.isFinite(curr) ? curr + 1 : 1);
+	} catch {}
+}
+async function recordAdClick(adId) {
+	const db = getRtdb$2();
+	if (!db || !adId) return;
+	try {
+		await runTransaction(ref$2(db, `bannerAdMetrics/${adId}/clicks`), (curr) => typeof curr === "number" && Number.isFinite(curr) ? curr + 1 : 1);
+	} catch {}
+}
+async function submitPremiumApplication(params) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Firebase Realtime Database is not configured.");
+	const id = generateId("prem");
+	const now = Date.now();
+	let hasScreenshot = false;
+	if (params.screenshotFile) {
+		await uploadImageChunks(`premiumAppScreenshots/${id}`, params.screenshotFile);
+		hasScreenshot = true;
+	}
+	const meta = PLAN_META[params.plan];
+	const record = {
+		id,
+		userId: params.userId,
+		username: params.username.trim().slice(0, 40),
+		email: params.email.trim().slice(0, 160),
+		plan: params.plan,
+		amountUsd: getPlanPrice(params.config, params.plan),
+		durationDays: meta.durationDays,
+		paymentMethod: params.paymentMethod.trim().slice(0, 80),
+		transactionId: params.transactionId.trim().slice(0, 140),
+		hasScreenshot,
+		status: "pending",
+		createdAt: now,
+		updatedAt: now
+	};
+	await set(ref$2(db, `premiumApplications/${id}`), record);
+	return record;
+}
+function subscribeOwnPremiumApplications(uid, onUpdate) {
+	const db = getRtdb$2();
+	if (!db || !uid) {
+		onUpdate([]);
+		return () => {};
+	}
+	return onValue(query(ref$2(db, "premiumApplications"), orderByChild("userId"), equalTo(uid)), (snap) => {
+		const val = snap.val();
+		const list = val ? Object.values(val).filter((x) => x && x.id) : [];
+		list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+		onUpdate(list);
+	}, () => onUpdate([]));
+}
+function subscribeAllPremiumApplications(onUpdate) {
+	const db = getRtdb$2();
+	if (!db) {
+		onUpdate([]);
+		return () => {};
+	}
+	return onValue(ref$2(db, "premiumApplications"), (snap) => {
+		const val = snap.val();
+		const list = val ? Object.values(val).filter((x) => x && x.id) : [];
+		list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+		onUpdate(list);
+	}, () => onUpdate([]));
+}
+async function approvePremiumApplication(app, expiresAtOverride) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Firebase Realtime Database is not configured.");
+	const now = Date.now();
+	const expiresAt = expiresAtOverride && expiresAtOverride > now ? expiresAtOverride : now + app.durationDays * 24 * 60 * 60 * 1e3;
+	await update(ref$2(db), {
+		[`premiumApplications/${app.id}/status`]: "approved",
+		[`premiumApplications/${app.id}/reviewedAt`]: now,
+		[`premiumApplications/${app.id}/updatedAt`]: now,
+		[`memberships/${app.userId}`]: {
+			uid: app.userId,
+			plan: app.plan,
+			amountUsd: app.amountUsd,
+			status: "active",
+			startedAt: now,
+			expiresAt,
+			updatedAt: now
+		},
+		[`platformBadges/${app.userId}/uid`]: app.userId,
+		[`platformBadges/${app.userId}/premium`]: true,
+		[`platformBadges/${app.userId}/premiumPlan`]: app.plan,
+		[`platformBadges/${app.userId}/premiumExpiresAt`]: expiresAt,
+		[`platformBadges/${app.userId}/updatedAt`]: now
+	});
+	await sendUserNotification({
+		uid: app.userId,
+		type: "premium_approved",
+		title: "Premium Membership Approved",
+		message: `Your ${PLAN_META[app.plan].name} Premium application was approved! Active until ${new Date(expiresAt).toLocaleDateString()}.`
+	});
+	await logAdminAction("premium_approved", `Approved ${PLAN_META[app.plan].name} Premium ($${app.amountUsd}) for @${app.username}.`, {
+		id: app.userId,
+		label: `@${app.username}`
+	});
+}
+async function rejectPremiumApplication(app, reason) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Firebase Realtime Database is not configured.");
+	const now = Date.now();
+	const cleanReason = reason.trim().slice(0, 400) || "Payment reference could not be verified.";
+	await update(ref$2(db, `premiumApplications/${app.id}`), {
+		status: "rejected",
+		rejectReason: cleanReason,
+		reviewedAt: now,
+		updatedAt: now
+	});
+	await sendUserNotification({
+		uid: app.userId,
+		type: "premium_rejected",
+		title: "Premium Application Rejected",
+		message: `Your ${PLAN_META[app.plan].name} application was rejected. Reason: ${cleanReason}`
+	});
+	await logAdminAction("premium_rejected", `Rejected Premium application for @${app.username}: ${cleanReason}`, {
+		id: app.userId,
+		label: `@${app.username}`
+	});
+}
+async function revokeUserMembership(uid, username) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Firebase Realtime Database is not configured.");
+	const now = Date.now();
+	await update(ref$2(db), {
+		[`memberships/${uid}/status`]: "revoked",
+		[`memberships/${uid}/updatedAt`]: now,
+		[`platformBadges/${uid}/uid`]: uid,
+		[`platformBadges/${uid}/premium`]: false,
+		[`platformBadges/${uid}/premiumPlan`]: "",
+		[`platformBadges/${uid}/premiumExpiresAt`]: now,
+		[`platformBadges/${uid}/updatedAt`]: now
+	});
+	await sendUserNotification({
+		uid,
+		type: "premium_revoked",
+		title: "Premium Membership Ended",
+		message: "Your Premium membership has been revoked by the Super Admin."
+	});
+	await logAdminAction("premium_revoked", `Revoked Premium membership for @${username}.`, {
+		id: uid,
+		label: `@${username}`
+	});
+}
+async function updateUserMembershipExpiry(uid, username, expiresAt) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Firebase Realtime Database is not configured.");
+	const now = Date.now();
+	const isActive = expiresAt > now;
+	await update(ref$2(db), {
+		[`memberships/${uid}/expiresAt`]: expiresAt,
+		[`memberships/${uid}/status`]: isActive ? "active" : "expired",
+		[`memberships/${uid}/updatedAt`]: now,
+		[`platformBadges/${uid}/uid`]: uid,
+		[`platformBadges/${uid}/premium`]: isActive,
+		[`platformBadges/${uid}/premiumExpiresAt`]: expiresAt,
+		[`platformBadges/${uid}/updatedAt`]: now
+	});
+	await logAdminAction("premium_expiry_updated", `Updated Premium expiry for @${username} to ${new Date(expiresAt).toLocaleDateString()}.`, {
+		id: uid,
+		label: `@${username}`
+	});
+}
+function subscribeAllMemberships(onUpdate) {
+	const db = getRtdb$2();
+	if (!db) {
+		onUpdate({});
+		return () => {};
+	}
+	return onValue(ref$2(db, "memberships"), (snap) => {
+		onUpdate(snap.val() || {});
+	}, () => onUpdate({}));
+}
+function subscribeOwnMembership(uid, onUpdate) {
+	const db = getRtdb$2();
+	if (!db || !uid) {
+		onUpdate(null);
+		return () => {};
+	}
+	return onValue(ref$2(db, `memberships/${uid}`), (snap) => {
+		onUpdate(snap.val() || null);
+	}, () => onUpdate(null));
+}
+async function submitVerificationApplication(params) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Firebase Realtime Database is not configured.");
+	const id = generateId("ver");
+	const now = Date.now();
+	let hasScreenshot = false;
+	if (params.screenshotFile) {
+		await uploadImageChunks(`verificationAppScreenshots/${id}`, params.screenshotFile);
+		hasScreenshot = true;
+	}
+	const record = {
+		id,
+		userId: params.userId,
+		username: params.username.trim().slice(0, 40),
+		email: params.email.trim().slice(0, 160),
+		paymentMethod: params.paymentMethod.trim().slice(0, 80),
+		transactionId: params.transactionId.trim().slice(0, 140),
+		note: (params.note || "").trim().slice(0, 500),
+		hasScreenshot,
+		status: "pending",
+		createdAt: now,
+		updatedAt: now
+	};
+	await set(ref$2(db, `verificationApplications/${id}`), record);
+	return record;
+}
+function subscribeOwnVerificationApplications(uid, onUpdate) {
+	const db = getRtdb$2();
+	if (!db || !uid) {
+		onUpdate([]);
+		return () => {};
+	}
+	return onValue(query(ref$2(db, "verificationApplications"), orderByChild("userId"), equalTo(uid)), (snap) => {
+		const val = snap.val();
+		const list = val ? Object.values(val).filter((x) => x && x.id) : [];
+		list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+		onUpdate(list);
+	}, () => onUpdate([]));
+}
+function subscribeAllVerificationApplications(onUpdate) {
+	const db = getRtdb$2();
+	if (!db) {
+		onUpdate([]);
+		return () => {};
+	}
+	return onValue(ref$2(db, "verificationApplications"), (snap) => {
+		const val = snap.val();
+		const list = val ? Object.values(val).filter((x) => x && x.id) : [];
+		list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+		onUpdate(list);
+	}, () => onUpdate([]));
+}
+async function approveVerificationApplication(app) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Firebase Realtime Database is not configured.");
+	const now = Date.now();
+	await update(ref$2(db), {
+		[`verificationApplications/${app.id}/status`]: "approved",
+		[`verificationApplications/${app.id}/reviewedAt`]: now,
+		[`verificationApplications/${app.id}/updatedAt`]: now,
+		[`platformBadges/${app.userId}/uid`]: app.userId,
+		[`platformBadges/${app.userId}/verified`]: true,
+		[`platformBadges/${app.userId}/verifiedAt`]: now,
+		[`platformBadges/${app.userId}/verifiedLabel`]: "Platform Verified Membership",
+		[`platformBadges/${app.userId}/updatedAt`]: now
+	});
+	await sendUserNotification({
+		uid: app.userId,
+		type: "verification_approved",
+		title: "Verification Badge Approved",
+		message: "Your blue platform verification badge is now active next to your name."
+	});
+	await logAdminAction("verification_approved", `Approved verification badge for @${app.username}.`, {
+		id: app.userId,
+		label: `@${app.username}`
+	});
+}
+async function rejectVerificationApplication(app, reason) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Firebase Realtime Database is not configured.");
+	const now = Date.now();
+	const cleanReason = reason.trim().slice(0, 400) || "Verification requirements or payment reference were incomplete.";
+	await update(ref$2(db, `verificationApplications/${app.id}`), {
+		status: "rejected",
+		rejectReason: cleanReason,
+		reviewedAt: now,
+		updatedAt: now
+	});
+	await sendUserNotification({
+		uid: app.userId,
+		type: "verification_rejected",
+		title: "Verification Application Rejected",
+		message: `Your verification badge application was rejected. Reason: ${cleanReason}`
+	});
+	await logAdminAction("verification_rejected", `Rejected verification application for @${app.username}: ${cleanReason}`, {
+		id: app.userId,
+		label: `@${app.username}`
+	});
+}
+async function revokeVerificationBadge(uid, username) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Firebase Realtime Database is not configured.");
+	const now = Date.now();
+	await update(ref$2(db, `platformBadges/${uid}`), {
+		uid,
+		verified: false,
+		updatedAt: now
+	});
+	await sendUserNotification({
+		uid,
+		type: "verification_revoked",
+		title: "Verification Badge Removed",
+		message: "Your platform verification badge has been removed by the Super Admin."
+	});
+	await logAdminAction("verification_revoked", `Revoked verification badge for @${username}.`, {
+		id: uid,
+		label: `@${username}`
+	});
+}
+function subscribeAllUsersForAdmin(onUpdate) {
+	const db = getRtdb$2();
+	if (!db) {
+		onUpdate([]);
+		return () => {};
+	}
+	return onValue(ref$2(db, "users"), (snap) => {
+		const val = snap.val();
+		const list = val ? Object.values(val).filter((u) => u && u.uid) : [];
+		list.sort((a, b) => (b.createdAt || b.updatedAt || 0) - (a.createdAt || a.updatedAt || 0));
+		onUpdate(list);
+	}, () => onUpdate([]));
+}
+function subscribeAllUserStatuses(onUpdate) {
+	const db = getRtdb$2();
+	if (!db) {
+		onUpdate({});
+		return () => {};
+	}
+	return onValue(ref$2(db, "userStatuses"), (snap) => {
+		onUpdate(snap.val() || {});
+	}, () => onUpdate({}));
+}
+async function setUserSuspension(params) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Firebase Realtime Database is not configured.");
+	if (params.username.toLowerCase() === "asajim343@gmail.com") throw new Error("The Super Admin account cannot be suspended.");
+	const now = Date.now();
+	const reason = (params.reason || "").trim().slice(0, 400);
+	await update(ref$2(db), {
+		[`userStatuses/${params.uid}`]: {
+			suspended: params.suspended,
+			reason: params.suspended ? reason : "",
+			updatedAt: now
+		},
+		[`platformBadges/${params.uid}/uid`]: params.uid,
+		[`platformBadges/${params.uid}/suspended`]: params.suspended,
+		[`platformBadges/${params.uid}/updatedAt`]: now
+	});
+	await sendUserNotification({
+		uid: params.uid,
+		type: params.suspended ? "account_suspended" : "account_reactivated",
+		title: params.suspended ? "Account Suspended" : "Account Reactivated",
+		message: params.suspended ? `Your account has been suspended by the Super Admin.${reason ? ` Reason: ${reason}` : ""}` : "Your account has been reactivated. Welcome back."
+	});
+	await logAdminAction(params.suspended ? "user_suspended" : "user_reactivated", `${params.suspended ? "Suspended" : "Reactivated"} @${params.username}.${reason ? ` Reason: ${reason}` : ""}`, {
+		id: params.uid,
+		label: `@${params.username}`
+	});
+}
+async function submitReport(params) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Firebase Realtime Database is not configured.");
+	const id = generateId("rep");
+	const record = {
+		id,
+		reporterUid: params.reporterUid,
+		targetType: params.targetType,
+		targetId: params.targetId.slice(0, 120),
+		targetLabel: (params.targetLabel || "").slice(0, 120),
+		reason: params.reason.trim().slice(0, 160),
+		details: (params.details || "").trim().slice(0, 800),
+		status: "open",
+		createdAt: Date.now()
+	};
+	await set(ref$2(db, `reports/${id}`), record);
+}
+function subscribeAllReports(onUpdate) {
+	const db = getRtdb$2();
+	if (!db) {
+		onUpdate([]);
+		return () => {};
+	}
+	return onValue(ref$2(db, "reports"), (snap) => {
+		const val = snap.val();
+		const list = val ? Object.values(val).filter((x) => x && x.id) : [];
+		list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+		onUpdate(list);
+	}, () => onUpdate([]));
+}
+async function resolveReport(report, status) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Firebase Realtime Database is not configured.");
+	const now = Date.now();
+	await update(ref$2(db, `reports/${report.id}`), {
+		status,
+		resolvedAt: now
+	});
+	await logAdminAction(`report_${status}`, `Marked report on ${report.targetType} (${report.targetLabel || report.targetId}) as ${status}.`, {
+		id: report.targetId,
+		label: report.targetLabel
+	});
 }
 // src/contexts/PlatformContext.tsx
 var PlatformContext = import_react$1.createContext(null);
@@ -44878,6 +45481,13 @@ function isWebRtcAudioSupported() {
 	return typeof window !== "undefined" && typeof window.RTCPeerConnection !== "undefined" && typeof navigator !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia);
 }
 /**
+* Runtime check for native browser screen capture (getDisplayMedia).
+* Does not claim support when running inside WebViews or browsers that omit it.
+*/
+function isScreenShareSupported() {
+	return typeof window !== "undefined" && typeof navigator !== "undefined" && Boolean(navigator.mediaDevices && typeof navigator.mediaDevices.getDisplayMedia === "function");
+}
+/**
 * Defensively reject any relay ICE candidate so strict direct P2P is enforced.
 */
 function isRelayCandidate(candidateStr) {
@@ -45020,6 +45630,71 @@ async function updateCallSessionStatus(callId, status, extra) {
 	}
 	await update(ref$2(db, `callSessions/${callId}`), patch);
 }
+async function recordCallConnectedAt(callId, connectedAt) {
+	const db = getRtdb$1();
+	if (!db || !callId) return;
+	await update(ref$2(db, `callSessions/${callId}`), {
+		status: "connected",
+		connectedAt,
+		updatedAt: connectedAt
+	}).catch(() => {});
+}
+async function writeCallHistoryRecord(record) {
+	const db = getRtdb$1();
+	if (!db || !record.convId || !record.callId) return;
+	const histRef = ref$2(db, `callHistory/${record.convId}/${record.callId}`);
+	try {
+		const existingSnap = await get(histRef);
+		if (existingSnap.exists()) {
+			const existing = existingSnap.val();
+			if (existing.status === "connected" && record.status !== "connected") return;
+			if (existing.status === "connected" && record.status === "connected") {
+				const nextConnectedAt = typeof existing.connectedAt === "number" && typeof record.connectedAt === "number" ? Math.min(existing.connectedAt, record.connectedAt) : existing.connectedAt ?? record.connectedAt ?? null;
+				const nextEndedAt = Math.max(Number(existing.endedAt || 0), record.endedAt);
+				const nextDuration = nextConnectedAt !== null ? Math.max(0, Math.round((nextEndedAt - nextConnectedAt) / 1e3)) : Math.max(Number(existing.durationSec || 0), record.durationSec);
+				await update(histRef, {
+					connectedAt: nextConnectedAt,
+					endedAt: nextEndedAt,
+					durationSec: Math.min(86400, nextDuration),
+					countedAsConnected: true
+				});
+				return;
+			}
+			if (existing.status === record.status) return;
+		}
+		const safeEndedAt = Math.max(record.startedAt, record.endedAt);
+		const isConnected = record.status === "connected";
+		const safeDuration = isConnected && typeof record.connectedAt === "number" ? Math.min(86400, Math.max(0, Math.round((safeEndedAt - record.connectedAt) / 1e3))) : 0;
+		await set(histRef, {
+			callId: record.callId,
+			convId: record.convId,
+			callerUid: record.callerUid,
+			calleeUid: record.calleeUid,
+			status: record.status,
+			startedAt: record.startedAt,
+			connectedAt: isConnected ? record.connectedAt ?? record.startedAt : null,
+			endedAt: safeEndedAt,
+			durationSec: isConnected ? safeDuration : 0,
+			countedAsConnected: isConnected,
+			createdAt: record.createdAt || record.startedAt
+		});
+	} catch {}
+}
+function subscribeCallHistory(convId, onUpdate) {
+	const db = getRtdb$1();
+	if (!db || !convId) {
+		onUpdate([]);
+		return () => {};
+	}
+	return onValue(ref$2(db, `callHistory/${convId}`), (snap) => {
+		if (!snap.exists()) {
+			onUpdate([]);
+			return;
+		}
+		const raw = snap.val();
+		onUpdate(Object.values(raw).filter((r) => r && typeof r.callId === "string" && typeof r.startedAt === "number").sort((a, b) => a.startedAt - b.startedAt));
+	}, () => {});
+}
 async function setCallAnswer(callId, answer) {
 	const db = getRtdb$1();
 	if (!db || !callId) return;
@@ -45031,6 +45706,29 @@ async function setCallAnswer(callId, answer) {
 		status: "connecting",
 		updatedAt: Date.now()
 	});
+}
+async function updateCallScreenShare(callId, state) {
+	const db = getRtdb$1();
+	if (!db || !callId) return;
+	const payload = {
+		active: state.active,
+		sharerUid: state.sharerUid,
+		updatedAt: Date.now()
+	};
+	await set(ref$2(db, `callSessions/${callId}/screenShare`), payload).catch(() => {});
+}
+async function writeCallRenegotiation(callId, payload) {
+	const db = getRtdb$1();
+	if (!db || !callId) return;
+	const full = {
+		fromUid: payload.fromUid,
+		type: payload.type,
+		sdp: payload.sdp,
+		seq: payload.seq,
+		sharing: payload.sharing,
+		updatedAt: Date.now()
+	};
+	await set(ref$2(db, `callSessions/${callId}/renegotiation`), full);
 }
 async function addCallIceCandidate(callId, role, candidate) {
 	const db = getRtdb$1();
@@ -45198,17 +45896,6 @@ function isNativeAndroidAudioRoutingSupported() {
 		return false;
 	}
 }
-/**
-* Returns true when running in an Android browser or installed Chrome PWA
-* (outside the native Capacitor Android shell), where JS cannot access
-* Android AudioManager MODE_IN_COMMUNICATION or earpiece/speaker switching.
-*/
-function isAndroidWebWithoutNativeAudioRouting() {
-	if (isNativeAndroidAudioRoutingSupported()) return false;
-	if (typeof navigator === "undefined") return false;
-	return /Android/i.test(navigator.userAgent || "");
-}
-var ANDROID_PWA_AUDIO_ROUTE_NOTICE = "Chrome PWA on Android cannot switch between the earpiece and loudspeaker. Use the Android app for true earpiece/speaker routing, or connect Bluetooth/wired headphones.";
 async function startNativeCallAudioSession() {
 	if (!isNativeAndroidAudioRoutingSupported()) return null;
 	try {
@@ -45223,37 +45910,11 @@ async function startNativeCallAudioSession() {
 		};
 	}
 }
-async function setNativeSpeakerEnabled(enabled) {
-	if (!isNativeAndroidAudioRoutingSupported()) return null;
-	try {
-		return await nativePlugin.setSpeakerEnabled({ enabled });
-	} catch (err) {
-		return {
-			supported: false,
-			speakerOn: false,
-			routeType: "unknown",
-			routeLabel: "Default",
-			applied: false,
-			error: err instanceof Error ? err.message : "Failed to change speaker route"
-		};
-	}
-}
 async function endNativeCallAudioSession() {
 	if (!isNativeAndroidAudioRoutingSupported()) return;
 	try {
 		await nativePlugin.endCallSession();
 	} catch {}
-}
-async function subscribeNativeAudioRouteChanged(onChange) {
-	if (!isNativeAndroidAudioRoutingSupported()) return null;
-	try {
-		const handle = await nativePlugin.addListener("routeChanged", onChange);
-		return () => {
-			handle.remove().catch(() => {});
-		};
-	} catch {
-		return null;
-	}
 }
 // src/contexts/CallContext.tsx
 var CallContext = import_react$1.createContext({
@@ -45264,19 +45925,26 @@ var CallContext = import_react$1.createContext({
 	rejectIncomingCall: async () => {},
 	endActiveCall: async () => {},
 	toggleMute: () => {},
-	toggleSpeaker: async () => {},
+	startScreenShare: async () => {},
+	stopScreenShare: async () => {},
 	dismissCallOverlay: () => {}
 });
 var CallProvider = ({ children }) => {
-	const { authUser } = useLocalApp();
+	const { authUser, settings } = useLocalApp();
 	const { ensureSubscribed } = useUserDirectory();
 	const myUid = authUser?.uid || null;
-	const audioRoutingLimited = import_react$1.useMemo(() => isAndroidWebWithoutNativeAudioRouting(), []);
 	const [callState, setCallState] = import_react$1.useState(null);
+	const settingsRef = import_react$1.useRef(null);
+	import_react$1.useEffect(() => {
+		settingsRef.current = settings;
+	}, [settings]);
 	const pcRef = import_react$1.useRef(null);
 	const localStreamRef = import_react$1.useRef(null);
+	const localScreenStreamRef = import_react$1.useRef(null);
+	const screenSenderRef = import_react$1.useRef(null);
 	const remoteAudioRef = import_react$1.useRef(null);
 	const remoteStreamRef = import_react$1.useRef(null);
+	const remoteScreenStreamRef = import_react$1.useRef(null);
 	const audioAnalyserCleanupRef = import_react$1.useRef(null);
 	const activeCallIdRef = import_react$1.useRef(null);
 	const activeRoleRef = import_react$1.useRef(null);
@@ -45284,7 +45952,6 @@ var CallProvider = ({ children }) => {
 	const phaseRef = import_react$1.useRef("idle");
 	const unsubSessionRef = import_react$1.useRef(null);
 	const unsubCandidatesRef = import_react$1.useRef(null);
-	const unsubRouteRef = import_react$1.useRef(null);
 	const cancelActiveDiscRef = import_react$1.useRef(null);
 	const cancelIncomingDiscRef = import_react$1.useRef(null);
 	const stopRingtoneRef = import_react$1.useRef(null);
@@ -45293,12 +45960,21 @@ var CallProvider = ({ children }) => {
 	const durationTimerRef = import_react$1.useRef(null);
 	const heartbeatTimerRef = import_react$1.useRef(null);
 	const autoDismissTimerRef = import_react$1.useRef(null);
-	const speakerNoticeTimerRef = import_react$1.useRef(null);
-	const speakerOnRef = import_react$1.useRef(false);
+	const screenNoticeTimerRef = import_react$1.useRef(null);
+	const localScreenTrackEndedHandlerRef = import_react$1.useRef(null);
+	const remoteScreenEndedHandlerRef = import_react$1.useRef(null);
+	const screenShareBusyRef = import_react$1.useRef(false);
+	const renegSeqCounterRef = import_react$1.useRef(0);
+	const myPendingRenegSeqRef = import_react$1.useRef(0);
+	const lastHandledRenegKeyRef = import_react$1.useRef(null);
 	const addedCandidateKeysRef = import_react$1.useRef(/* @__PURE__ */ new Set());
 	const queuedCandidatesRef = import_react$1.useRef([]);
 	const remoteDescSetRef = import_react$1.useRef(false);
 	const answeredHandledRef = import_react$1.useRef(false);
+	const callStartedAtRef = import_react$1.useRef(null);
+	const callConnectedAtRef = import_react$1.useRef(null);
+	const historyWrittenCallIdRef = import_react$1.useRef(null);
+	const pendingCallActionRef = import_react$1.useRef(null);
 	const updatePhase = import_react$1.useCallback((next) => {
 		phaseRef.current = next;
 	}, []);
@@ -45327,9 +46003,9 @@ var CallProvider = ({ children }) => {
 			window.clearTimeout(autoDismissTimerRef.current);
 			autoDismissTimerRef.current = null;
 		}
-		if (speakerNoticeTimerRef.current !== null) {
-			window.clearTimeout(speakerNoticeTimerRef.current);
-			speakerNoticeTimerRef.current = null;
+		if (screenNoticeTimerRef.current !== null) {
+			window.clearTimeout(screenNoticeTimerRef.current);
+			screenNoticeTimerRef.current = null;
 		}
 	}, []);
 	const teardownMediaAndConnections = import_react$1.useCallback(async (opts) => {
@@ -45341,12 +46017,35 @@ var CallProvider = ({ children }) => {
 		unsubSessionRef.current = null;
 		unsubCandidatesRef.current?.();
 		unsubCandidatesRef.current = null;
-		unsubRouteRef.current?.();
-		unsubRouteRef.current = null;
 		cancelActiveDiscRef.current?.();
 		cancelActiveDiscRef.current = null;
 		cancelIncomingDiscRef.current?.();
 		cancelIncomingDiscRef.current = null;
+		if (localScreenStreamRef.current) {
+			const tracks = localScreenStreamRef.current.getTracks();
+			if (localScreenTrackEndedHandlerRef.current) {
+				tracks.forEach((t) => {
+					try {
+						t.removeEventListener("ended", localScreenTrackEndedHandlerRef.current);
+					} catch {}
+				});
+				localScreenTrackEndedHandlerRef.current = null;
+			}
+			stopMediaStream(localScreenStreamRef.current);
+			localScreenStreamRef.current = null;
+		}
+		screenSenderRef.current = null;
+		screenShareBusyRef.current = false;
+		if (remoteScreenEndedHandlerRef.current) {
+			try {
+				remoteScreenEndedHandlerRef.current.track.removeEventListener("ended", remoteScreenEndedHandlerRef.current.fn);
+			} catch {}
+			remoteScreenEndedHandlerRef.current = null;
+		}
+		if (remoteScreenStreamRef.current) {
+			stopMediaStream(remoteScreenStreamRef.current);
+			remoteScreenStreamRef.current = null;
+		}
 		if (pcRef.current) {
 			try {
 				pcRef.current.onicecandidate = null;
@@ -45362,16 +46061,16 @@ var CallProvider = ({ children }) => {
 		if (remoteAudioRef.current) try {
 			remoteAudioRef.current.pause();
 			remoteAudioRef.current.srcObject = null;
-			const sinkAudio = remoteAudioRef.current;
-			if (!isNativeAndroidAudioRoutingSupported() && speakerOnRef.current && typeof sinkAudio.setSinkId === "function") sinkAudio.setSinkId("").catch(() => {});
 		} catch {}
-		speakerOnRef.current = false;
 		remoteStreamRef.current = null;
 		await endNativeCallAudioSession();
 		addedCandidateKeysRef.current.clear();
 		queuedCandidatesRef.current = [];
 		remoteDescSetRef.current = false;
 		answeredHandledRef.current = false;
+		renegSeqCounterRef.current = 0;
+		myPendingRenegSeqRef.current = 0;
+		lastHandledRenegKeyRef.current = null;
 		const callId = opts?.callIdOverride ?? activeCallIdRef.current;
 		const calleeUid = opts?.calleeUidOverride ?? (activeRoleRef.current === "caller" ? activePeerUidRef.current : myUid);
 		if (myUid) await clearMyActiveCall(myUid);
@@ -45379,6 +46078,8 @@ var CallProvider = ({ children }) => {
 		activeCallIdRef.current = null;
 		activeRoleRef.current = null;
 		activePeerUidRef.current = null;
+		callStartedAtRef.current = null;
+		callConnectedAtRef.current = null;
 	}, [
 		clearAllTimers,
 		myUid,
@@ -45396,6 +46097,38 @@ var CallProvider = ({ children }) => {
 		const role = activeRoleRef.current;
 		const peerUid = activePeerUidRef.current;
 		const calleeUid = role === "caller" ? peerUid : myUid;
+		const callerUid = role === "caller" ? myUid : peerUid;
+		const startedAt = callStartedAtRef.current;
+		const connectedAt = callConnectedAtRef.current;
+		if (callId) closeCallNotification(callId);
+		if (callId && callerUid && calleeUid && callerUid !== calleeUid && historyWrittenCallIdRef.current !== callId) {
+			historyWrittenCallIdRef.current = callId;
+			const endedAt = Date.now();
+			const lowerLabel = (params.statusLabel || "").toLowerCase();
+			let outcome;
+			if (connectedAt !== null) outcome = "connected";
+			else if (params.signalStatus === "rejected" || lowerLabel.includes("declined") || lowerLabel.includes("rejected")) outcome = "rejected";
+			else if (params.signalStatus === "missed" || lowerLabel.includes("no answer") || lowerLabel.includes("missed")) outcome = "missed";
+			else if (params.signalStatus === "busy" || lowerLabel.includes("busy")) outcome = "busy";
+			else if (params.signalStatus === "failed" || params.phase === "error") outcome = "failed";
+			else outcome = "cancelled";
+			const safeStartedAt = Math.min(startedAt ?? endedAt, endedAt);
+			const isConnected = outcome === "connected" && connectedAt !== null;
+			const durationSec = isConnected ? Math.max(0, Math.round((endedAt - connectedAt) / 1e3)) : 0;
+			writeCallHistoryRecord({
+				callId,
+				convId: getConversationId(callerUid, calleeUid),
+				callerUid,
+				calleeUid,
+				status: outcome,
+				startedAt: safeStartedAt,
+				connectedAt: isConnected ? connectedAt : null,
+				endedAt,
+				durationSec,
+				countedAsConnected: isConnected,
+				createdAt: safeStartedAt
+			});
+		}
 		if (callId && params.signalStatus) await updateCallSessionStatus(callId, params.signalStatus, {
 			endedBy: myUid || void 0,
 			endReason: params.endReason
@@ -45407,7 +46140,12 @@ var CallProvider = ({ children }) => {
 			phase: params.phase,
 			statusLabel: params.statusLabel,
 			errorMessage: params.errorMessage ?? null,
-			remoteSpeaking: false
+			remoteSpeaking: false,
+			isLocalScreenSharing: false,
+			isRemoteScreenSharing: false,
+			screenSharerUid: null,
+			remoteScreenStream: null,
+			screenShareNotice: null
 		} : null);
 		if (callId) {
 			const delay = params.deleteSignalingDelayMs ?? 1500;
@@ -45422,26 +46160,87 @@ var CallProvider = ({ children }) => {
 		teardownMediaAndConnections,
 		updatePhase
 	]);
-	const applyRouteStateToUi = import_react$1.useCallback((route) => {
-		speakerOnRef.current = Boolean(route.speakerOn);
-		setCallState((prev) => prev ? {
-			...prev,
-			isSpeakerOn: Boolean(route.speakerOn),
-			audioRouteType: route.routeType || (route.speakerOn ? "speaker" : "default"),
-			audioRouteLabel: route.routeLabel || (route.speakerOn ? "Speaker" : "Default")
-		} : null);
-	}, []);
 	const ensureNativeAudioRoutingStarted = import_react$1.useCallback(async () => {
 		if (!isNativeAndroidAudioRoutingSupported()) return;
-		if (!unsubRouteRef.current) {
-			const unsub = await subscribeNativeAudioRouteChanged((route) => {
-				if (route?.supported) applyRouteStateToUi(route);
-			});
-			unsubRouteRef.current = unsub;
+		await startNativeCallAudioSession();
+	}, []);
+	const showScreenShareNotice = import_react$1.useCallback((message) => {
+		if (screenNoticeTimerRef.current !== null) window.clearTimeout(screenNoticeTimerRef.current);
+		setCallState((prev) => prev ? {
+			...prev,
+			screenShareNotice: message
+		} : null);
+		screenNoticeTimerRef.current = window.setTimeout(() => {
+			setCallState((prev) => prev ? {
+				...prev,
+				screenShareNotice: null
+			} : null);
+			screenNoticeTimerRef.current = null;
+		}, 5500);
+	}, []);
+	const clearRemoteScreenStream = import_react$1.useCallback(() => {
+		if (remoteScreenEndedHandlerRef.current) {
+			try {
+				remoteScreenEndedHandlerRef.current.track.removeEventListener("ended", remoteScreenEndedHandlerRef.current.fn);
+			} catch {}
+			remoteScreenEndedHandlerRef.current = null;
 		}
-		const route = await startNativeCallAudioSession();
-		if (route?.supported) applyRouteStateToUi(route);
-	}, [applyRouteStateToUi]);
+		if (remoteScreenStreamRef.current) {
+			stopMediaStream(remoteScreenStreamRef.current);
+			remoteScreenStreamRef.current = null;
+		}
+		setCallState((prev) => prev && (prev.isRemoteScreenSharing || prev.remoteScreenStream || prev.screenSharerUid) ? {
+			...prev,
+			isRemoteScreenSharing: false,
+			screenSharerUid: null,
+			remoteScreenStream: null
+		} : prev);
+	}, []);
+	const handleSessionScreenShareAndRenegotiation = import_react$1.useCallback((session) => {
+		const callId = activeCallIdRef.current;
+		const pc = pcRef.current;
+		if (!myUid || !callId) return;
+		const ss = session.screenShare;
+		if (ss?.active && ss.sharerUid && ss.sharerUid !== myUid) setCallState((prev) => prev && (!prev.isRemoteScreenSharing || prev.screenSharerUid !== ss.sharerUid) ? {
+			...prev,
+			isRemoteScreenSharing: true,
+			screenSharerUid: ss.sharerUid
+		} : prev);
+		else if (ss && !ss.active) clearRemoteScreenStream();
+		const reneg = session.renegotiation;
+		if (!reneg || !reneg.sdp || !reneg.fromUid || reneg.fromUid === myUid || !pc) return;
+		const key = `${reneg.fromUid}_${reneg.seq}_${reneg.type}`;
+		if (lastHandledRenegKeyRef.current === key) return;
+		lastHandledRenegKeyRef.current = key;
+		if (reneg.type === "offer") (async () => {
+			try {
+				if (!reneg.sharing) clearRemoteScreenStream();
+				if (pc.signalingState !== "stable") await pc.setLocalDescription({ type: "rollback" }).catch(() => {});
+				await pc.setRemoteDescription(new RTCSessionDescription({
+					type: "offer",
+					sdp: reneg.sdp
+				}));
+				const answer = await pc.createAnswer();
+				await pc.setLocalDescription(answer);
+				await writeCallRenegotiation(callId, {
+					fromUid: myUid,
+					type: "answer",
+					sdp: answer.sdp || "",
+					seq: reneg.seq,
+					sharing: reneg.sharing
+				});
+				if (!reneg.sharing) clearRemoteScreenStream();
+			} catch {}
+		})();
+		else if (reneg.type === "answer" && reneg.seq === myPendingRenegSeqRef.current) (async () => {
+			try {
+				if (pc.signalingState === "have-local-offer") await pc.setRemoteDescription(new RTCSessionDescription({
+					type: "answer",
+					sdp: reneg.sdp
+				}));
+			} catch {}
+		})();
+	}, [clearRemoteScreenStream, myUid]);
 	const primeRemoteAudioElement = import_react$1.useCallback(() => {
 		const audioEl = remoteAudioRef.current;
 		if (!audioEl) return;
@@ -45515,10 +46314,41 @@ var CallProvider = ({ children }) => {
 			addCallIceCandidate(callId, role, event.candidate);
 		};
 		pc.ontrack = (event) => {
+			if (event.track.kind === "video") {
+				const currentTrack = remoteScreenStreamRef.current?.getVideoTracks()[0];
+				if (currentTrack && currentTrack.id === event.track.id) return;
+				if (remoteScreenEndedHandlerRef.current) {
+					try {
+						remoteScreenEndedHandlerRef.current.track.removeEventListener("ended", remoteScreenEndedHandlerRef.current.fn);
+					} catch {}
+					remoteScreenEndedHandlerRef.current = null;
+				}
+				if (remoteScreenStreamRef.current) {
+					stopMediaStream(remoteScreenStreamRef.current);
+					remoteScreenStreamRef.current = null;
+				}
+				const videoStream = new MediaStream([event.track]);
+				remoteScreenStreamRef.current = videoStream;
+				const handleRemoteEnded = () => {
+					if (remoteScreenStreamRef.current?.getVideoTracks()[0]?.id === event.track.id) clearRemoteScreenStream();
+				};
+				remoteScreenEndedHandlerRef.current = {
+					track: event.track,
+					fn: handleRemoteEnded
+				};
+				event.track.addEventListener("ended", handleRemoteEnded);
+				setCallState((prev) => prev ? {
+					...prev,
+					isRemoteScreenSharing: true,
+					screenSharerUid: prev.screenSharerUid || activePeerUidRef.current,
+					remoteScreenStream: videoStream
+				} : null);
+				return;
+			}
 			const stream = event.streams[0] || new MediaStream([event.track]);
 			remoteStreamRef.current = stream;
 			if (remoteAudioRef.current) {
-				remoteAudioRef.current.srcObject = stream;
+				if (remoteAudioRef.current.srcObject !== stream) remoteAudioRef.current.srcObject = stream;
 				remoteAudioRef.current.muted = false;
 				remoteAudioRef.current.volume = 1;
 				remoteAudioRef.current.play().catch(() => {});
@@ -45546,8 +46376,11 @@ var CallProvider = ({ children }) => {
 				window.clearTimeout(connectTimerRef.current);
 				connectTimerRef.current = null;
 			}
+			const connectedAt = callConnectedAtRef.current ?? Date.now();
+			callConnectedAtRef.current = connectedAt;
+			closeCallNotification(callId);
 			updatePhase("connected");
-			updateCallSessionStatus(callId, "connected").catch(() => {});
+			recordCallConnectedAt(callId, connectedAt);
 			setCallState((prev) => prev ? {
 				...prev,
 				phase: "connected",
@@ -45600,6 +46433,7 @@ var CallProvider = ({ children }) => {
 		return pc;
 	}, [
 		attachRemoteAudioMonitor,
+		clearRemoteScreenStream,
 		finishWithTerminal,
 		startDurationTimer,
 		stopRingtone,
@@ -45610,6 +46444,28 @@ var CallProvider = ({ children }) => {
 		const unsub = subscribeIncomingCall(myUid, (incoming) => {
 			if (!incoming) {
 				if (phaseRef.current === "incoming") {
+					const cancelledCallId = activeCallIdRef.current;
+					const cancelledCallerUid = activePeerUidRef.current;
+					const startedAt = callStartedAtRef.current;
+					closeCallNotification(cancelledCallId);
+					if (cancelledCallId && cancelledCallerUid && myUid && historyWrittenCallIdRef.current !== cancelledCallId) {
+						historyWrittenCallIdRef.current = cancelledCallId;
+						const endedAt = Date.now();
+						const safeStartedAt = Math.min(startedAt ?? endedAt, endedAt);
+						writeCallHistoryRecord({
+							callId: cancelledCallId,
+							convId: getConversationId(cancelledCallerUid, myUid),
+							callerUid: cancelledCallerUid,
+							calleeUid: myUid,
+							status: "missed",
+							startedAt: safeStartedAt,
+							connectedAt: null,
+							endedAt,
+							durationSec: 0,
+							countedAsConnected: false,
+							createdAt: safeStartedAt
+						});
+					}
 					stopRingtone();
 					updatePhase("ended");
 					setCallState((prev) => prev ? {
@@ -45620,12 +46476,15 @@ var CallProvider = ({ children }) => {
 					activeCallIdRef.current = null;
 					activeRoleRef.current = null;
 					activePeerUidRef.current = null;
+					callStartedAtRef.current = null;
+					callConnectedAtRef.current = null;
 					scheduleAutoDismiss(2e3);
 				}
 				return;
 			}
 			if (incoming.status !== "ringing") return;
 			if (Date.now() - Number(incoming.createdAt || 0) > 5e4) {
+				closeCallNotification(incoming.callId);
 				clearIncomingCall(myUid);
 				return;
 			}
@@ -45641,6 +46500,8 @@ var CallProvider = ({ children }) => {
 			activeCallIdRef.current = incoming.callId;
 			activeRoleRef.current = "callee";
 			activePeerUidRef.current = incoming.callerUid;
+			callStartedAtRef.current = typeof incoming.createdAt === "number" ? incoming.createdAt : Date.now();
+			callConnectedAtRef.current = null;
 			updatePhase("incoming");
 			setCallState({
 				phase: "incoming",
@@ -45650,27 +46511,68 @@ var CallProvider = ({ children }) => {
 				statusLabel: "Incoming audio call…",
 				errorMessage: null,
 				isMuted: false,
-				isSpeakerOn: false,
-				audioRouteType: "default",
-				audioRouteLabel: "Default",
-				speakerNotice: null,
-				audioRoutingLimited,
+				isLocalScreenSharing: false,
+				isRemoteScreenSharing: false,
+				screenSharerUid: null,
+				remoteScreenStream: null,
+				screenShareNotice: null,
 				durationSec: 0,
 				isDirectVerified: false,
 				remoteSpeaking: false
 			});
+			const prefs = getNotificationPrefsFromSettings(settingsRef.current);
 			stopRingtone();
-			stopRingtoneRef.current = startLocalRingtone("incoming");
+			if (prefs.pushEnabled && prefs.callNotifications && prefs.soundEnabled) stopRingtoneRef.current = startLocalRingtone("incoming");
+			if (prefs.pushEnabled && prefs.callNotifications && typeof document !== "undefined" && document.visibilityState !== "visible") getRealtimeUser(incoming.callerUid).then((caller) => {
+				if (activeCallIdRef.current !== incoming.callId || phaseRef.current !== "incoming") return;
+				showBrowserNotification(caller?.displayName || "Incoming Call", "Incoming Audio Call", {
+					tag: `call:${incoming.callId}`,
+					icon: caller?.photoURL || void 0,
+					requireInteraction: true,
+					silent: !prefs.soundEnabled
+				});
+			}).catch(() => {});
+			if (pendingCallActionRef.current?.callId === incoming.callId) {
+				const pendingAction = pendingCallActionRef.current.action;
+				pendingCallActionRef.current = null;
+				window.setTimeout(() => {
+					window.dispatchEvent(new CustomEvent("spiderman:exec-call-action", { detail: {
+						callId: incoming.callId,
+						action: pendingAction
+					} }));
+				}, 60);
+			}
 			unsubSessionRef.current?.();
 			unsubSessionRef.current = subscribeCallSession(incoming.callId, (session) => {
 				if (!session) return;
 				if (phaseRef.current === "incoming" && (session.status === "ended" || session.status === "missed" || session.status === "failed")) {
+					closeCallNotification(incoming.callId);
+					if (myUid && historyWrittenCallIdRef.current !== incoming.callId) {
+						historyWrittenCallIdRef.current = incoming.callId;
+						const endedAt = Date.now();
+						const safeStartedAt = Math.min(callStartedAtRef.current ?? endedAt, endedAt);
+						writeCallHistoryRecord({
+							callId: incoming.callId,
+							convId: getConversationId(incoming.callerUid, myUid),
+							callerUid: incoming.callerUid,
+							calleeUid: myUid,
+							status: session.status === "failed" ? "failed" : "missed",
+							startedAt: safeStartedAt,
+							connectedAt: null,
+							endedAt,
+							durationSec: 0,
+							countedAsConnected: false,
+							createdAt: safeStartedAt
+						});
+					}
 					stopRingtone();
 					unsubSessionRef.current?.();
 					unsubSessionRef.current = null;
 					activeCallIdRef.current = null;
 					activeRoleRef.current = null;
 					activePeerUidRef.current = null;
+					callStartedAtRef.current = null;
+					callConnectedAtRef.current = null;
 					updatePhase("ended");
 					setCallState((prev) => prev ? {
 						...prev,
@@ -45685,7 +46587,6 @@ var CallProvider = ({ children }) => {
 			unsub();
 		};
 	}, [
-		audioRoutingLimited,
 		ensureSubscribed,
 		myUid,
 		scheduleAutoDismiss,
@@ -45709,11 +46610,11 @@ var CallProvider = ({ children }) => {
 				statusLabel: "Unavailable",
 				errorMessage: "Please sign in to place audio calls.",
 				isMuted: false,
-				isSpeakerOn: false,
-				audioRouteType: "default",
-				audioRouteLabel: "Default",
-				speakerNotice: null,
-				audioRoutingLimited,
+				isLocalScreenSharing: false,
+				isRemoteScreenSharing: false,
+				screenSharerUid: null,
+				remoteScreenStream: null,
+				screenShareNotice: null,
 				durationSec: 0,
 				isDirectVerified: false,
 				remoteSpeaking: false
@@ -45743,11 +46644,11 @@ var CallProvider = ({ children }) => {
 			statusLabel: "Calling…",
 			errorMessage: null,
 			isMuted: false,
-			isSpeakerOn: false,
-			audioRouteType: "default",
-			audioRouteLabel: "Default",
-			speakerNotice: null,
-			audioRoutingLimited,
+			isLocalScreenSharing: false,
+			isRemoteScreenSharing: false,
+			screenSharerUid: null,
+			remoteScreenStream: null,
+			screenShareNotice: null,
 			durationSec: 0,
 			isDirectVerified: false,
 			remoteSpeaking: false
@@ -45769,11 +46670,11 @@ var CallProvider = ({ children }) => {
 					statusLabel: "User is busy on another call",
 					errorMessage: null,
 					isMuted: false,
-					isSpeakerOn: false,
-					audioRouteType: "default",
-					audioRouteLabel: "Default",
-					speakerNotice: null,
-					audioRoutingLimited,
+					isLocalScreenSharing: false,
+					isRemoteScreenSharing: false,
+					screenSharerUid: null,
+					remoteScreenStream: null,
+					screenShareNotice: null,
 					durationSec: 0,
 					isDirectVerified: false,
 					remoteSpeaking: false
@@ -45793,6 +46694,8 @@ var CallProvider = ({ children }) => {
 			});
 			await pc.setLocalDescription(offer);
 			const now = Date.now();
+			callStartedAtRef.current = now;
+			callConnectedAtRef.current = null;
 			await createCallSessionRecord({
 				id: tempCallId,
 				callerUid: myUid,
@@ -45811,6 +46714,16 @@ var CallProvider = ({ children }) => {
 				status: "ringing",
 				createdAt: now
 			});
+			getRealtimeUser(myUid).then((caller) => notifyFriendViaPush({
+				type: "incoming_call",
+				senderUid: myUid,
+				recipientUid: peerUid,
+				eventId: tempCallId,
+				title: caller?.displayName || "Incoming Call",
+				body: "Incoming Audio Call",
+				avatarUrl: caller?.photoURL || "",
+				callId: tempCallId
+			})).catch(() => {});
 			cancelIncomingDiscRef.current = registerIncomingCallDisconnectCleanup(peerUid);
 			cancelActiveDiscRef.current = await setMyActiveCall(myUid, tempCallId, peerUid);
 			startHeartbeat(myUid, tempCallId, peerUid);
@@ -45886,6 +46799,7 @@ var CallProvider = ({ children }) => {
 					errorMessage: DIRECT_P2P_FAILED_MESSAGE,
 					deleteSignalingDelayMs: 600
 				});
+				else if (phaseRef.current === "connected") handleSessionScreenShareAndRenegotiation(session);
 			});
 			ringTimerRef.current = window.setTimeout(() => {
 				if (phaseRef.current === "ringing" || phaseRef.current === "calling") finishWithTerminal({
@@ -45913,23 +46827,23 @@ var CallProvider = ({ children }) => {
 				statusLabel: "Call could not start",
 				errorMessage: message,
 				isMuted: false,
-				isSpeakerOn: false,
-				audioRouteType: "default",
-				audioRouteLabel: "Default",
-				speakerNotice: null,
-				audioRoutingLimited,
+				isLocalScreenSharing: false,
+				isRemoteScreenSharing: false,
+				screenSharerUid: null,
+				remoteScreenStream: null,
+				screenShareNotice: null,
 				durationSec: 0,
 				isDirectVerified: false,
 				remoteSpeaking: false
 			});
 		}
 	}, [
-		audioRoutingLimited,
 		createConfiguredPeerConnection,
 		ensureNativeAudioRoutingStarted,
 		ensureSubscribed,
 		finishWithTerminal,
 		flushQueuedCandidates,
+		handleSessionScreenShareAndRenegotiation,
 		myUid,
 		primeRemoteAudioElement,
 		scheduleAutoDismiss,
@@ -46003,6 +46917,7 @@ var CallProvider = ({ children }) => {
 					errorMessage: DIRECT_P2P_FAILED_MESSAGE,
 					deleteSignalingDelayMs: 600
 				});
+				else if (phaseRef.current === "connected") handleSessionScreenShareAndRenegotiation(updated);
 			});
 			if (connectTimerRef.current !== null) window.clearTimeout(connectTimerRef.current);
 			connectTimerRef.current = window.setTimeout(() => {
@@ -46030,6 +46945,7 @@ var CallProvider = ({ children }) => {
 		ensureNativeAudioRoutingStarted,
 		finishWithTerminal,
 		flushQueuedCandidates,
+		handleSessionScreenShareAndRenegotiation,
 		myUid,
 		primeRemoteAudioElement,
 		scheduleAutoDismiss,
@@ -46041,6 +46957,7 @@ var CallProvider = ({ children }) => {
 	const rejectIncomingCall = import_react$1.useCallback(async () => {
 		const callId = activeCallIdRef.current;
 		if (!myUid || !callId) return;
+		closeCallNotification(callId);
 		stopRingtone();
 		await clearIncomingCall(myUid);
 		await finishWithTerminal({
@@ -46055,6 +46972,23 @@ var CallProvider = ({ children }) => {
 		myUid,
 		stopRingtone
 	]);
+	import_react$1.useEffect(() => {
+		const handleNotificationCallAction = (e) => {
+			const detail = e.detail;
+			if (!detail?.callId || detail.action !== "accept" && detail.action !== "reject") return;
+			if (activeCallIdRef.current === detail.callId && phaseRef.current === "incoming") {
+				if (detail.action === "accept") acceptIncomingCall();
+				else rejectIncomingCall();
+			} else if (!activeCallIdRef.current) pendingCallActionRef.current = {
+				callId: detail.callId,
+				action: detail.action
+			};
+		};
+		window.addEventListener("spiderman:exec-call-action", handleNotificationCallAction);
+		return () => {
+			window.removeEventListener("spiderman:exec-call-action", handleNotificationCallAction);
+		};
+	}, [acceptIncomingCall, rejectIncomingCall]);
 	const endActiveCall = import_react$1.useCallback(async () => {
 		if (!activeCallIdRef.current) {
 			updatePhase("idle");
@@ -46084,102 +47018,168 @@ var CallProvider = ({ children }) => {
 			isMuted: nextMuted
 		} : null);
 	}, []);
-	const showSpeakerNotice = import_react$1.useCallback((message) => {
-		if (speakerNoticeTimerRef.current !== null) window.clearTimeout(speakerNoticeTimerRef.current);
+	const stopScreenShare = import_react$1.useCallback(async () => {
+		const stream = localScreenStreamRef.current;
+		const sender = screenSenderRef.current;
+		const pc = pcRef.current;
+		const callId = activeCallIdRef.current;
+		if (stream) {
+			const tracks = stream.getTracks();
+			if (localScreenTrackEndedHandlerRef.current) {
+				tracks.forEach((t) => {
+					try {
+						t.removeEventListener("ended", localScreenTrackEndedHandlerRef.current);
+					} catch {}
+				});
+				localScreenTrackEndedHandlerRef.current = null;
+			}
+			stopMediaStream(stream);
+			localScreenStreamRef.current = null;
+		}
+		screenSenderRef.current = null;
+		screenShareBusyRef.current = false;
 		setCallState((prev) => prev ? {
 			...prev,
-			speakerNotice: message
+			isLocalScreenSharing: false,
+			screenShareNotice: null
 		} : null);
-		speakerNoticeTimerRef.current = window.setTimeout(() => {
-			setCallState((prev) => prev ? {
-				...prev,
-				speakerNotice: null
-			} : null);
-			speakerNoticeTimerRef.current = null;
-		}, 4500);
-	}, []);
-	const toggleSpeaker = import_react$1.useCallback(async () => {
-		const nextSpeakerOn = !speakerOnRef.current;
-		if (isNativeAndroidAudioRoutingSupported()) {
-			const route = await setNativeSpeakerEnabled(nextSpeakerOn);
-			if (!route || !route.supported) {
-				showSpeakerNotice(route?.error || "Could not control Android audio routing on this device.");
-				return;
+		if (pc) {
+			const videoSenders = pc.getSenders().filter((s) => s === sender || s.track?.kind === "video");
+			for (const s of videoSenders) {
+				try {
+					if (s.track) s.track.stop();
+				} catch {}
+				try {
+					pc.removeTrack(s);
+				} catch {}
 			}
-			applyRouteStateToUi(route);
-			primeRemoteAudioElement();
-			if (route.applied === false) {
-				if (nextSpeakerOn && route.hasSpeaker === false) showSpeakerNotice("No built-in loudspeaker is available on this device.");
-				else if (route.error) showSpeakerNotice(route.error);
-				else showSpeakerNotice(`Could not switch audio output from ${route.routeLabel || "the current device"}.`);
-				return;
-			}
-			if (speakerNoticeTimerRef.current !== null) {
-				window.clearTimeout(speakerNoticeTimerRef.current);
-				speakerNoticeTimerRef.current = null;
-			}
-			setCallState((prev) => prev ? {
-				...prev,
-				speakerNotice: null
-			} : null);
+		}
+		if (callId && myUid) {
+			await updateCallScreenShare(callId, {
+				active: false,
+				sharerUid: ""
+			});
+			if (pc && pc.signalingState === "stable") try {
+				const seq = ++renegSeqCounterRef.current;
+				myPendingRenegSeqRef.current = seq;
+				const offer = await pc.createOffer();
+				await pc.setLocalDescription(offer);
+				await writeCallRenegotiation(callId, {
+					fromUid: myUid,
+					type: "offer",
+					sdp: offer.sdp || "",
+					seq,
+					sharing: false
+				});
+			} catch {}
+		}
+	}, [myUid]);
+	const startScreenShare = import_react$1.useCallback(async () => {
+		if (screenShareBusyRef.current) return;
+		if (localScreenStreamRef.current) {
+			await stopScreenShare();
 			return;
 		}
-		const audioEl = remoteAudioRef.current;
-		if (!audioEl || typeof audioEl.setSinkId !== "function") {
-			showSpeakerNotice(audioRoutingLimited ? ANDROID_PWA_AUDIO_ROUTE_NOTICE : "Manual speaker switching is not supported in this browser. Use your device’s audio output control instead.");
+		if (phaseRef.current !== "connected" || !pcRef.current || !activeCallIdRef.current || !myUid) {
+			showScreenShareNotice("Wait until the call is connected before sharing your screen.");
 			return;
 		}
-		let devices = [];
+		if (remoteScreenStreamRef.current) {
+			showScreenShareNotice("The other person is currently sharing their screen.");
+			return;
+		}
+		if (!isScreenShareSupported()) {
+			showScreenShareNotice("Phone screen sharing is not supported in this Chrome PWA or browser version. Open the site in a browser with screen capture support to share your screen.");
+			return;
+		}
+		screenShareBusyRef.current = true;
+		let screenStream;
 		try {
-			if (navigator.mediaDevices && typeof navigator.mediaDevices.enumerateDevices === "function") devices = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audiooutput");
-		} catch {
-			devices = [];
+			screenStream = await navigator.mediaDevices.getDisplayMedia({
+				video: { frameRate: {
+					ideal: 15,
+					max: 30
+				} },
+				audio: false
+			});
+		} catch (err) {
+			screenShareBusyRef.current = false;
+			const name = err instanceof DOMException ? err.name : "";
+			if (name === "NotAllowedError" || name === "AbortError") showScreenShareNotice("Screen sharing was canceled.");
+			else showScreenShareNotice("Screen sharing is unavailable on this device or browser.");
+			return;
+		}
+		const videoTracks = screenStream.getVideoTracks();
+		const videoTrack = videoTracks[0];
+		for (let i = 1; i < videoTracks.length; i += 1) try {
+			videoTracks[i].stop();
+		} catch {}
+		screenStream.getAudioTracks().forEach((t) => {
+			try {
+				t.stop();
+			} catch {}
+		});
+		const pc = pcRef.current;
+		const callId = activeCallIdRef.current;
+		if (!videoTrack || !pc || !callId || phaseRef.current !== "connected") {
+			stopMediaStream(screenStream);
+			screenShareBusyRef.current = false;
+			showScreenShareNotice("Could not start screen sharing. Please try again.");
+			return;
 		}
 		try {
-			if (nextSpeakerOn) {
-				const labeledOutputs = devices.filter((d) => d.label.trim().length > 0);
-				const speakerDevice = labeledOutputs.find((d) => /speaker|loudspeaker|built-in/i.test(d.label) && !/earpiece|handset|receiver|headphone|headset|bluetooth|airpod|communications/i.test(d.label)) || labeledOutputs.find((d) => d.deviceId !== "default" && d.deviceId !== "communications" && !/earpiece|handset|receiver|headphone|headset|bluetooth|airpod/i.test(d.label));
-				const currentSink = typeof audioEl.sinkId === "string" ? audioEl.sinkId : "";
-				if (!speakerDevice || labeledOutputs.length < 2 || currentSink && speakerDevice.deviceId === currentSink) {
-					showSpeakerNotice(audioRoutingLimited ? ANDROID_PWA_AUDIO_ROUTE_NOTICE : "This browser does not expose a separate loudspeaker route. Use your phone’s audio output control instead.");
-					return;
-				}
-				await audioEl.setSinkId(speakerDevice.deviceId);
-				speakerOnRef.current = true;
-				setCallState((prev) => prev ? {
-					...prev,
-					isSpeakerOn: true,
-					audioRouteType: "speaker",
-					audioRouteLabel: "Speaker",
-					speakerNotice: null
-				} : null);
-			} else {
-				const earpieceDevice = devices.find((d) => /earpiece|handset|receiver/i.test(d.label));
-				await audioEl.setSinkId(earpieceDevice?.deviceId || "");
-				speakerOnRef.current = false;
-				setCallState((prev) => prev ? {
-					...prev,
-					isSpeakerOn: false,
-					audioRouteType: earpieceDevice ? "earpiece" : "default",
-					audioRouteLabel: earpieceDevice ? "Earpiece" : "Default",
-					speakerNotice: null
-				} : null);
+			const staleVideoSenders = pc.getSenders().filter((s) => s.track?.kind === "video");
+			for (const s of staleVideoSenders) {
+				try {
+					if (s.track && s.track.id !== videoTrack.id) s.track.stop();
+				} catch {}
+				try {
+					pc.removeTrack(s);
+				} catch {}
 			}
-			audioEl.muted = false;
-			audioEl.volume = 1;
-			if (remoteStreamRef.current && audioEl.paused) await audioEl.play().catch(() => {});
-			if (speakerNoticeTimerRef.current !== null) {
-				window.clearTimeout(speakerNoticeTimerRef.current);
-				speakerNoticeTimerRef.current = null;
+			const singleVideoStream = new MediaStream([videoTrack]);
+			localScreenStreamRef.current = singleVideoStream;
+			const sender = pc.addTrack(videoTrack, singleVideoStream);
+			screenSenderRef.current = sender;
+			const handleTrackEnded = () => {
+				stopScreenShare();
+			};
+			localScreenTrackEndedHandlerRef.current = handleTrackEnded;
+			videoTrack.addEventListener("ended", handleTrackEnded);
+			if (screenNoticeTimerRef.current !== null) {
+				window.clearTimeout(screenNoticeTimerRef.current);
+				screenNoticeTimerRef.current = null;
 			}
+			setCallState((prev) => prev ? {
+				...prev,
+				isLocalScreenSharing: true,
+				screenShareNotice: null
+			} : null);
+			await updateCallScreenShare(callId, {
+				active: true,
+				sharerUid: myUid
+			});
+			const seq = ++renegSeqCounterRef.current;
+			myPendingRenegSeqRef.current = seq;
+			const offer = await pc.createOffer();
+			await pc.setLocalDescription(offer);
+			await writeCallRenegotiation(callId, {
+				fromUid: myUid,
+				type: "offer",
+				sdp: offer.sdp || "",
+				seq,
+				sharing: true
+			});
+			screenShareBusyRef.current = false;
 		} catch {
-			showSpeakerNotice(audioRoutingLimited ? ANDROID_PWA_AUDIO_ROUTE_NOTICE : "Could not switch audio output in this browser. Use your device’s audio output control instead.");
+			screenShareBusyRef.current = false;
+			await stopScreenShare();
+			showScreenShareNotice("Could not share your screen over this call. Audio call is still active.");
 		}
 	}, [
-		applyRouteStateToUi,
-		audioRoutingLimited,
-		primeRemoteAudioElement,
-		showSpeakerNotice
+		myUid,
+		showScreenShareNotice,
+		stopScreenShare
 	]);
 	const dismissCallOverlay = import_react$1.useCallback(() => {
 		if (autoDismissTimerRef.current !== null) {
@@ -46200,7 +47200,8 @@ var CallProvider = ({ children }) => {
 		rejectIncomingCall,
 		endActiveCall,
 		toggleMute,
-		toggleSpeaker,
+		startScreenShare,
+		stopScreenShare,
 		dismissCallOverlay
 	}), [
 		acceptIncomingCall,
@@ -46210,8 +47211,9 @@ var CallProvider = ({ children }) => {
 		isBusy,
 		rejectIncomingCall,
 		startAudioCall,
-		toggleMute,
-		toggleSpeaker
+		startScreenShare,
+		stopScreenShare,
+		toggleMute
 	]);
 	return /* @__PURE__ */ import_jsx_runtime.jsxs(CallContext.Provider, {
 		value,
@@ -46350,10 +47352,41 @@ function formatCallDuration(totalSec) {
 	return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 var AudioCallOverlay = () => {
-	const { callState, acceptIncomingCall, rejectIncomingCall, endActiveCall, toggleMute, toggleSpeaker, dismissCallOverlay } = useCall();
+	const { callState, acceptIncomingCall, rejectIncomingCall, endActiveCall, toggleMute, startScreenShare, stopScreenShare, dismissCallOverlay } = useCall();
 	const { user: peerUser } = useLiveUser(callState?.peerUid || null);
 	const isProtectedPeer = Boolean(callState && callState.phase !== "idle" && peerUser?.screenshotProtection);
 	useScreenshotProtectionLock(callState?.callId ? `call:${callState.callId}` : "", isProtectedPeer);
+	const remoteVideoRef = import_react$1.useRef(null);
+	const remoteVideoContainerRef = import_react$1.useRef(null);
+	const [isFullscreen, setIsFullscreen] = import_react$1.useState(false);
+	const remoteScreenStream = callState?.remoteScreenStream || null;
+	const isRemoteSharing = Boolean(callState?.isRemoteScreenSharing);
+	const isLocalSharing = Boolean(callState?.isLocalScreenSharing);
+	import_react$1.useEffect(() => {
+		const videoEl = remoteVideoRef.current;
+		if (!videoEl) return void 0;
+		if (remoteScreenStream) {
+			if (videoEl.srcObject !== remoteScreenStream) videoEl.srcObject = remoteScreenStream;
+			videoEl.play().catch(() => {});
+		} else {
+			videoEl.pause();
+			videoEl.srcObject = null;
+		}
+		return () => {
+			videoEl.pause();
+			videoEl.srcObject = null;
+		};
+	}, [remoteScreenStream]);
+	import_react$1.useEffect(() => {
+		if (!isRemoteSharing && !remoteScreenStream) setIsFullscreen(false);
+	}, [isRemoteSharing, remoteScreenStream]);
+	import_react$1.useEffect(() => {
+		const handleFsChange = () => {
+			if (!document.fullscreenElement) setIsFullscreen((prev) => prev ? false : prev);
+		};
+		document.addEventListener("fullscreenchange", handleFsChange);
+		return () => document.removeEventListener("fullscreenchange", handleFsChange);
+	}, []);
 	if (!callState || callState.phase === "idle") return null;
 	const displayName = peerUser?.displayName || callState.peerNameFallback || "Member";
 	const username = peerUser?.username || callState.peerUsernameFallback || callState.peerUid.slice(0, 8);
@@ -46363,25 +47396,99 @@ var AudioCallOverlay = () => {
 	const isEnded = callState.phase === "ended";
 	const isError = callState.phase === "error";
 	const showPulse = isRingingOrCalling || isConnected && callState.remoteSpeaking;
+	const showRemoteScreenView = isConnected && (isRemoteSharing || Boolean(remoteScreenStream));
+	const toggleFullscreen = async () => {
+		const container = remoteVideoContainerRef.current;
+		if (!isFullscreen) {
+			setIsFullscreen(true);
+			if (container && typeof container.requestFullscreen === "function") await container.requestFullscreen().catch(() => {});
+		} else {
+			setIsFullscreen(false);
+			if (document.fullscreenElement && typeof document.exitFullscreen === "function") await document.exitFullscreen().catch(() => {});
+		}
+	};
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		role: "dialog",
 		"aria-modal": "true",
 		"aria-label": `Audio call with ${displayName}`,
-		className: `fixed inset-0 z-[70] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-between px-6 py-10 sm:py-14 text-white ${isProtectedPeer ? PROTECTED_CONTENT_CLASS : ""}`,
+		className: `fixed inset-0 z-[70] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-between px-4 sm:px-6 py-6 sm:py-10 text-white ${isProtectedPeer ? PROTECTED_CONTENT_CLASS : ""}`,
 		onContextMenu: isProtectedPeer ? (e) => e.preventDefault() : void 0,
 		onDragStart: isProtectedPeer ? (e) => e.preventDefault() : void 0,
 		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "w-full max-w-sm flex items-center justify-end min-h-[40px]",
-				children: (isEnded || isError) && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "w-full max-w-2xl flex items-center justify-between min-h-[36px] shrink-0 gap-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "flex items-center gap-2 min-w-0",
+					children: isConnected && (isLocalSharing || showRemoteScreenView) && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+						className: "inline-flex items-center gap-1.5 text-xs font-medium text-emerald-300 truncate",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "truncate",
+							children: isLocalSharing ? "You are sharing your screen" : `${displayName} is sharing their screen`
+						})]
+					})
+				}), (isEnded || isError) && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
 					onClick: dismissCallOverlay,
 					"aria-label": "Close call screen",
-					className: "p-2 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-900 transition-colors",
+					className: "p-2 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-900 transition-colors shrink-0",
 					children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-5 h-5" })
-				})
+				})]
 			}),
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			showRemoteScreenView ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex-1 w-full max-w-3xl min-h-0 flex flex-col items-center justify-center gap-3 my-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					ref: remoteVideoContainerRef,
+					className: isFullscreen ? "fixed inset-0 z-[80] bg-black flex flex-col items-center justify-center" : "relative w-full flex-1 min-h-[220px] max-h-[62dvh] bg-neutral-950 border border-neutral-800 rounded-2xl overflow-hidden flex items-center justify-center",
+					children: [remoteScreenStream ? /* @__PURE__ */ import_jsx_runtime.jsx("video", {
+						ref: remoteVideoRef,
+						autoPlay: true,
+						playsInline: true,
+						muted: true,
+						className: "w-full h-full max-w-full max-h-full object-contain bg-black [transform:none]"
+					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex flex-col items-center gap-2 text-xs text-neutral-400 px-4 text-center",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-5 h-5 animate-spin text-white" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+							"Waiting for ",
+							displayName,
+							"’s screen…"
+						] })]
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => void toggleFullscreen(),
+						"aria-label": isFullscreen ? "Exit full screen" : "View full screen",
+						className: "absolute top-3 right-3 p-2 rounded-lg bg-black/75 border border-white/15 text-white hover:bg-black transition-colors",
+						children: isFullscreen ? /* @__PURE__ */ import_jsx_runtime.jsx(Minimize2, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Maximize2, { className: "w-4 h-4" })
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-2.5 text-xs text-neutral-300 shrink-0",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+							userId: callState.peerUid,
+							name: displayName,
+							size: "xs"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "font-medium text-white truncate max-w-[160px]",
+							children: displayName
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "text-neutral-600",
+							children: "·"
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "font-mono text-emerald-400 tabular-nums",
+							children: formatCallDuration(callState.durationSec)
+						}),
+						callState.isMuted && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "text-neutral-600",
+							children: "·"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "text-amber-300",
+							children: "Muted"
+						})] })
+					]
+				})]
+			}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex flex-col items-center text-center space-y-6 my-auto",
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -46422,16 +47529,10 @@ var AudioCallOverlay = () => {
 								children: [callState.isMuted && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-[11px] text-amber-300",
 									children: "Microphone muted"
-								}), callState.isSpeakerOn ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								}), isLocalSharing && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-[11px] text-emerald-300",
-									children: "Speaker On"
-								}) : callState.audioRouteType === "earpiece" ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-[11px] text-neutral-300",
-									children: "Earpiece"
-								}) : callState.audioRouteType === "bluetooth" || callState.audioRouteType === "wired" ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: "text-[11px] text-sky-300",
-									children: callState.audioRouteLabel
-								}) : null]
+									children: "You are sharing your screen"
+								})]
 							})
 						] }) : isConnecting ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "inline-flex items-center gap-2 text-sm text-neutral-300",
@@ -46463,15 +47564,12 @@ var AudioCallOverlay = () => {
 				]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "w-full max-w-sm flex flex-col items-center gap-4 pb-[env(safe-area-inset-bottom)]",
-				children: [callState.speakerNotice && !isEnded && !isError && callState.phase !== "incoming" ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+				className: "w-full max-w-sm flex flex-col items-center gap-4 pb-[env(safe-area-inset-bottom)] shrink-0",
+				children: [callState.screenShareNotice && !isEnded && !isError && callState.phase !== "incoming" && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 					role: "status",
 					className: "w-full max-w-xs text-center text-xs text-amber-200 bg-neutral-950 border border-amber-500/30 rounded-xl px-3.5 py-2.5 leading-relaxed",
-					children: callState.speakerNotice
-				}) : callState.audioRoutingLimited && !isEnded && !isError && callState.phase !== "incoming" ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "w-full max-w-xs text-center text-[11px] text-neutral-500 leading-relaxed",
-					children: "Earpiece/speaker switching isn’t available in Chrome PWA on Android. Use the Android app or headphones for private calls."
-				}) : null, /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					children: callState.screenShareNotice
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 					className: "w-full flex items-center justify-center gap-5 sm:gap-7",
 					children: callState.phase === "incoming" ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex flex-col items-center gap-2",
@@ -46504,7 +47602,7 @@ var AudioCallOverlay = () => {
 						children: "Close"
 					}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex flex-col items-center gap-2 w-20",
+							className: "flex flex-col items-center gap-2 w-22",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: toggleMute,
@@ -46518,21 +47616,22 @@ var AudioCallOverlay = () => {
 							})]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex flex-col items-center gap-2 w-20",
+							className: "flex flex-col items-center gap-2 w-22",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
-								onClick: () => void toggleSpeaker(),
-								"aria-pressed": callState.isSpeakerOn,
-								"aria-label": callState.isSpeakerOn ? "Turn speaker off" : "Turn speaker on",
-								className: `w-15 h-15 sm:w-16 sm:h-16 rounded-full border flex items-center justify-center active:scale-95 transition-all duration-200 ${callState.isSpeakerOn ? "bg-white text-black border-white shadow-lg shadow-white/10" : "bg-neutral-900 text-white border-neutral-700 hover:bg-neutral-800"}`,
-								children: callState.isSpeakerOn ? /* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "w-6 h-6" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Volume1, { className: "w-6 h-6" })
+								disabled: !isConnected,
+								onClick: () => void (isLocalSharing ? stopScreenShare() : startScreenShare()),
+								"aria-pressed": isLocalSharing,
+								"aria-label": isLocalSharing ? "Stop sharing screen" : "Share screen",
+								className: `w-15 h-15 sm:w-16 sm:h-16 rounded-full border flex items-center justify-center active:scale-95 transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed ${isLocalSharing ? "bg-emerald-500 text-black border-emerald-400 shadow-lg shadow-emerald-950/50" : "bg-neutral-900 text-white border-neutral-700 hover:bg-neutral-800"}`,
+								children: isLocalSharing ? /* @__PURE__ */ import_jsx_runtime.jsx(MonitorOff, { className: "w-6 h-6" }) : /* @__PURE__ */ import_jsx_runtime.jsx(MonitorUp, { className: "w-6 h-6" })
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: `text-xs whitespace-nowrap ${callState.isSpeakerOn ? "text-white font-medium" : "text-neutral-400"}`,
-								children: callState.isSpeakerOn ? "Speaker On" : callState.audioRouteType === "bluetooth" ? "Bluetooth" : callState.audioRouteType === "wired" ? "Headset" : "Speaker Off"
+								className: `text-xs whitespace-nowrap ${isLocalSharing ? "text-emerald-300 font-medium" : "text-neutral-400"}`,
+								children: isLocalSharing ? "Stop Sharing" : "Share Screen"
 							})]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "flex flex-col items-center gap-2 w-20",
+							className: "flex flex-col items-center gap-2 w-22",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 								type: "button",
 								onClick: () => void endActiveCall(),
@@ -51640,6 +52739,21 @@ async function dispatchOutgoingMessage(msg) {
 			...msg.forwarded ? { forwarded: true } : {},
 			...msg.forwardedFrom ? { forwardedFrom: msg.forwardedFrom } : {}
 		});
+		const previewBody = summarizeMessage({
+			type: msg.type,
+			text: msg.text,
+			linkHost: msg.linkHost
+		}).slice(0, 160);
+		getRealtimeUser(msg.senderId).then((sender) => notifyFriendViaPush({
+			type: "message",
+			senderUid: msg.senderId,
+			recipientUid: msg.recipientId,
+			eventId: msg.id,
+			title: sender?.displayName || "New Message",
+			body: previewBody || "Sent you a message",
+			avatarUrl: sender?.photoURL || "",
+			convId: msg.conversationId
+		})).catch(() => {});
 		return await updateMessageDelivery(msg.id, {
 			deliveryStatus: "sent",
 			remoteSynced: true,
@@ -56857,6 +57971,7 @@ var MessagesView = ({ currentProfile, initialPeerId, onClearInitialPeer, onOpenP
 	const [activeConvId, setActiveConvId] = import_react$1.useState(null);
 	const [activePeer, setActivePeer] = import_react$1.useState(null);
 	const [messages, setMessages] = import_react$1.useState([]);
+	const [callHistory, setCallHistory] = import_react$1.useState([]);
 	const [loadingList, setLoadingList] = import_react$1.useState(true);
 	const [loadingMsgs, setLoadingMsgs] = import_react$1.useState(false);
 	const [text, setText] = import_react$1.useState("");
@@ -57150,6 +58265,18 @@ var MessagesView = ({ currentProfile, initialPeerId, onClearInitialPeer, onOpenP
 		activeConvId,
 		activePeer?.isRealtime,
 		loadThreadFromLocal
+	]);
+	import_react$1.useEffect(() => {
+		if (!useRealtime || !authUser || !activeConvId || !activePeer?.isRealtime) {
+			setCallHistory([]);
+			return;
+		}
+		return subscribeCallHistory(activeConvId, setCallHistory);
+	}, [
+		useRealtime,
+		authUser,
+		activeConvId,
+		activePeer?.isRealtime
 	]);
 	import_react$1.useEffect(() => {
 		if (!initialPeerId) return;
@@ -57599,6 +58726,27 @@ var MessagesView = ({ currentProfile, initialPeerId, onClearInitialPeer, onOpenP
 	const isProtectedChat = Boolean(peerUidForProtection && peerUidForProtection !== authUser?.uid && (liveChatPeer?.screenshotProtection ?? rtUsersById[peerUidForProtection]?.screenshotProtection));
 	useScreenshotProtectionLock(activeConvId ? `chat:${activeConvId}` : "", isProtectedChat);
 	const visibleMessages = messages.filter((m) => !hiddenIds.has(m.id));
+	const peerIncomingCallOrdinals = /* @__PURE__ */ new Map();
+	let totalPeerIncomingCalls = 0;
+	let totalConnectedCalls = 0;
+	for (const ch of callHistory) {
+		if (ch.countedAsConnected && ch.status === "connected") totalConnectedCalls += 1;
+		if (ch.callerUid !== selfSenderId) {
+			totalPeerIncomingCalls += 1;
+			peerIncomingCallOrdinals.set(ch.callId, totalPeerIncomingCalls);
+		}
+	}
+	const timelineItems = [...visibleMessages.map((msg) => ({
+		kind: "message",
+		timestamp: msg.createdAt,
+		key: `msg:${msg.id}`,
+		msg
+	})), ...callHistory.map((call) => ({
+		kind: "call",
+		timestamp: call.startedAt,
+		key: `call:${call.callId}`,
+		call
+	}))].sort((a, b) => a.timestamp - b.timestamp);
 	const joinedGroupIds = new Set(userGroups.map((g) => g.groupId));
 	const discoverableGroups = publicGroups.filter((g) => !joinedGroupIds.has(g.id));
 	const sortedUserGroups = [...userGroups].sort((a, b) => {
@@ -57943,17 +59091,97 @@ var MessagesView = ({ currentProfile, initialPeerId, onClearInitialPeer, onOpenP
 								className: "sticky top-0 z-10 mx-auto w-fit px-3 py-1 rounded-full bg-neutral-800 text-[11px] text-white",
 								children: copyToast
 							}),
+							totalPeerIncomingCalls > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "mx-auto w-fit px-3 py-1 rounded-full border border-neutral-900 bg-neutral-950 text-[11px] text-neutral-400 tabular-nums",
+								children: [
+									liveActivePeer.displayName,
+									" called you ",
+									totalPeerIncomingCalls,
+									" time",
+									totalPeerIncomingCalls === 1 ? "" : "s",
+									totalConnectedCalls > 0 ? ` · ${totalConnectedCalls} connected` : ""
+								]
+							}),
 							loadingMsgs ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "py-12 flex items-center justify-center gap-2 text-xs text-neutral-500",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin" }), "Loading…"]
-							}) : visibleMessages.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+							}) : timelineItems.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 								className: "py-10 text-center text-xs text-neutral-500",
 								children: [
 									"Say hello to ",
 									liveActivePeer.displayName,
 									"."
 								]
-							}) : visibleMessages.map((msg) => {
+							}) : timelineItems.map((item) => {
+								if (item.kind === "call") {
+									const call = item.call;
+									const isOutgoing = call.callerUid === selfSenderId || call.callerUid === currentProfile.id;
+									const isConnected = call.status === "connected" && call.countedAsConnected;
+									const isMissed = call.status === "missed";
+									const isRejected = call.status === "rejected";
+									const isCancelled = call.status === "cancelled";
+									const isBusyCall = call.status === "busy";
+									const peerOrdinal = !isOutgoing ? peerIncomingCallOrdinals.get(call.callId) : void 0;
+									let callLabel = isOutgoing ? "Outgoing Audio Call" : "Incoming Audio Call";
+									let accentClass = "border-neutral-800 bg-neutral-950 text-neutral-200";
+									let iconNode = isOutgoing ? /* @__PURE__ */ import_jsx_runtime.jsx(PhoneOutgoing, { className: "w-4 h-4 text-emerald-400 shrink-0" }) : /* @__PURE__ */ import_jsx_runtime.jsx(PhoneIncoming, { className: "w-4 h-4 text-emerald-400 shrink-0" });
+									if (!isConnected) {
+										if (isMissed) {
+											callLabel = "Missed Call";
+											accentClass = "border-rose-500/25 bg-rose-950/15 text-rose-200";
+											iconNode = /* @__PURE__ */ import_jsx_runtime.jsx(PhoneMissed, { className: "w-4 h-4 text-rose-400 shrink-0" });
+										} else if (isRejected) {
+											callLabel = "Rejected Call";
+											accentClass = "border-amber-500/25 bg-amber-950/15 text-amber-200";
+											iconNode = /* @__PURE__ */ import_jsx_runtime.jsx(PhoneOff, { className: "w-4 h-4 text-amber-400 shrink-0" });
+										} else if (isCancelled) {
+											callLabel = "Cancelled Call";
+											accentClass = "border-neutral-800 bg-neutral-950 text-neutral-300";
+											iconNode = /* @__PURE__ */ import_jsx_runtime.jsx(PhoneOff, { className: "w-4 h-4 text-neutral-400 shrink-0" });
+										} else if (isBusyCall) {
+											callLabel = "Busy Call";
+											accentClass = "border-neutral-800 bg-neutral-950 text-neutral-300";
+											iconNode = /* @__PURE__ */ import_jsx_runtime.jsx(PhoneOff, { className: "w-4 h-4 text-neutral-400 shrink-0" });
+										} else {
+											callLabel = "Call Failed";
+											accentClass = "border-rose-500/25 bg-rose-950/15 text-rose-200";
+											iconNode = /* @__PURE__ */ import_jsx_runtime.jsx(PhoneMissed, { className: "w-4 h-4 text-rose-400 shrink-0" });
+										}
+									}
+									return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "flex justify-center py-0.5",
+										children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: `w-full max-w-xs border rounded-xl px-3.5 py-2.5 flex items-center gap-3 ${accentClass}`,
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+												className: "w-8 h-8 rounded-full bg-black/50 border border-white/10 flex items-center justify-center shrink-0",
+												children: iconNode
+											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "min-w-0 flex-1 space-y-0.5",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "flex items-center justify-between gap-2",
+													children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "text-xs font-semibold truncate",
+														children: callLabel
+													}), peerOrdinal ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+														className: "text-[10px] text-neutral-400 tabular-nums whitespace-nowrap shrink-0",
+														children: ["Call #", peerOrdinal]
+													}) : null]
+												}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-neutral-400 tabular-nums",
+													children: [isConnected ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+														className: "text-emerald-300 font-medium",
+														children: formatDuration(call.durationSec)
+													}) : /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [isOutgoing ? "Outgoing" : "Incoming", " · Not connected"] }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+														formatPostDate(call.startedAt),
+														" · ",
+														formatClockTime(call.startedAt)
+													] })]
+												})]
+											})]
+										})
+									}, item.key);
+								}
+								const msg = item.msg;
 								const isMine = msg.senderId === selfSenderId || msg.senderId === currentProfile.id;
 								const isFailed = msg.deliveryStatus === "failed";
 								const isDeleted = Boolean(msg.deletedForEveryone);
@@ -58083,7 +59311,7 @@ var MessagesView = ({ currentProfile, initialPeerId, onClearInitialPeer, onOpenP
 											})
 										})
 									]
-								}, msg.id);
+								}, item.key);
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsx("div", { ref: endRef })
 						]
@@ -62463,6 +63691,11 @@ var SettingsView = ({ initialSection, onConsumedInitialSection, onOpenProfile, o
 	const [toggleNotice, setToggleNotice] = import_react$1.useState(null);
 	const [screenshotSaving, setScreenshotSaving] = import_react$1.useState(false);
 	const [screenshotError, setScreenshotError] = import_react$1.useState(null);
+	const [notifSaving, setNotifSaving] = import_react$1.useState(false);
+	const [notifError, setNotifError] = import_react$1.useState(null);
+	const [notifPermission, setNotifPermission] = import_react$1.useState(() => getNotificationPermission());
+	const [pushServerConfig, setPushServerConfig] = import_react$1.useState(null);
+	const [pushSubscribed, setPushSubscribed] = import_react$1.useState(false);
 	const [showRealInstall, setShowRealInstall] = import_react$1.useState(false);
 	const [showLogoutConfirm, setShowLogoutConfirm] = import_react$1.useState(false);
 	const [loggingOut, setLoggingOut] = import_react$1.useState(false);
@@ -62768,6 +64001,78 @@ var SettingsView = ({ initialSection, onConsumedInitialSection, onOpenProfile, o
 			setScreenshotSaving(false);
 		}
 	};
+	import_react$1.useEffect(() => {
+		if (activeSection !== "notifications") return;
+		setNotifPermission(getNotificationPermission());
+		fetchPushServerConfig().then(setPushServerConfig);
+		if (typeof navigator !== "undefined" && "serviceWorker" in navigator && "PushManager" in window) navigator.serviceWorker.ready.then((reg) => reg.pushManager.getSubscription()).then((sub) => setPushSubscribed(Boolean(sub))).catch(() => setPushSubscribed(false));
+	}, [activeSection]);
+	const notifPrefs = getNotificationPrefsFromSettings(settings);
+	const persistNotificationPrefs = async (next, noticeText) => {
+		setNotifError(null);
+		setToggleNotice(null);
+		setNotifSaving(true);
+		try {
+			await saveSettings({
+				notificationsEnabled: next.pushEnabled,
+				pushNotificationsEnabled: next.pushEnabled,
+				messageNotificationsEnabled: next.messageNotifications,
+				callNotificationsEnabled: next.callNotifications,
+				notificationSoundEnabled: next.soundEnabled
+			});
+			if (authUser && isRealtimeDbConfigured()) await saveRealtimeNotificationSettings(authUser.uid, toNotificationSettingsRecord(next));
+			await syncPushPreferencesToServer(next);
+			setToggleNotice(noticeText);
+		} catch (err) {
+			setNotifError(extractErrorMessage(err));
+		} finally {
+			setNotifSaving(false);
+		}
+	};
+	const handleTogglePushMaster = async () => {
+		const turningOn = !notifPrefs.pushEnabled;
+		setNotifError(null);
+		setToggleNotice(null);
+		if (!turningOn) {
+			await persistNotificationPrefs({
+				...notifPrefs,
+				pushEnabled: false
+			}, "Push notifications and notification sounds are OFF.");
+			await unsubscribeDeviceFromWebPush(authUser?.uid || null);
+			setPushSubscribed(false);
+			return;
+		}
+		const perm = await requestNotificationPermission();
+		setNotifPermission(perm);
+		const nextPrefs = {
+			...notifPrefs,
+			pushEnabled: true
+		};
+		if (perm === "denied") {
+			await persistNotificationPrefs({
+				...nextPrefs,
+				pushEnabled: false
+			}, "Browser notification permission is blocked.");
+			setNotifError("Notifications are blocked in your browser. Open Chrome or Android site settings for SPIDERMAN and allow Notifications, then turn Push Notifications back ON.");
+			return;
+		}
+		if (perm === "unsupported") {
+			await persistNotificationPrefs(nextPrefs, "Saved your preference. This browser does not support system push notifications.");
+			return;
+		}
+		await persistNotificationPrefs(nextPrefs, "Push notifications enabled.");
+		if (authUser && perm === "granted" && isWebPushSupported()) {
+			const subResult = await subscribeDeviceToWebPush(authUser.uid, nextPrefs);
+			if (subResult.ok && subResult.subscribed) {
+				setPushSubscribed(true);
+				setToggleNotice("Push notifications enabled for this device.");
+			} else {
+				setPushSubscribed(false);
+				if (subResult.serverConfigured === false) setNotifError("In-app alerts and browser notifications are active, but background Web Push needs VAPID_PUBLIC_KEY and VAPID_PRIVATE_KEY configured on the server.");
+				else if (subResult.reason) setNotifError(subResult.reason);
+			}
+		}
+	};
 	const handleConfirmReset = async () => {
 		setResetBusy(true);
 		setResetDone(false);
@@ -62904,7 +64209,7 @@ var SettingsView = ({ initialSection, onConsumedInitialSection, onOpenProfile, o
 		{
 			id: "notifications",
 			label: "Notifications",
-			subtitle: unreadNotifCount > 0 ? `${unreadNotifCount} unread notification${unreadNotifCount === 1 ? "" : "s"}` : settings.notificationsEnabled ? "Enabled on this device" : "Muted on this device",
+			subtitle: unreadNotifCount > 0 ? `${unreadNotifCount} unread notification${unreadNotifCount === 1 ? "" : "s"}` : notifPrefs.pushEnabled ? "Push & sound preferences" : "All push & sounds OFF",
 			icon: /* @__PURE__ */ import_jsx_runtime.jsx(Bell, { className: "w-4 h-4 text-neutral-300" }),
 			badge: unreadNotifCount > 0 ? String(unreadNotifCount) : void 0
 		},
@@ -63715,29 +65020,132 @@ var SettingsView = ({ initialSection, onConsumedInitialSection, onOpenProfile, o
 			activeSection === "notifications" && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [renderSubpageHeader(SECTION_TITLES.notifications), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "px-4 py-5 sm:px-5 space-y-4 pb-10",
 				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsx("section", {
+					/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 						className: "border border-neutral-900 rounded-xl overflow-hidden bg-neutral-950 divide-y divide-neutral-900",
-						children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "p-4 flex items-center justify-between gap-3",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "text-sm font-medium text-white",
-								children: "Notifications"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "text-xs text-neutral-500",
-								children: "Save your notification preference for friend requests and messages on this device."
-							})] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-								type: "button",
-								role: "switch",
-								"aria-checked": settings.notificationsEnabled,
-								onClick: () => void handleSaveToggle({ notificationsEnabled: !settings.notificationsEnabled }, !settings.notificationsEnabled ? "Notifications enabled." : "Notifications muted."),
-								className: `w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 ${settings.notificationsEnabled ? "bg-white" : "bg-neutral-800"}`,
-								children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: `block w-5 h-5 rounded-full transition-transform ${settings.notificationsEnabled ? "translate-x-5 bg-black" : "translate-x-0 bg-neutral-400"}` })
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "p-4 flex items-center justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "space-y-0.5 min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-sm font-medium text-white",
+										children: "Push Notifications"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-xs text-neutral-500",
+										children: "When OFF, no web push notifications are displayed and notification sounds are muted."
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									role: "switch",
+									disabled: notifSaving,
+									"aria-checked": notifPrefs.pushEnabled,
+									"aria-label": "Push Notifications",
+									onClick: () => void handleTogglePushMaster(),
+									className: `w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 disabled:opacity-50 ${notifPrefs.pushEnabled ? "bg-white" : "bg-neutral-800"}`,
+									children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: `block w-5 h-5 rounded-full transition-transform ${notifPrefs.pushEnabled ? "translate-x-5 bg-black" : "translate-x-0 bg-neutral-400"}` })
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "p-4 flex items-center justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "space-y-0.5 min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-sm font-medium text-white",
+										children: "Message Notifications"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-xs text-neutral-500",
+										children: "Alerts with sender photo, name, and short message preview."
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									role: "switch",
+									disabled: notifSaving || !notifPrefs.pushEnabled,
+									"aria-checked": notifPrefs.messageNotifications,
+									"aria-label": "Message Notifications",
+									onClick: () => void persistNotificationPrefs({
+										...notifPrefs,
+										messageNotifications: !notifPrefs.messageNotifications
+									}, !notifPrefs.messageNotifications ? "Message notifications turned ON." : "Message notifications turned OFF."),
+									className: `w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 disabled:opacity-40 ${notifPrefs.messageNotifications && notifPrefs.pushEnabled ? "bg-white" : "bg-neutral-800"}`,
+									children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: `block w-5 h-5 rounded-full transition-transform ${notifPrefs.messageNotifications && notifPrefs.pushEnabled ? "translate-x-5 bg-black" : "translate-x-0 bg-neutral-400"}` })
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "p-4 flex items-center justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "space-y-0.5 min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-sm font-medium text-white",
+										children: "Incoming Call Notifications"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-xs text-neutral-500",
+										children: "Show caller photo, name, and Accept / Reject actions where supported."
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									role: "switch",
+									disabled: notifSaving || !notifPrefs.pushEnabled,
+									"aria-checked": notifPrefs.callNotifications,
+									"aria-label": "Incoming Call Notifications",
+									onClick: () => void persistNotificationPrefs({
+										...notifPrefs,
+										callNotifications: !notifPrefs.callNotifications
+									}, !notifPrefs.callNotifications ? "Incoming call notifications turned ON." : "Incoming call notifications turned OFF."),
+									className: `w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 disabled:opacity-40 ${notifPrefs.callNotifications && notifPrefs.pushEnabled ? "bg-white" : "bg-neutral-800"}`,
+									children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: `block w-5 h-5 rounded-full transition-transform ${notifPrefs.callNotifications && notifPrefs.pushEnabled ? "translate-x-5 bg-black" : "translate-x-0 bg-neutral-400"}` })
+								})]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "p-4 flex items-center justify-between gap-3",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "space-y-0.5 min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-sm font-medium text-white",
+										children: "Notification Sound"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-xs text-neutral-500",
+										children: "Play a short chime for new messages and a ringtone for incoming calls while active."
+									})]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									role: "switch",
+									disabled: notifSaving || !notifPrefs.pushEnabled,
+									"aria-checked": notifPrefs.soundEnabled,
+									"aria-label": "Notification Sound",
+									onClick: () => void persistNotificationPrefs({
+										...notifPrefs,
+										soundEnabled: !notifPrefs.soundEnabled
+									}, !notifPrefs.soundEnabled ? "Notification sound turned ON." : "Notification sound turned OFF."),
+									className: `w-11 h-6 rounded-full transition-colors p-0.5 shrink-0 disabled:opacity-40 ${notifPrefs.soundEnabled && notifPrefs.pushEnabled ? "bg-white" : "bg-neutral-800"}`,
+									children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: `block w-5 h-5 rounded-full transition-transform ${notifPrefs.soundEnabled && notifPrefs.pushEnabled ? "translate-x-5 bg-black" : "translate-x-0 bg-neutral-400"}` })
+								})]
+							})
+						]
+					}),
+					notifPermission === "denied" && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "border border-amber-500/30 bg-amber-950/20 rounded-xl p-3.5 text-xs text-amber-200 leading-relaxed space-y-1",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "font-semibold text-amber-100",
+							children: "Browser permission is blocked"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: "To enable notifications in Chrome or Android: tap the lock/tune icon next to the address bar → Site settings → Notifications → Allow, or enable SPIDERMAN under Android Settings → Apps → Notifications." })]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "border border-neutral-900 bg-neutral-950/70 rounded-xl p-3.5 text-[11px] text-neutral-400 leading-relaxed space-y-1.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between gap-2 text-neutral-300 font-medium",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Background Push Status" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-[11px]",
+								children: pushServerConfig && !pushServerConfig.configured ? "Server VAPID keys needed" : pushSubscribed && notifPrefs.pushEnabled ? "Subscribed on this device" : notifPermission === "granted" ? "Browser allowed" : notifPermission === "denied" ? "Blocked" : "Not subscribed"
 							})]
-						})
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", { children: "On installed Android Chrome PWAs, background Web Push can alert you when the app is closed once server VAPID keys are configured. However, browsers cannot guarantee native full-screen incoming-call UI, continuous background ringing, or automatic locked-screen WebRTC audio connection." })]
+					}),
+					notifError && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "text-xs text-rose-300 px-1 leading-relaxed",
+						children: notifError
 					}),
 					toggleNotice && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 						className: "text-xs text-emerald-300 flex items-center gap-1.5 px-1",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: toggleNotice })]
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: toggleNotice })]
 					}),
 					authUser && /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
 						className: "border border-neutral-900 rounded-xl overflow-hidden bg-neutral-950 divide-y divide-neutral-900",
@@ -64967,6 +66375,65 @@ var AppShell = () => {
 	const [settingsInitialSection, setSettingsInitialSection] = import_react$1.useState(null);
 	const [viewingProfileId, setViewingProfileId] = import_react$1.useState(null);
 	const [chatPeerId, setChatPeerId] = import_react$1.useState(null);
+	import_react$1.useEffect(() => {
+		if (typeof window === "undefined") return;
+		const params = new URLSearchParams(window.location.search);
+		const chatParam = params.get("chat");
+		const tabParam = params.get("tab");
+		const callParam = params.get("call");
+		const actionParam = params.get("action");
+		let touched = false;
+		if (tabParam === "message" && chatParam) {
+			setChatPeerId(chatParam);
+			setActiveTab("message");
+			touched = true;
+		}
+		if (callParam && (actionParam === "accept" || actionParam === "reject")) {
+			window.setTimeout(() => {
+				window.dispatchEvent(new CustomEvent("spiderman:exec-call-action", { detail: {
+					callId: callParam,
+					action: actionParam
+				} }));
+			}, 200);
+			touched = true;
+		} else if (callParam) touched = true;
+		if (touched) {
+			params.delete("tab");
+			params.delete("chat");
+			params.delete("call");
+			params.delete("caller");
+			params.delete("action");
+			const nextSearch = params.toString();
+			const cleanUrl = `${window.location.pathname}${nextSearch ? `?${nextSearch}` : ""}${window.location.hash}`;
+			window.history.replaceState(null, "", cleanUrl);
+		}
+		const onOpenChat = (e) => {
+			const peerUid = e.detail?.peerUid;
+			if (peerUid) {
+				setChatPeerId(peerUid);
+				setActiveTab("message");
+			}
+		};
+		window.addEventListener("spiderman:open-chat", onOpenChat);
+		const onSwMessage = (event) => {
+			const msg = event.data;
+			if (!msg || msg.type !== "SPIDERMAN_NOTIFICATION_ACTION" || !msg.data) return;
+			if (msg.data.type === "incoming_call" && msg.data.callId) {
+				if (msg.action === "accept" || msg.action === "reject") window.dispatchEvent(new CustomEvent("spiderman:exec-call-action", { detail: {
+					callId: msg.data.callId,
+					action: msg.action
+				} }));
+			} else if (msg.data.peerUid) {
+				setChatPeerId(msg.data.peerUid);
+				setActiveTab("message");
+			}
+		};
+		if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", onSwMessage);
+		return () => {
+			window.removeEventListener("spiderman:open-chat", onOpenChat);
+			if ("serviceWorker" in navigator) navigator.serviceWorker.removeEventListener("message", onSwMessage);
+		};
+	}, []);
 	if (!ready) return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "min-h-dvh bg-black flex items-center justify-center text-neutral-400 text-sm",
 		children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-5 h-5 animate-spin mr-2" }), "Loading…"]
