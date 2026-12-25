@@ -39,6 +39,15 @@ import {
   updateCallSessionStatus,
   writeIncomingCall,
 } from '../lib/audioCall.ts';
+import {
+  endNativeCallAudioSession,
+  isNativeAndroidAudioRoutingSupported,
+  setNativeSpeakerEnabled,
+  startNativeCallAudioSession,
+  subscribeNativeAudioRouteChanged,
+  type AudioRouteState,
+  type AudioRouteType,
+} from '../lib/callAudioRouting.ts';
 import { isRealtimeDbConfigured } from '../lib/realtimeDb.ts';
 import type { CallStatus, IncomingCallRecord } from '../lib/types.ts';
 
@@ -63,6 +72,8 @@ export interface ActiveCallUiState {
   errorMessage: string | null;
   isMuted: boolean;
   isSpeakerOn: boolean;
+  audioRouteType: AudioRouteType;
+  audioRouteLabel: string;
   speakerNotice: string | null;
   durationSec: number;
   isDirectVerified: boolean;
@@ -113,6 +124,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const unsubSessionRef = useRef<(() => void) | null>(null);
   const unsubCandidatesRef = useRef<(() => void) | null>(null);
+  const unsubRouteRef = useRef<(() => void) | null>(null);
   const cancelActiveDiscRef = useRef<(() => void) | null>(null);
   const cancelIncomingDiscRef = useRef<(() => void) | null>(null);
   const stopRingtoneRef = useRef<(() => void) | null>(null);
@@ -180,6 +192,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     unsubSessionRef.current = null;
     unsubCandidatesRef.current?.();
     unsubCandidatesRef.current = null;
+    unsubRouteRef.current?.();
+    unsubRouteRef.current = null;
 
     cancelActiveDiscRef.current?.();
     cancelActiveDiscRef.current = null;
@@ -209,7 +223,11 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
         const sinkAudio = remoteAudioRef.current as HTMLAudioElement & {
           setSinkId?: (sinkId: string) => Promise<void>;
         };
-        if (speakerOnRef.current && typeof sinkAudio.setSinkId === 'function') {
+        if (
+          !isNativeAndroidAudioRoutingSupported() &&
+          speakerOnRef.current &&
+          typeof sinkAudio.setSinkId === 'function'
+        ) {
           void sinkAudio.setSinkId('').catch(() => {});
         }
       } catch {
@@ -218,6 +236,9 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     speakerOnRef.current = false;
     remoteStreamRef.current = null;
+
+    // Restore original Android AudioManager mode & route after call ends
+    await endNativeCallAudioSession();
 
     addedCandidateKeysRef.current.clear();
     queuedCandidatesRef.current = [];
@@ -295,6 +316,47 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [myUid, scheduleAutoDismiss, teardownMediaAndConnections, updatePhase]);
 
+  const applyRouteStateToUi = useCallback((route: AudioRouteState) => {
+    speakerOnRef.current = Boolean(route.speakerOn);
+    setCallState((prev) =>
+      prev
+        ? {
+            ...prev,
+            isSpeakerOn: Boolean(route.speakerOn),
+            audioRouteType: route.routeType || (route.speakerOn ? 'speaker' : 'default'),
+            audioRouteLabel: route.routeLabel || (route.speakerOn ? 'Speaker' : 'Default'),
+          }
+        : null,
+    );
+  }, []);
+
+  const ensureNativeAudioRoutingStarted = useCallback(async () => {
+    if (!isNativeAndroidAudioRoutingSupported()) return;
+    if (!unsubRouteRef.current) {
+      const unsub = await subscribeNativeAudioRouteChanged((route) => {
+        if (route?.supported) {
+          applyRouteStateToUi(route);
+        }
+      });
+      unsubRouteRef.current = unsub;
+    }
+    const route = await startNativeCallAudioSession();
+    if (route?.supported) {
+      applyRouteStateToUi(route);
+    }
+  }, [applyRouteStateToUi]);
+
+  const primeRemoteAudioElement = useCallback(() => {
+    const audioEl = remoteAudioRef.current;
+    if (!audioEl) return;
+    audioEl.muted = false;
+    audioEl.volume = 1;
+    // Kick playback inside user interaction so browser/WebView autoplay policies allow remote audio
+    if (audioEl.srcObject) {
+      void audioEl.play().catch(() => {});
+    }
+  }, []);
+
   const attachRemoteAudioMonitor = useCallback((stream: MediaStream) => {
     audioAnalyserCleanupRef.current?.();
     audioAnalyserCleanupRef.current = null;
@@ -307,6 +369,9 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     let intervalId: number | null = null;
     try {
       ctx = new AudioCtx();
+      if (ctx.state === 'suspended') {
+        void ctx.resume().catch(() => {});
+      }
       const source = ctx.createMediaStreamSource(stream);
       const analyser = ctx.createAnalyser();
       analyser.fftSize = 256;
@@ -379,7 +444,11 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
         remoteStreamRef.current = stream;
         if (remoteAudioRef.current) {
           remoteAudioRef.current.srcObject = stream;
-          void remoteAudioRef.current.play().catch(() => {});
+          remoteAudioRef.current.muted = false;
+          remoteAudioRef.current.volume = 1;
+          void remoteAudioRef.current.play().catch(() => {
+            // Will retry automatically when user taps a call control
+          });
         }
         attachRemoteAudioMonitor(stream);
       };
@@ -530,6 +599,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
         errorMessage: null,
         isMuted: false,
         isSpeakerOn: false,
+        audioRouteType: 'default',
+        audioRouteLabel: 'Default',
         speakerNotice: null,
         durationSec: 0,
         isDirectVerified: false,
@@ -588,6 +659,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
           errorMessage: 'Please sign in to place audio calls.',
           isMuted: false,
           isSpeakerOn: false,
+          audioRouteType: 'default',
+          audioRouteLabel: 'Default',
           speakerNotice: null,
           durationSec: 0,
           isDirectVerified: false,
@@ -629,11 +702,15 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
         errorMessage: null,
         isMuted: false,
         isSpeakerOn: false,
+        audioRouteType: 'default',
+        audioRouteLabel: 'Default',
         speakerNotice: null,
         durationSec: 0,
         isDirectVerified: false,
         remoteSpeaking: false,
       });
+
+      primeRemoteAudioElement();
 
       try {
         if (!isWebRtcAudioSupported()) {
@@ -660,6 +737,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
             errorMessage: null,
             isMuted: false,
             isSpeakerOn: false,
+            audioRouteType: 'default',
+            audioRouteLabel: 'Default',
             speakerNotice: null,
             durationSec: 0,
             isDirectVerified: false,
@@ -669,6 +748,7 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
           return;
         }
 
+        await ensureNativeAudioRoutingStarted();
         const stream = await requestMicrophoneStream();
         localStreamRef.current = stream;
 
@@ -826,6 +906,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
           errorMessage: message,
           isMuted: false,
           isSpeakerOn: false,
+          audioRouteType: 'default',
+          audioRouteLabel: 'Default',
           speakerNotice: null,
           durationSec: 0,
           isDirectVerified: false,
@@ -835,10 +917,12 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     },
     [
       createConfiguredPeerConnection,
+      ensureNativeAudioRoutingStarted,
       ensureSubscribed,
       finishWithTerminal,
       flushQueuedCandidates,
       myUid,
+      primeRemoteAudioElement,
       scheduleAutoDismiss,
       startHeartbeat,
       stopRingtone,
@@ -871,6 +955,8 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
         return;
       }
 
+      primeRemoteAudioElement();
+      await ensureNativeAudioRoutingStarted();
       const stream = await requestMicrophoneStream();
       localStreamRef.current = stream;
 
@@ -945,9 +1031,11 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [
     createConfiguredPeerConnection,
+    ensureNativeAudioRoutingStarted,
     finishWithTerminal,
     flushQueuedCandidates,
     myUid,
+    primeRemoteAudioElement,
     scheduleAutoDismiss,
     startHeartbeat,
     stopRingtone,
@@ -1012,20 +1100,57 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const toggleSpeaker = useCallback(async () => {
+    const nextSpeakerOn = !speakerOnRef.current;
+
+    // 1. Native Android APK path: use real Android AudioManager routing (API 31+ setCommunicationDevice, legacy fallback on API 23-30)
+    if (isNativeAndroidAudioRoutingSupported()) {
+      const route = await setNativeSpeakerEnabled(nextSpeakerOn);
+      if (!route || !route.supported) {
+        showSpeakerNotice(
+          route?.error || 'Could not control Android audio routing on this device.',
+        );
+        return;
+      }
+
+      applyRouteStateToUi(route);
+      primeRemoteAudioElement();
+
+      if (route.applied === false) {
+        if (nextSpeakerOn && route.hasSpeaker === false) {
+          showSpeakerNotice('No built-in loudspeaker is available on this device.');
+        } else if (route.error) {
+          showSpeakerNotice(route.error);
+        } else {
+          showSpeakerNotice(
+            `Could not switch audio output from ${route.routeLabel || 'the current device'}.`,
+          );
+        }
+        return;
+      }
+
+      if (speakerNoticeTimerRef.current !== null) {
+        window.clearTimeout(speakerNoticeTimerRef.current);
+        speakerNoticeTimerRef.current = null;
+      }
+      setCallState((prev) => (prev ? { ...prev, speakerNotice: null } : null));
+      return;
+    }
+
+    // 2. Browser / PWA path: strictly use supported HTMLAudioElement.setSinkId() only
     const audioEl = remoteAudioRef.current as
       | (HTMLAudioElement & {
+          sinkId?: string;
           setSinkId?: (sinkId: string) => Promise<void>;
         })
       | null;
 
     if (!audioEl || typeof audioEl.setSinkId !== 'function') {
       showSpeakerNotice(
-        'Speaker switching isn’t supported in this browser. Use your device’s audio output control instead.',
+        'Manual speaker switching is not supported in this browser. Use your device’s audio output control instead.',
       );
       return;
     }
 
-    const nextSpeakerOn = !speakerOnRef.current;
     let devices: MediaDeviceInfo[] = [];
     try {
       if (navigator.mediaDevices && typeof navigator.mediaDevices.enumerateDevices === 'function') {
@@ -1039,13 +1164,6 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
     try {
       if (nextSpeakerOn) {
         const labeledOutputs = devices.filter((d) => d.label.trim().length > 0);
-        if (labeledOutputs.length === 0) {
-          showSpeakerNotice(
-            'Speaker switching isn’t available on this device right now. Use your phone’s speaker control if needed.',
-          );
-          return;
-        }
-
         const speakerDevice =
           labeledOutputs.find(
             (d) =>
@@ -1061,25 +1179,53 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
               !/earpiece|handset|receiver|headphone|headset|bluetooth|airpod/i.test(d.label),
           );
 
-        if (!speakerDevice) {
+        const currentSink = typeof audioEl.sinkId === 'string' ? audioEl.sinkId : '';
+        if (
+          !speakerDevice ||
+          labeledOutputs.length < 2 ||
+          (currentSink && speakerDevice.deviceId === currentSink)
+        ) {
           showSpeakerNotice(
-            'No separate loudspeaker output was found on this device. Use your device’s audio control instead.',
+            'This browser does not expose a separate loudspeaker route. Use your phone’s audio output control instead.',
           );
           return;
         }
 
         await audioEl.setSinkId(speakerDevice.deviceId);
         speakerOnRef.current = true;
+        setCallState((prev) =>
+          prev
+            ? {
+                ...prev,
+                isSpeakerOn: true,
+                audioRouteType: 'speaker',
+                audioRouteLabel: 'Speaker',
+                speakerNotice: null,
+              }
+            : null,
+        );
       } else {
         const earpieceDevice = devices.find((d) =>
           /earpiece|handset|receiver/i.test(d.label),
         );
         await audioEl.setSinkId(earpieceDevice?.deviceId || '');
         speakerOnRef.current = false;
+        setCallState((prev) =>
+          prev
+            ? {
+                ...prev,
+                isSpeakerOn: false,
+                audioRouteType: earpieceDevice ? 'earpiece' : 'default',
+                audioRouteLabel: earpieceDevice ? 'Earpiece' : 'Default',
+                speakerNotice: null,
+              }
+            : null,
+        );
       }
 
       // Ensure remote audio remains unmuted and playing after switching output
       audioEl.muted = false;
+      audioEl.volume = 1;
       if (remoteStreamRef.current && audioEl.paused) {
         await audioEl.play().catch(() => {});
       }
@@ -1088,15 +1234,12 @@ export const CallProvider: React.FC<{ children: React.ReactNode }> = ({ children
         window.clearTimeout(speakerNoticeTimerRef.current);
         speakerNoticeTimerRef.current = null;
       }
-      setCallState((prev) =>
-        prev ? { ...prev, isSpeakerOn: speakerOnRef.current, speakerNotice: null } : null,
-      );
     } catch {
       showSpeakerNotice(
-        'Could not switch audio output on this device. Use your device’s audio controls instead.',
+        'Could not switch audio output in this browser. Use your device’s audio output control instead.',
       );
     }
-  }, [showSpeakerNotice]);
+  }, [applyRouteStateToUi, primeRemoteAudioElement, showSpeakerNotice]);
 
   const dismissCallOverlay = useCallback(() => {
     if (autoDismissTimerRef.current !== null) {

@@ -11674,7 +11674,7 @@ var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = require_react_jsx_runtime_production();
 })))();
 var APP_VERSION = "1.1.0";
-var APP_BUILD_ID = "1.1.0-20261225123948";
+var APP_BUILD_ID = "1.1.0-20261225124948";
 var PWAContext = import_react$1.createContext(null);
 function detectStandalone() {
 	if (typeof window === "undefined") return false;
@@ -44745,7 +44745,7 @@ var CapacitorHttpPluginWeb = class extends WebPlugin {
 };
 registerPlugin("CapacitorHttp", { web: () => new CapacitorHttpPluginWeb() });
 // src/lib/screenshotProtection.ts
-var nativePlugin = registerPlugin("ScreenshotProtection");
+var nativePlugin$1 = registerPlugin("ScreenshotProtection");
 function isNativeAndroidScreenshotProtectionSupported() {
 	try {
 		return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
@@ -44761,7 +44761,7 @@ function isNativeAndroidScreenshotProtectionSupported() {
 async function applyNativeScreenshotProtection(enabled) {
 	if (!isNativeAndroidScreenshotProtectionSupported()) return false;
 	try {
-		const res = await nativePlugin.setEnabled({ enabled });
+		const res = await nativePlugin$1.setEnabled({ enabled });
 		return Boolean(res?.supported && res?.enabled === enabled);
 	} catch {
 		return false;
@@ -45189,6 +45189,61 @@ function startLocalRingtone(mode) {
 		}
 	};
 }
+// src/lib/callAudioRouting.ts
+var nativePlugin = registerPlugin("CallAudioRouting");
+function isNativeAndroidAudioRoutingSupported() {
+	try {
+		return Capacitor.isNativePlatform() && Capacitor.getPlatform() === "android";
+	} catch {
+		return false;
+	}
+}
+async function startNativeCallAudioSession() {
+	if (!isNativeAndroidAudioRoutingSupported()) return null;
+	try {
+		return await nativePlugin.startCallSession();
+	} catch (err) {
+		return {
+			supported: false,
+			speakerOn: false,
+			routeType: "unknown",
+			routeLabel: "Default",
+			error: err instanceof Error ? err.message : "Native audio routing unavailable"
+		};
+	}
+}
+async function setNativeSpeakerEnabled(enabled) {
+	if (!isNativeAndroidAudioRoutingSupported()) return null;
+	try {
+		return await nativePlugin.setSpeakerEnabled({ enabled });
+	} catch (err) {
+		return {
+			supported: false,
+			speakerOn: false,
+			routeType: "unknown",
+			routeLabel: "Default",
+			applied: false,
+			error: err instanceof Error ? err.message : "Failed to change speaker route"
+		};
+	}
+}
+async function endNativeCallAudioSession() {
+	if (!isNativeAndroidAudioRoutingSupported()) return;
+	try {
+		await nativePlugin.endCallSession();
+	} catch {}
+}
+async function subscribeNativeAudioRouteChanged(onChange) {
+	if (!isNativeAndroidAudioRoutingSupported()) return null;
+	try {
+		const handle = await nativePlugin.addListener("routeChanged", onChange);
+		return () => {
+			handle.remove().catch(() => {});
+		};
+	} catch {
+		return null;
+	}
+}
 // src/contexts/CallContext.tsx
 var CallContext = import_react$1.createContext({
 	callState: null,
@@ -45217,6 +45272,7 @@ var CallProvider = ({ children }) => {
 	const phaseRef = import_react$1.useRef("idle");
 	const unsubSessionRef = import_react$1.useRef(null);
 	const unsubCandidatesRef = import_react$1.useRef(null);
+	const unsubRouteRef = import_react$1.useRef(null);
 	const cancelActiveDiscRef = import_react$1.useRef(null);
 	const cancelIncomingDiscRef = import_react$1.useRef(null);
 	const stopRingtoneRef = import_react$1.useRef(null);
@@ -45273,6 +45329,8 @@ var CallProvider = ({ children }) => {
 		unsubSessionRef.current = null;
 		unsubCandidatesRef.current?.();
 		unsubCandidatesRef.current = null;
+		unsubRouteRef.current?.();
+		unsubRouteRef.current = null;
 		cancelActiveDiscRef.current?.();
 		cancelActiveDiscRef.current = null;
 		cancelIncomingDiscRef.current?.();
@@ -45293,10 +45351,11 @@ var CallProvider = ({ children }) => {
 			remoteAudioRef.current.pause();
 			remoteAudioRef.current.srcObject = null;
 			const sinkAudio = remoteAudioRef.current;
-			if (speakerOnRef.current && typeof sinkAudio.setSinkId === "function") sinkAudio.setSinkId("").catch(() => {});
+			if (!isNativeAndroidAudioRoutingSupported() && speakerOnRef.current && typeof sinkAudio.setSinkId === "function") sinkAudio.setSinkId("").catch(() => {});
 		} catch {}
 		speakerOnRef.current = false;
 		remoteStreamRef.current = null;
+		await endNativeCallAudioSession();
 		addedCandidateKeysRef.current.clear();
 		queuedCandidatesRef.current = [];
 		remoteDescSetRef.current = false;
@@ -45351,6 +45410,33 @@ var CallProvider = ({ children }) => {
 		teardownMediaAndConnections,
 		updatePhase
 	]);
+	const applyRouteStateToUi = import_react$1.useCallback((route) => {
+		speakerOnRef.current = Boolean(route.speakerOn);
+		setCallState((prev) => prev ? {
+			...prev,
+			isSpeakerOn: Boolean(route.speakerOn),
+			audioRouteType: route.routeType || (route.speakerOn ? "speaker" : "default"),
+			audioRouteLabel: route.routeLabel || (route.speakerOn ? "Speaker" : "Default")
+		} : null);
+	}, []);
+	const ensureNativeAudioRoutingStarted = import_react$1.useCallback(async () => {
+		if (!isNativeAndroidAudioRoutingSupported()) return;
+		if (!unsubRouteRef.current) {
+			const unsub = await subscribeNativeAudioRouteChanged((route) => {
+				if (route?.supported) applyRouteStateToUi(route);
+			});
+			unsubRouteRef.current = unsub;
+		}
+		const route = await startNativeCallAudioSession();
+		if (route?.supported) applyRouteStateToUi(route);
+	}, [applyRouteStateToUi]);
+	const primeRemoteAudioElement = import_react$1.useCallback(() => {
+		const audioEl = remoteAudioRef.current;
+		if (!audioEl) return;
+		audioEl.muted = false;
+		audioEl.volume = 1;
+		if (audioEl.srcObject) audioEl.play().catch(() => {});
+	}, []);
 	const attachRemoteAudioMonitor = import_react$1.useCallback((stream) => {
 		audioAnalyserCleanupRef.current?.();
 		audioAnalyserCleanupRef.current = null;
@@ -45361,6 +45447,7 @@ var CallProvider = ({ children }) => {
 		let intervalId = null;
 		try {
 			ctx = new AudioCtx();
+			if (ctx.state === "suspended") ctx.resume().catch(() => {});
 			const source = ctx.createMediaStreamSource(stream);
 			const analyser = ctx.createAnalyser();
 			analyser.fftSize = 256;
@@ -45420,6 +45507,8 @@ var CallProvider = ({ children }) => {
 			remoteStreamRef.current = stream;
 			if (remoteAudioRef.current) {
 				remoteAudioRef.current.srcObject = stream;
+				remoteAudioRef.current.muted = false;
+				remoteAudioRef.current.volume = 1;
 				remoteAudioRef.current.play().catch(() => {});
 			}
 			attachRemoteAudioMonitor(stream);
@@ -45550,6 +45639,8 @@ var CallProvider = ({ children }) => {
 				errorMessage: null,
 				isMuted: false,
 				isSpeakerOn: false,
+				audioRouteType: "default",
+				audioRouteLabel: "Default",
 				speakerNotice: null,
 				durationSec: 0,
 				isDirectVerified: false,
@@ -45605,6 +45696,8 @@ var CallProvider = ({ children }) => {
 				errorMessage: "Please sign in to place audio calls.",
 				isMuted: false,
 				isSpeakerOn: false,
+				audioRouteType: "default",
+				audioRouteLabel: "Default",
 				speakerNotice: null,
 				durationSec: 0,
 				isDirectVerified: false,
@@ -45636,11 +45729,14 @@ var CallProvider = ({ children }) => {
 			errorMessage: null,
 			isMuted: false,
 			isSpeakerOn: false,
+			audioRouteType: "default",
+			audioRouteLabel: "Default",
 			speakerNotice: null,
 			durationSec: 0,
 			isDirectVerified: false,
 			remoteSpeaking: false
 		});
+		primeRemoteAudioElement();
 		try {
 			if (!isWebRtcAudioSupported()) throw new Error("Audio calling is not supported in this browser.");
 			if (!await isAcceptedFriendForCall(myUid, peerUid)) throw new Error("You can only call accepted friends.");
@@ -45658,6 +45754,8 @@ var CallProvider = ({ children }) => {
 					errorMessage: null,
 					isMuted: false,
 					isSpeakerOn: false,
+					audioRouteType: "default",
+					audioRouteLabel: "Default",
 					speakerNotice: null,
 					durationSec: 0,
 					isDirectVerified: false,
@@ -45666,6 +45764,7 @@ var CallProvider = ({ children }) => {
 				scheduleAutoDismiss(2600);
 				return;
 			}
+			await ensureNativeAudioRoutingStarted();
 			const stream = await requestMicrophoneStream();
 			localStreamRef.current = stream;
 			const pc = createConfiguredPeerConnection(tempCallId, "caller");
@@ -45798,6 +45897,8 @@ var CallProvider = ({ children }) => {
 				errorMessage: message,
 				isMuted: false,
 				isSpeakerOn: false,
+				audioRouteType: "default",
+				audioRouteLabel: "Default",
 				speakerNotice: null,
 				durationSec: 0,
 				isDirectVerified: false,
@@ -45806,10 +45907,12 @@ var CallProvider = ({ children }) => {
 		}
 	}, [
 		createConfiguredPeerConnection,
+		ensureNativeAudioRoutingStarted,
 		ensureSubscribed,
 		finishWithTerminal,
 		flushQueuedCandidates,
 		myUid,
+		primeRemoteAudioElement,
 		scheduleAutoDismiss,
 		startHeartbeat,
 		stopRingtone,
@@ -45842,6 +45945,8 @@ var CallProvider = ({ children }) => {
 				scheduleAutoDismiss(1800);
 				return;
 			}
+			primeRemoteAudioElement();
+			await ensureNativeAudioRoutingStarted();
 			const stream = await requestMicrophoneStream();
 			localStreamRef.current = stream;
 			const pc = createConfiguredPeerConnection(callId, "callee");
@@ -45903,9 +46008,11 @@ var CallProvider = ({ children }) => {
 		}
 	}, [
 		createConfiguredPeerConnection,
+		ensureNativeAudioRoutingStarted,
 		finishWithTerminal,
 		flushQueuedCandidates,
 		myUid,
+		primeRemoteAudioElement,
 		scheduleAutoDismiss,
 		startHeartbeat,
 		stopRingtone,
@@ -45973,12 +46080,36 @@ var CallProvider = ({ children }) => {
 		}, 4500);
 	}, []);
 	const toggleSpeaker = import_react$1.useCallback(async () => {
-		const audioEl = remoteAudioRef.current;
-		if (!audioEl || typeof audioEl.setSinkId !== "function") {
-			showSpeakerNotice("Speaker switching isn’t supported in this browser. Use your device’s audio output control instead.");
+		const nextSpeakerOn = !speakerOnRef.current;
+		if (isNativeAndroidAudioRoutingSupported()) {
+			const route = await setNativeSpeakerEnabled(nextSpeakerOn);
+			if (!route || !route.supported) {
+				showSpeakerNotice(route?.error || "Could not control Android audio routing on this device.");
+				return;
+			}
+			applyRouteStateToUi(route);
+			primeRemoteAudioElement();
+			if (route.applied === false) {
+				if (nextSpeakerOn && route.hasSpeaker === false) showSpeakerNotice("No built-in loudspeaker is available on this device.");
+				else if (route.error) showSpeakerNotice(route.error);
+				else showSpeakerNotice(`Could not switch audio output from ${route.routeLabel || "the current device"}.`);
+				return;
+			}
+			if (speakerNoticeTimerRef.current !== null) {
+				window.clearTimeout(speakerNoticeTimerRef.current);
+				speakerNoticeTimerRef.current = null;
+			}
+			setCallState((prev) => prev ? {
+				...prev,
+				speakerNotice: null
+			} : null);
 			return;
 		}
-		const nextSpeakerOn = !speakerOnRef.current;
+		const audioEl = remoteAudioRef.current;
+		if (!audioEl || typeof audioEl.setSinkId !== "function") {
+			showSpeakerNotice("Manual speaker switching is not supported in this browser. Use your device’s audio output control instead.");
+			return;
+		}
 		let devices = [];
 		try {
 			if (navigator.mediaDevices && typeof navigator.mediaDevices.enumerateDevices === "function") devices = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === "audiooutput");
@@ -45988,37 +46119,48 @@ var CallProvider = ({ children }) => {
 		try {
 			if (nextSpeakerOn) {
 				const labeledOutputs = devices.filter((d) => d.label.trim().length > 0);
-				if (labeledOutputs.length === 0) {
-					showSpeakerNotice("Speaker switching isn’t available on this device right now. Use your phone’s speaker control if needed.");
-					return;
-				}
 				const speakerDevice = labeledOutputs.find((d) => /speaker|loudspeaker|built-in/i.test(d.label) && !/earpiece|handset|receiver|headphone|headset|bluetooth|airpod|communications/i.test(d.label)) || labeledOutputs.find((d) => d.deviceId !== "default" && d.deviceId !== "communications" && !/earpiece|handset|receiver|headphone|headset|bluetooth|airpod/i.test(d.label));
-				if (!speakerDevice) {
-					showSpeakerNotice("No separate loudspeaker output was found on this device. Use your device’s audio control instead.");
+				const currentSink = typeof audioEl.sinkId === "string" ? audioEl.sinkId : "";
+				if (!speakerDevice || labeledOutputs.length < 2 || currentSink && speakerDevice.deviceId === currentSink) {
+					showSpeakerNotice("This browser does not expose a separate loudspeaker route. Use your phone’s audio output control instead.");
 					return;
 				}
 				await audioEl.setSinkId(speakerDevice.deviceId);
 				speakerOnRef.current = true;
+				setCallState((prev) => prev ? {
+					...prev,
+					isSpeakerOn: true,
+					audioRouteType: "speaker",
+					audioRouteLabel: "Speaker",
+					speakerNotice: null
+				} : null);
 			} else {
 				const earpieceDevice = devices.find((d) => /earpiece|handset|receiver/i.test(d.label));
 				await audioEl.setSinkId(earpieceDevice?.deviceId || "");
 				speakerOnRef.current = false;
+				setCallState((prev) => prev ? {
+					...prev,
+					isSpeakerOn: false,
+					audioRouteType: earpieceDevice ? "earpiece" : "default",
+					audioRouteLabel: earpieceDevice ? "Earpiece" : "Default",
+					speakerNotice: null
+				} : null);
 			}
 			audioEl.muted = false;
+			audioEl.volume = 1;
 			if (remoteStreamRef.current && audioEl.paused) await audioEl.play().catch(() => {});
 			if (speakerNoticeTimerRef.current !== null) {
 				window.clearTimeout(speakerNoticeTimerRef.current);
 				speakerNoticeTimerRef.current = null;
 			}
-			setCallState((prev) => prev ? {
-				...prev,
-				isSpeakerOn: speakerOnRef.current,
-				speakerNotice: null
-			} : null);
 		} catch {
-			showSpeakerNotice("Could not switch audio output on this device. Use your device’s audio controls instead.");
+			showSpeakerNotice("Could not switch audio output in this browser. Use your device’s audio output control instead.");
 		}
-	}, [showSpeakerNotice]);
+	}, [
+		applyRouteStateToUi,
+		primeRemoteAudioElement,
+		showSpeakerNotice
+	]);
 	const dismissCallOverlay = import_react$1.useCallback(() => {
 		if (autoDismissTimerRef.current !== null) {
 			window.clearTimeout(autoDismissTimerRef.current);
@@ -46260,10 +46402,13 @@ var AudioCallOverlay = () => {
 								children: [callState.isMuted && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-[11px] text-amber-300",
 									children: "Microphone muted"
-								}), callState.isSpeakerOn && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								}), callState.isSpeakerOn ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "text-[11px] text-emerald-300",
 									children: "Speaker On"
-								})]
+								}) : callState.audioRouteType === "bluetooth" || callState.audioRouteType === "wired" ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "text-[11px] text-sky-300",
+									children: callState.audioRouteLabel
+								}) : null]
 							})
 						] }) : isConnecting ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "inline-flex items-center gap-2 text-sm text-neutral-300",
@@ -46357,7 +46502,7 @@ var AudioCallOverlay = () => {
 								children: callState.isSpeakerOn ? /* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "w-6 h-6" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Volume1, { className: "w-6 h-6" })
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
 								className: `text-xs whitespace-nowrap ${callState.isSpeakerOn ? "text-white font-medium" : "text-neutral-400"}`,
-								children: callState.isSpeakerOn ? "Speaker On" : "Speaker Off"
+								children: callState.isSpeakerOn ? "Speaker On" : callState.audioRouteType === "bluetooth" ? "Bluetooth" : callState.audioRouteType === "wired" ? "Headset" : "Speaker Off"
 							})]
 						}),
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {

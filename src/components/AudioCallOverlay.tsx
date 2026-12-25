@@ -130,9 +130,12 @@ export const AudioCallOverlay: React.FC = () => {
                 {callState.isMuted && (
                   <span className="text-[11px] text-amber-300">Microphone muted</span>
                 )}
-                {callState.isSpeakerOn && (
+                {callState.isSpeakerOn ? (
                   <span className="text-[11px] text-emerald-300">Speaker On</span>
-                )}
+                ) : callState.audioRouteType === 'bluetooth' ||
+                  callState.audioRouteType === 'wired' ? (
+                  <span className="text-[11px] text-sky-300">{callState.audioRouteLabel}</span>
+                ) : null}
               </div>
             </>
           ) : isConnecting ? (
@@ -268,7 +271,13 @@ export const AudioCallOverlay: React.FC = () => {
                     callState.isSpeakerOn ? 'text-white font-medium' : 'text-neutral-400'
                   }`}
                 >
-                  {callState.isSpeakerOn ? 'Speaker On' : 'Speaker Off'}
+                  {callState.isSpeakerOn
+                    ? 'Speaker On'
+                    : callState.audioRouteType === 'bluetooth'
+                      ? 'Bluetooth'
+                      : callState.audioRouteType === 'wired'
+                        ? 'Headset'
+                        : 'Speaker Off'}
                 </span>
               </div>
 
