@@ -61,6 +61,7 @@ interface LocalAppContextValue {
     bio?: string;
     location?: string;
     avatarMediaId?: string | null;
+    avatarRemoteUrl?: string;
     coverMediaId?: string | null;
   }) => Promise<LocalProfile>;
   saveSettings: (
@@ -190,7 +191,7 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
           email: authUser.email || '',
           bio: profile.bio || '',
           location: profile.location || '',
-          photoURL: authUser.photoURL || profile.avatarRemoteUrl || '',
+          photoURL: profile.avatarRemoteUrl || undefined,
         });
       })
       .catch(() => {
@@ -482,6 +483,7 @@ export const LocalAppProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       bio?: string;
       location?: string;
       avatarMediaId?: string | null;
+      avatarRemoteUrl?: string;
       coverMediaId?: string | null;
     }) => {
       const updated = await updateSelfProfile(updates);

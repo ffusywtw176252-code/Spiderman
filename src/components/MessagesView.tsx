@@ -16,6 +16,7 @@ import {
   MessageCircle,
   Mic,
   MoreVertical,
+  Phone,
   Plus,
   RotateCw,
   Send,
@@ -33,6 +34,7 @@ import { GroupCreateModal } from './GroupCreateModal.tsx';
 import { MessageContextMenu } from './MessageContextMenu.tsx';
 import { VoiceAudioPlayer } from './VoiceAudioPlayer.tsx';
 import { useLocalApp } from '../contexts/LocalAppContext.tsx';
+import { useCall } from '../contexts/CallContext.tsx';
 import { subscribeUpdates } from '../lib/backgroundSync.ts';
 import {
   sendGroupMessage,
@@ -163,6 +165,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
   onOpenProfile,
 }) => {
   const { authUser } = useLocalApp();
+  const { startAudioCall, isBusy: isCallBusy } = useCall();
   const useRealtime = Boolean(authUser && isRealtimeDbConfigured());
   const selfSenderId = useRealtime && authUser ? authUser.uid : currentProfile.id;
 
@@ -1280,6 +1283,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   }`}
                 >
                   <Avatar
+                    userId={fr.friendUid}
                     remoteUrl={user?.photoURL || null}
                     name={name}
                     size="md"
@@ -1395,6 +1399,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
             onEnsureUsersLoaded={(uids) => void ensureRtUsersLoaded(uids)}
             onBack={() => setActiveGroupId(null)}
             onOpenForward={(payload) => setForwardPayload(payload)}
+            onOpenProfile={onOpenProfile}
           />
         ) : !activeConvId || !liveActivePeer ? (
           <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-2">
@@ -1424,12 +1429,11 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
 
               <button
                 type="button"
-                onClick={() => {
-                  if (!liveActivePeer.isRealtime) onOpenProfile?.(liveActivePeer.id);
-                }}
-                className="flex items-center gap-2.5 min-w-0 flex-1 text-left"
+                onClick={() => onOpenProfile?.(liveActivePeer.id)}
+                className="flex items-center gap-2.5 min-w-0 flex-1 text-left group"
               >
                 <Avatar
+                  userId={liveActivePeer.isRealtime ? liveActivePeer.id : undefined}
                   mediaId={liveActivePeer.avatarMediaId}
                   remoteUrl={liveActivePeer.remoteUrl}
                   name={liveActivePeer.displayName}
@@ -1437,7 +1441,7 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   className="shrink-0"
                 />
                 <div className="min-w-0 flex-1">
-                  <div className="text-sm font-semibold text-white truncate">
+                  <div className="text-sm font-semibold text-white truncate group-hover:underline">
                     {liveActivePeer.displayName}
                   </div>
                   <div className="text-[11px] text-neutral-500 truncate">
@@ -1445,6 +1449,27 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                   </div>
                 </div>
               </button>
+
+              {useRealtime &&
+                liveActivePeer.isRealtime &&
+                rtFriends.some((f) => f.friendUid === liveActivePeer.id) && (
+                  <button
+                    type="button"
+                    disabled={isCallBusy}
+                    onClick={() =>
+                      void startAudioCall(
+                        liveActivePeer.id,
+                        liveActivePeer.displayName,
+                        liveActivePeer.username,
+                      )
+                    }
+                    aria-label={`Audio call ${liveActivePeer.displayName}`}
+                    title="Direct P2P Audio Call"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl border border-neutral-800 bg-neutral-950 text-neutral-200 hover:text-white hover:bg-neutral-900 hover:border-neutral-700 disabled:opacity-40 transition-colors shrink-0"
+                  >
+                    <Phone className="w-4 h-4" />
+                  </button>
+                )}
             </div>
 
             {/* Messages Feed */}
@@ -1476,6 +1501,23 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                         isMine ? 'justify-end' : 'justify-start'
                       }`}
                     >
+                      {!isMine && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenProfile?.(liveActivePeer.id)}
+                          aria-label={`View ${liveActivePeer.displayName}'s profile`}
+                          className="shrink-0 rounded-full mb-0.5 focus:outline-none focus:ring-1 focus:ring-neutral-600"
+                        >
+                          <Avatar
+                            userId={liveActivePeer.isRealtime ? liveActivePeer.id : undefined}
+                            mediaId={liveActivePeer.avatarMediaId}
+                            remoteUrl={liveActivePeer.remoteUrl}
+                            name={liveActivePeer.displayName}
+                            size="xs"
+                          />
+                        </button>
+                      )}
+
                       {isMine && (
                         <button
                           type="button"
@@ -1620,6 +1662,23 @@ export const MessagesView: React.FC<MessagesViewProps> = ({
                           className="opacity-60 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 p-1.5 text-neutral-600 hover:text-white transition-opacity shrink-0"
                         >
                           <MoreVertical className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+
+                      {isMine && (
+                        <button
+                          type="button"
+                          onClick={() => onOpenProfile?.(authUser?.uid || currentProfile.id)}
+                          aria-label="View your profile"
+                          className="shrink-0 rounded-full mb-0.5 focus:outline-none focus:ring-1 focus:ring-neutral-600"
+                        >
+                          <Avatar
+                            userId={authUser?.uid}
+                            mediaId={currentProfile.avatarMediaId}
+                            remoteUrl={currentProfile.avatarRemoteUrl}
+                            name={currentProfile.displayName}
+                            size="xs"
+                          />
                         </button>
                       )}
                     </div>

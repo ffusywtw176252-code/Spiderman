@@ -553,3 +553,71 @@ export interface GroupMessageRecord {
   deletedBy?: string | null;
   createdAt: number;
 }
+
+export type CallStatus =
+  | 'calling'
+  | 'ringing'
+  | 'accepted'
+  | 'connecting'
+  | 'connected'
+  | 'rejected'
+  | 'busy'
+  | 'missed'
+  | 'ended'
+  | 'failed';
+
+export interface CallSdpPayload {
+  type: 'offer' | 'answer';
+  sdp: string;
+}
+
+export interface CallIceCandidatePayload {
+  candidate: string;
+  sdpMid?: string | null;
+  sdpMLineIndex?: number | null;
+}
+
+export interface CallSessionRecord {
+  id: string;
+  callerUid: string;
+  calleeUid: string;
+  status: CallStatus;
+  createdAt: number;
+  updatedAt: number;
+  endedAt?: number;
+  endedBy?: string;
+  endReason?: string;
+  offer?: CallSdpPayload;
+  answer?: CallSdpPayload;
+  callerCandidates?: Record<string, CallIceCandidatePayload>;
+  calleeCandidates?: Record<string, CallIceCandidatePayload>;
+}
+
+export interface IncomingCallRecord {
+  callId: string;
+  callerUid: string;
+  calleeUid: string;
+  status: 'ringing' | 'busy' | 'missed' | 'rejected' | 'ended';
+  createdAt: number;
+}
+
+export interface ActiveCallMarker {
+  callId: string;
+  peerUid: string;
+  updatedAt: number;
+}
+
+export interface UserMusicTrack {
+  id: string;
+  ownerUid: string;
+  title: string;
+  artist?: string;
+  downloadUrl: string;
+  storagePath: string;
+  mimeType: string;
+  size: number;
+  durationSec?: number;
+  createdAt: number;
+  updatedAt: number;
+}
+

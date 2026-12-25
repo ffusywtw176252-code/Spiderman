@@ -11674,7 +11674,7 @@ var import_jsx_runtime = (/* @__PURE__ */ __commonJSMin(((exports, module) => {
 	module.exports = require_react_jsx_runtime_production();
 })))();
 var APP_VERSION = "1.1.0";
-var APP_BUILD_ID = "1.1.0-20261223151421";
+var APP_BUILD_ID = "1.1.0-20261225113232";
 var PWAContext = import_react$1.createContext(null);
 function detectStandalone() {
 	if (typeof window === "undefined") return false;
@@ -12819,6 +12819,38 @@ var MessageSquare = createLucideIcon("message-square", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var MicOff = createLucideIcon("mic-off", [
+	["path", {
+		d: "M12 19v3",
+		key: "npa21l"
+	}],
+	["path", {
+		d: "M15 9.34V5a3 3 0 0 0-5.68-1.33",
+		key: "1gzdoj"
+	}],
+	["path", {
+		d: "M16.95 16.95A7 7 0 0 1 5 12v-2",
+		key: "cqa7eg"
+	}],
+	["path", {
+		d: "M18.89 13.23A7 7 0 0 0 19 12v-2",
+		key: "16hl24"
+	}],
+	["path", {
+		d: "m2 2 20 20",
+		key: "1ooewy"
+	}],
+	["path", {
+		d: "M9 9v3a3 3 0 0 0 5.12 2.12",
+		key: "r2i35w"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Mic = createLucideIcon("mic", [
 	["path", {
 		d: "M12 19v3",
@@ -12919,12 +12951,55 @@ var Pause = createLucideIcon("pause", [["rect", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var PenLine = createLucideIcon("pen-line", [["path", {
+	d: "M13 21h8",
+	key: "1jsn5i"
+}], ["path", {
+	d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
+	key: "1a8usu"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var Pencil = createLucideIcon("pencil", [["path", {
 	d: "M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z",
 	key: "1a8usu"
 }], ["path", {
 	d: "m15 5 4 4",
 	key: "1mk7zo"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var PhoneOff = createLucideIcon("phone-off", [
+	["path", {
+		d: "M10.1 13.9a14 14 0 0 0 3.732 2.668 1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2 18 18 0 0 1-12.728-5.272",
+		key: "1wngk7"
+	}],
+	["path", {
+		d: "M22 2 2 22",
+		key: "y4kqgn"
+	}],
+	["path", {
+		d: "M4.76 13.582A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 .244.473",
+		key: "10hv5p"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Phone = createLucideIcon("phone", [["path", {
+	d: "M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384",
+	key: "9njp5v"
 }]]);
 /**
 * @license lucide-react v0.546.0 - ISC
@@ -24675,6 +24750,15 @@ function formatPostDate(timestampMs) {
 		year: date.getFullYear() !== (/* @__PURE__ */ new Date()).getFullYear() ? "numeric" : void 0
 	});
 }
+function formatBytes(bytes) {
+	if (!Number.isFinite(bytes) || bytes <= 0) return "0 B";
+	if (bytes < 1024) return `${bytes} B`;
+	const kb = bytes / 1024;
+	if (kb < 1024) return `${kb.toFixed(1)} KB`;
+	const mb = kb / 1024;
+	if (mb < 1024) return `${mb.toFixed(2)} MB`;
+	return `${(mb / 1024).toFixed(2)} GB`;
+}
 function formatClockTime(timestampMs) {
 	const date = new Date(timestampMs);
 	if (Number.isNaN(date.getTime())) return "";
@@ -30576,7 +30660,8 @@ var LocalAppProvider = ({ children }) => {
 				username: profile.username || authUser.email.split("@")[0] || "member",
 				email: authUser.email || "",
 				bio: profile.bio || "",
-				photoURL: authUser.photoURL || profile.avatarRemoteUrl || ""
+				location: profile.location || "",
+				photoURL: profile.avatarRemoteUrl || void 0
 			});
 		}).catch(() => {});
 		return () => {
@@ -30587,23 +30672,28 @@ var LocalAppProvider = ({ children }) => {
 		profile?.displayName,
 		profile?.username,
 		profile?.bio,
+		profile?.location,
 		profile?.avatarRemoteUrl
 	]);
 	import_react$1.useEffect(() => {
 		if (!authUser?.uid || !dbReady) return;
 		let cancelled = false;
 		__vitePreload(async () => {
-			const { isRealtimeDbConfigured, fetchRealtimeUserPostPrivacy } = await Promise.resolve().then(() => realtimeDb_exports);
+			const { isRealtimeDbConfigured, fetchRealtimeUserPrivacySettings } = await Promise.resolve().then(() => realtimeDb_exports);
 			return {
 				isRealtimeDbConfigured,
-				fetchRealtimeUserPostPrivacy
+				fetchRealtimeUserPrivacySettings
 			};
-		}, void 0, import.meta.url).then(async ({ isRealtimeDbConfigured, fetchRealtimeUserPostPrivacy }) => {
+		}, void 0, import.meta.url).then(async ({ isRealtimeDbConfigured, fetchRealtimeUserPrivacySettings }) => {
 			if (cancelled || !isRealtimeDbConfigured()) return;
-			const remotePrivacy = await fetchRealtimeUserPostPrivacy(authUser.uid);
-			if (cancelled || !remotePrivacy) return;
-			if (settings?.postPrivacy === remotePrivacy) return;
-			const updated = await updateSettings({ postPrivacy: remotePrivacy });
+			const remote = await fetchRealtimeUserPrivacySettings(authUser.uid);
+			if (cancelled) return;
+			const patch = {};
+			if (remote.postPrivacy && settings?.postPrivacy !== remote.postPrivacy) patch.postPrivacy = remote.postPrivacy;
+			if (remote.profileVisibility && settings?.profileVisibility !== remote.profileVisibility) patch.profileVisibility = remote.profileVisibility;
+			if (typeof remote.allowFriendRequests === "boolean" && settings?.allowFriendRequests !== remote.allowFriendRequests) patch.allowFriendRequests = remote.allowFriendRequests;
+			if (Object.keys(patch).length === 0) return;
+			const updated = await updateSettings(patch);
 			if (!cancelled) setSettings(updated);
 		}).catch(() => {});
 		return () => {
@@ -36326,6 +36416,36 @@ function sparseSnapshotTreeRemember(sparseSnapshotTree, path, data) {
 	}
 }
 /**
+* Purge the data at path from the cache.
+*
+* @param path - Path to look up snapshot for.
+* @returns True if this node should now be removed.
+*/
+function sparseSnapshotTreeForget(sparseSnapshotTree, path) {
+	if (pathIsEmpty(path)) {
+		sparseSnapshotTree.value = null;
+		sparseSnapshotTree.children.clear();
+		return true;
+	} else if (sparseSnapshotTree.value !== null) {
+		if (sparseSnapshotTree.value.isLeafNode()) return false;
+		else {
+			const value = sparseSnapshotTree.value;
+			sparseSnapshotTree.value = null;
+			value.forEachChild(PRIORITY_INDEX, (key, tree) => {
+				sparseSnapshotTreeRemember(sparseSnapshotTree, new Path(key), tree);
+			});
+			return sparseSnapshotTreeForget(sparseSnapshotTree, path);
+		}
+	} else if (sparseSnapshotTree.children.size > 0) {
+		const childKey = pathGetFront(path);
+		path = pathPopFront(path);
+		if (sparseSnapshotTree.children.has(childKey)) {
+			if (sparseSnapshotTreeForget(sparseSnapshotTree.children.get(childKey), path)) sparseSnapshotTree.children.delete(childKey);
+		}
+		return sparseSnapshotTree.children.size === 0;
+	} else return true;
+}
+/**
 * Recursively iterates through all of the stored tree and calls the
 * callback on each one.
 *
@@ -39052,6 +39172,10 @@ var validateFirebaseMergeDataArg = function(fnName, data, path, optional) {
 	});
 	validateFirebaseMergePaths(errorPrefix$1, mergePaths);
 };
+var validatePriority = function(fnName, priority, optional) {
+	if (isInvalidJSONNumber(priority)) throw new Error(errorPrefix(fnName, "priority") + "is " + priority.toString() + ", but must be a valid Firebase priority (a string, finite number, server value, or null).");
+	if (!isValidPriority(priority)) throw new Error(errorPrefix(fnName, "priority") + "must be a valid Firebase priority (a string, finite number, server value, or null).");
+};
 var validateKey = function(fnName, argumentName, key, optional) {
 	if (key === void 0) return;
 	if (!isValidKey(key)) throw new Error(errorPrefix(fnName, argumentName) + "was an invalid key = \"" + key + "\".  Firebase keys must be non-empty strings and can't contain \".\", \"#\", \"$\", \"/\", \"[\", or \"]\").");
@@ -39477,6 +39601,40 @@ function repoRunOnDisconnectEvents(repo) {
 	});
 	repo.onDisconnect_ = newSparseSnapshotTree();
 	eventQueueRaiseEventsForChangedPath(repo.eventQueue_, newEmptyPath(), events);
+}
+function repoOnDisconnectCancel(repo, path, onComplete) {
+	repo.server_.onDisconnectCancel(path.toString(), (status, errorReason) => {
+		if (status === "ok") sparseSnapshotTreeForget(repo.onDisconnect_, path);
+		repoCallOnCompleteCallback(repo, onComplete, status, errorReason);
+	});
+}
+function repoOnDisconnectSet(repo, path, value, onComplete) {
+	const newNode = nodeFromJSON(value);
+	repo.server_.onDisconnectPut(path.toString(), newNode.val(true), (status, errorReason) => {
+		if (status === "ok") sparseSnapshotTreeRemember(repo.onDisconnect_, path, newNode);
+		repoCallOnCompleteCallback(repo, onComplete, status, errorReason);
+	});
+}
+function repoOnDisconnectSetWithPriority(repo, path, value, priority, onComplete) {
+	const newNode = nodeFromJSON(value, priority);
+	repo.server_.onDisconnectPut(path.toString(), newNode.val(true), (status, errorReason) => {
+		if (status === "ok") sparseSnapshotTreeRemember(repo.onDisconnect_, path, newNode);
+		repoCallOnCompleteCallback(repo, onComplete, status, errorReason);
+	});
+}
+function repoOnDisconnectUpdate(repo, path, childrenToMerge, onComplete) {
+	if (isEmpty(childrenToMerge)) {
+		log("onDisconnect().update() called with empty data.  Don't do anything.");
+		repoCallOnCompleteCallback(repo, onComplete, "ok", void 0);
+		return;
+	}
+	repo.server_.onDisconnectMerge(path.toString(), childrenToMerge, (status, errorReason) => {
+		if (status === "ok") each(childrenToMerge, (childName, childNode) => {
+			const newChildNode = nodeFromJSON(childNode);
+			sparseSnapshotTreeRemember(repo.onDisconnect_, pathChild(path, childName), newChildNode);
+		});
+		repoCallOnCompleteCallback(repo, onComplete, status, errorReason);
+	});
 }
 function repoAddEventCallbackForQuery(repo, query, eventRegistration) {
 	let events;
@@ -39957,6 +40115,45 @@ var parseDatabaseURL = function(dataURL) {
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
+var PUSH_CHARS = "-0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
+/**
+* Fancy ID generator that creates 20-character string identifiers with the
+* following properties:
+*
+* 1. They're based on timestamp so that they sort *after* any existing ids.
+* 2. They contain 72-bits of random data after the timestamp so that IDs won't
+*    collide with other clients' IDs.
+* 3. They sort *lexicographically* (so the timestamp is converted to characters
+*    that will sort properly).
+* 4. They're monotonically increasing. Even if you generate more than one in
+*    the same timestamp, the latter ones will sort after the former ones. We do
+*    this by using the previous random bits but "incrementing" them by 1 (only
+*    in the case of a timestamp collision).
+*/
+var nextPushId = (function() {
+	let lastPushTime = 0;
+	const lastRandChars = [];
+	return function(now) {
+		const duplicateTime = now === lastPushTime;
+		lastPushTime = now;
+		let i;
+		const timeStampChars = new Array(8);
+		for (i = 7; i >= 0; i--) {
+			timeStampChars[i] = PUSH_CHARS.charAt(now % 64);
+			now = Math.floor(now / 64);
+		}
+		assert(now === 0, "Cannot push at time == 0");
+		let id = timeStampChars.join("");
+		if (!duplicateTime) for (i = 0; i < 12; i++) lastRandChars[i] = Math.floor(Math.random() * 64);
+		else {
+			for (i = 11; i >= 0 && lastRandChars[i] === 63; i--) lastRandChars[i] = 0;
+			lastRandChars[i]++;
+		}
+		for (i = 0; i < 12; i++) id += PUSH_CHARS.charAt(lastRandChars[i]);
+		assert(id.length === 20, "nextPushId: Length should be 20.");
+		return id;
+	};
+})();
 /**
 * @license
 * Copyright 2017 Google LLC
@@ -40080,6 +40277,127 @@ var CallbackContext = class {
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
+/**
+* The `onDisconnect` class allows you to write or clear data when your client
+* disconnects from the Database server. These updates occur whether your
+* client disconnects cleanly or not, so you can rely on them to clean up data
+* even if a connection is dropped or a client crashes.
+*
+* The `onDisconnect` class is most commonly used to manage presence in
+* applications where it is useful to detect how many clients are connected and
+* when other clients disconnect. See
+* {@link https://firebase.google.com/docs/database/web/offline-capabilities | Enabling Offline Capabilities in JavaScript}
+* for more information.
+*
+* To avoid problems when a connection is dropped before the requests can be
+* transferred to the Database server, these functions should be called before
+* writing any data.
+*
+* Note that `onDisconnect` operations are only triggered once. If you want an
+* operation to occur each time a disconnect occurs, you'll need to re-establish
+* the `onDisconnect` operations each time you reconnect.
+*/
+var OnDisconnect = class {
+	/** @hideconstructor */
+	constructor(_repo, _path) {
+		this._repo = _repo;
+		this._path = _path;
+	}
+	/**
+	* Cancels all previously queued `onDisconnect()` set or update events for this
+	* location and all children.
+	*
+	* If a write has been queued for this location via a `set()` or `update()` at a
+	* parent location, the write at this location will be canceled, though writes
+	* to sibling locations will still occur.
+	*
+	* @returns Resolves when synchronization to the server is complete.
+	*/
+	cancel() {
+		const deferred = new Deferred();
+		repoOnDisconnectCancel(this._repo, this._path, deferred.wrapCallback(() => {}));
+		return deferred.promise;
+	}
+	/**
+	* Ensures the data at this location is deleted when the client is disconnected
+	* (due to closing the browser, navigating to a new page, or network issues).
+	*
+	* @returns Resolves when synchronization to the server is complete.
+	*/
+	remove() {
+		validateWritablePath("OnDisconnect.remove", this._path);
+		const deferred = new Deferred();
+		repoOnDisconnectSet(this._repo, this._path, null, deferred.wrapCallback(() => {}));
+		return deferred.promise;
+	}
+	/**
+	* Ensures the data at this location is set to the specified value when the
+	* client is disconnected (due to closing the browser, navigating to a new page,
+	* or network issues).
+	*
+	* `set()` is especially useful for implementing "presence" systems, where a
+	* value should be changed or cleared when a user disconnects so that they
+	* appear "offline" to other users. See
+	* {@link https://firebase.google.com/docs/database/web/offline-capabilities | Enabling Offline Capabilities in JavaScript}
+	* for more information.
+	*
+	* Note that `onDisconnect` operations are only triggered once. If you want an
+	* operation to occur each time a disconnect occurs, you'll need to re-establish
+	* the `onDisconnect` operations each time.
+	*
+	* @param value - The value to be written to this location on disconnect (can
+	* be an object, array, string, number, boolean, or null).
+	* @returns Resolves when synchronization to the Database is complete.
+	*/
+	set(value) {
+		validateWritablePath("OnDisconnect.set", this._path);
+		validateFirebaseDataArg("OnDisconnect.set", value, this._path, false);
+		const deferred = new Deferred();
+		repoOnDisconnectSet(this._repo, this._path, value, deferred.wrapCallback(() => {}));
+		return deferred.promise;
+	}
+	/**
+	* Ensures the data at this location is set to the specified value and priority
+	* when the client is disconnected (due to closing the browser, navigating to a
+	* new page, or network issues).
+	*
+	* @param value - The value to be written to this location on disconnect (can
+	* be an object, array, string, number, boolean, or null).
+	* @param priority - The priority to be written (string, number, or null).
+	* @returns Resolves when synchronization to the Database is complete.
+	*/
+	setWithPriority(value, priority) {
+		validateWritablePath("OnDisconnect.setWithPriority", this._path);
+		validateFirebaseDataArg("OnDisconnect.setWithPriority", value, this._path, false);
+		validatePriority("OnDisconnect.setWithPriority", priority);
+		const deferred = new Deferred();
+		repoOnDisconnectSetWithPriority(this._repo, this._path, value, priority, deferred.wrapCallback(() => {}));
+		return deferred.promise;
+	}
+	/**
+	* Writes multiple values at this location when the client is disconnected (due
+	* to closing the browser, navigating to a new page, or network issues).
+	*
+	* The `values` argument contains multiple property-value pairs that will be
+	* written to the Database together. Each child property can either be a simple
+	* property (for example, "name") or a relative path (for example, "name/first")
+	* from the current location to the data to update.
+	*
+	* As opposed to the `set()` method, `update()` can be use to selectively update
+	* only the referenced properties at the current location (instead of replacing
+	* all the child properties at the current location).
+	*
+	* @param values - Object containing multiple values.
+	* @returns Resolves when synchronization to the Database is complete.
+	*/
+	update(values) {
+		validateWritablePath("OnDisconnect.update", this._path);
+		validateFirebaseMergeDataArg("OnDisconnect.update", values, this._path);
+		const deferred = new Deferred();
+		repoOnDisconnectUpdate(this._repo, this._path, values, deferred.wrapCallback(() => {}));
+		return deferred.promise;
+	}
+};
 /**
 * @license
 * Copyright 2020 Google LLC
@@ -40395,6 +40713,54 @@ function child$1(parent, path) {
 	return new ReferenceImpl(parent._repo, pathChild(parent._path, path));
 }
 /**
+* Returns an `OnDisconnect` object - see
+* {@link https://firebase.google.com/docs/database/web/offline-capabilities | Enabling Offline Capabilities in JavaScript}
+* for more information on how to use it.
+*
+* @param ref - The reference to add OnDisconnect triggers for.
+*/
+function onDisconnect(ref) {
+	ref = getModularInstance(ref);
+	return new OnDisconnect(ref._repo, ref._path);
+}
+/**
+* Generates a new child location using a unique key and returns its
+* `Reference`.
+*
+* This is the most common pattern for adding data to a collection of items.
+*
+* If you provide a value to `push()`, the value is written to the
+* generated location. If you don't pass a value, nothing is written to the
+* database and the child remains empty (but you can use the `Reference`
+* elsewhere).
+*
+* The unique keys generated by `push()` are ordered by the current time, so the
+* resulting list of items is chronologically sorted. The keys are also
+* designed to be unguessable (they contain 72 random bits of entropy).
+*
+* See {@link https://firebase.google.com/docs/database/web/lists-of-data#append_to_a_list_of_data | Append to a list of data}.
+* See {@link https://firebase.googleblog.com/2015/02/the-2120-ways-to-ensure-unique_68.html | The 2^120 Ways to Ensure Unique Identifiers}.
+*
+* @param parent - The parent location.
+* @param value - Optional value to be written at the generated location.
+* @returns Combined `Promise` and `Reference`; resolves when write is complete,
+* but can be used immediately as the `Reference` to the child location.
+*/
+function push(parent, value) {
+	parent = getModularInstance(parent);
+	validateWritablePath("push", parent._path);
+	validateFirebaseDataArg("push", value, parent._path, true);
+	const name = nextPushId(repoServerTime(parent._repo));
+	const thenablePushRef = child$1(parent, name);
+	const pushRef = child$1(parent, name);
+	let promise;
+	if (value != null) promise = set(pushRef, value).then(() => pushRef);
+	else promise = Promise.resolve(pushRef);
+	thenablePushRef.then = promise.then.bind(promise);
+	thenablePushRef.catch = promise.then.bind(promise, void 0);
+	return thenablePushRef;
+}
+/**
 * Removes the data at this Database location.
 *
 * Any data at child locations will also be deleted.
@@ -40595,6 +40961,9 @@ function addEventListener(query, eventType, callback, cancelCallbackOrListenOpti
 }
 function onValue(query, callback, cancelCallbackOrListenOptions, options) {
 	return addEventListener(query, "value", callback, cancelCallbackOrListenOptions, options);
+}
+function onChildAdded(query, callback, cancelCallbackOrListenOptions, options) {
+	return addEventListener(query, "child_added", callback, cancelCallbackOrListenOptions, options);
 }
 /**
 * A `QueryConstraint` is used to narrow the set of documents returned by a
@@ -41259,7 +41628,7 @@ async function compressPhotoForRelay(file) {
 	return bestBlob;
 }
 // src/lib/platformDb.ts
-function getRtdb$2() {
+function getRtdb$3() {
 	return getSharedRtdb();
 }
 async function fetchServerSuperAdminStatus() {
@@ -41294,7 +41663,7 @@ async function fetchServerSuperAdminStatus() {
 	}
 }
 async function claimSuperAdminRoleRecord(uid, email) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || email.trim().toLowerCase() !== "asajim343@gmail.com") return;
 	try {
 		const now = Date.now();
@@ -41311,7 +41680,7 @@ async function claimSuperAdminRoleRecord(uid, email) {
 	} catch {}
 }
 function startRealtimePresence(uid) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) return () => {};
 	const pRef = ref$2(db, `presence/${uid}`);
 	const beat = () => {
@@ -41336,7 +41705,7 @@ function startRealtimePresence(uid) {
 	};
 }
 function subscribeAllPresence(onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onUpdate({});
 		return () => {};
@@ -41346,7 +41715,7 @@ function subscribeAllPresence(onUpdate) {
 	}, () => onUpdate({}));
 }
 function subscribeAllPlatformBadges(onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onUpdate({});
 		return () => {};
@@ -41356,7 +41725,7 @@ function subscribeAllPlatformBadges(onUpdate) {
 	}, () => onUpdate({}));
 }
 function subscribeOwnSuspension(uid, onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) {
 		onUpdate(null);
 		return () => {};
@@ -41366,7 +41735,7 @@ function subscribeOwnSuspension(uid, onUpdate) {
 	}, () => onUpdate(null));
 }
 async function updateUserProfileTheme(uid, theme) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) return;
 	await update(ref$2(db, `users/${uid}`), {
 		profileTheme: theme,
@@ -41400,7 +41769,7 @@ function normalizePlatformConfig(raw) {
 	};
 }
 function subscribePlatformConfig(onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onUpdate(DEFAULT_PLATFORM_CONFIG);
 		return () => {};
@@ -41410,7 +41779,7 @@ function subscribePlatformConfig(onUpdate) {
 	}, () => onUpdate(DEFAULT_PLATFORM_CONFIG));
 }
 async function savePlatformConfig(config) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Firebase Realtime Database is not configured.");
 	const now = Date.now();
 	const payload = {
@@ -41433,7 +41802,7 @@ async function savePlatformConfig(config) {
 	await logAdminAction("config_updated", "Updated platform pricing, benefits, verification, or announcement.");
 }
 async function logAdminAction(action, details, target) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) return;
 	try {
 		const id = generateId("log");
@@ -41450,7 +41819,7 @@ async function logAdminAction(action, details, target) {
 	} catch {}
 }
 function subscribeAdminLogs(onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onUpdate([]);
 		return () => {};
@@ -41463,7 +41832,7 @@ function subscribeAdminLogs(onUpdate) {
 	}, () => onUpdate([]));
 }
 async function sendUserNotification(params) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !params.uid) return;
 	const id = generateId("notif");
 	const record = {
@@ -41477,7 +41846,7 @@ async function sendUserNotification(params) {
 	await set(ref$2(db, `notifications/${params.uid}/${id}`), record);
 }
 function subscribeOwnNotifications(uid, onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) {
 		onUpdate([]);
 		return () => {};
@@ -41490,12 +41859,12 @@ function subscribeOwnNotifications(uid, onUpdate) {
 	}, () => onUpdate([]));
 }
 async function markNotificationRead(uid, notifId) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid || !notifId) return;
 	await update(ref$2(db, `notifications/${uid}/${notifId}`), { read: true });
 }
 async function uploadImageChunks(basePath, file) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Firebase Realtime Database is not configured.");
 	const encoded = await blobToBase64Chunks(await compressPhotoForRelay(file));
 	for (let i = 0; i < encoded.chunks.length; i += 1) await update(ref$2(db, `${basePath}/chunks`), { [String(i)]: encoded.chunks[i] });
@@ -41507,7 +41876,7 @@ async function uploadImageChunks(basePath, file) {
 	return encoded.mimeType;
 }
 async function downloadChunkedImageBlob(basePath) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) return null;
 	try {
 		const snap = await get(ref$2(db, basePath));
@@ -41527,7 +41896,7 @@ async function downloadChunkedImageBlob(basePath) {
 	}
 }
 function subscribeBannerAds(onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onUpdate([]);
 		return () => {};
@@ -41540,7 +41909,7 @@ function subscribeBannerAds(onUpdate) {
 	}, () => onUpdate([]));
 }
 function subscribeBannerAdMetrics(onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onUpdate({});
 		return () => {};
@@ -41550,7 +41919,7 @@ function subscribeBannerAdMetrics(onUpdate) {
 	}, () => onUpdate({}));
 }
 async function saveBannerAd(params) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Firebase Realtime Database is not configured.");
 	const now = Date.now();
 	const id = params.id || generateId("ad");
@@ -41582,7 +41951,7 @@ async function saveBannerAd(params) {
 	return record;
 }
 async function toggleBannerAdActive(ad, active) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Firebase Realtime Database is not configured.");
 	await update(ref$2(db, `bannerAds/${ad.id}`), {
 		active,
@@ -41594,7 +41963,7 @@ async function toggleBannerAdActive(ad, active) {
 	});
 }
 async function deleteBannerAd(ad) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Firebase Realtime Database is not configured.");
 	await update(ref$2(db), {
 		[`bannerAds/${ad.id}`]: null,
@@ -41606,21 +41975,21 @@ async function deleteBannerAd(ad) {
 	});
 }
 async function recordAdImpression(adId) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !adId) return;
 	try {
 		await runTransaction(ref$2(db, `bannerAdMetrics/${adId}/impressions`), (curr) => typeof curr === "number" && Number.isFinite(curr) ? curr + 1 : 1);
 	} catch {}
 }
 async function recordAdClick(adId) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !adId) return;
 	try {
 		await runTransaction(ref$2(db, `bannerAdMetrics/${adId}/clicks`), (curr) => typeof curr === "number" && Number.isFinite(curr) ? curr + 1 : 1);
 	} catch {}
 }
 async function submitPremiumApplication(params) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Firebase Realtime Database is not configured.");
 	const id = generateId("prem");
 	const now = Date.now();
@@ -41649,7 +42018,7 @@ async function submitPremiumApplication(params) {
 	return record;
 }
 function subscribeOwnPremiumApplications(uid, onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) {
 		onUpdate([]);
 		return () => {};
@@ -41662,7 +42031,7 @@ function subscribeOwnPremiumApplications(uid, onUpdate) {
 	}, () => onUpdate([]));
 }
 function subscribeAllPremiumApplications(onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onUpdate([]);
 		return () => {};
@@ -41675,7 +42044,7 @@ function subscribeAllPremiumApplications(onUpdate) {
 	}, () => onUpdate([]));
 }
 async function approvePremiumApplication(app, expiresAtOverride) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Firebase Realtime Database is not configured.");
 	const now = Date.now();
 	const expiresAt = expiresAtOverride && expiresAtOverride > now ? expiresAtOverride : now + app.durationDays * 24 * 60 * 60 * 1e3;
@@ -41710,7 +42079,7 @@ async function approvePremiumApplication(app, expiresAtOverride) {
 	});
 }
 async function rejectPremiumApplication(app, reason) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Firebase Realtime Database is not configured.");
 	const now = Date.now();
 	const cleanReason = reason.trim().slice(0, 400) || "Payment reference could not be verified.";
@@ -41732,7 +42101,7 @@ async function rejectPremiumApplication(app, reason) {
 	});
 }
 async function revokeUserMembership(uid, username) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Firebase Realtime Database is not configured.");
 	const now = Date.now();
 	await update(ref$2(db), {
@@ -41756,7 +42125,7 @@ async function revokeUserMembership(uid, username) {
 	});
 }
 async function updateUserMembershipExpiry(uid, username, expiresAt) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Firebase Realtime Database is not configured.");
 	const now = Date.now();
 	const isActive = expiresAt > now;
@@ -41775,7 +42144,7 @@ async function updateUserMembershipExpiry(uid, username, expiresAt) {
 	});
 }
 function subscribeAllMemberships(onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onUpdate({});
 		return () => {};
@@ -41785,7 +42154,7 @@ function subscribeAllMemberships(onUpdate) {
 	}, () => onUpdate({}));
 }
 function subscribeOwnMembership(uid, onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) {
 		onUpdate(null);
 		return () => {};
@@ -41795,7 +42164,7 @@ function subscribeOwnMembership(uid, onUpdate) {
 	}, () => onUpdate(null));
 }
 async function submitVerificationApplication(params) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Firebase Realtime Database is not configured.");
 	const id = generateId("ver");
 	const now = Date.now();
@@ -41821,7 +42190,7 @@ async function submitVerificationApplication(params) {
 	return record;
 }
 function subscribeOwnVerificationApplications(uid, onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db || !uid) {
 		onUpdate([]);
 		return () => {};
@@ -41834,7 +42203,7 @@ function subscribeOwnVerificationApplications(uid, onUpdate) {
 	}, () => onUpdate([]));
 }
 function subscribeAllVerificationApplications(onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onUpdate([]);
 		return () => {};
@@ -41847,7 +42216,7 @@ function subscribeAllVerificationApplications(onUpdate) {
 	}, () => onUpdate([]));
 }
 async function approveVerificationApplication(app) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Firebase Realtime Database is not configured.");
 	const now = Date.now();
 	await update(ref$2(db), {
@@ -41872,7 +42241,7 @@ async function approveVerificationApplication(app) {
 	});
 }
 async function rejectVerificationApplication(app, reason) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Firebase Realtime Database is not configured.");
 	const now = Date.now();
 	const cleanReason = reason.trim().slice(0, 400) || "Verification requirements or payment reference were incomplete.";
@@ -41894,7 +42263,7 @@ async function rejectVerificationApplication(app, reason) {
 	});
 }
 async function revokeVerificationBadge(uid, username) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Firebase Realtime Database is not configured.");
 	const now = Date.now();
 	await update(ref$2(db, `platformBadges/${uid}`), {
@@ -41914,7 +42283,7 @@ async function revokeVerificationBadge(uid, username) {
 	});
 }
 function subscribeAllUsersForAdmin(onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onUpdate([]);
 		return () => {};
@@ -41927,7 +42296,7 @@ function subscribeAllUsersForAdmin(onUpdate) {
 	}, () => onUpdate([]));
 }
 function subscribeAllUserStatuses(onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onUpdate({});
 		return () => {};
@@ -41937,7 +42306,7 @@ function subscribeAllUserStatuses(onUpdate) {
 	}, () => onUpdate({}));
 }
 async function setUserSuspension(params) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Firebase Realtime Database is not configured.");
 	if (params.username.toLowerCase() === "asajim343@gmail.com") throw new Error("The Super Admin account cannot be suspended.");
 	const now = Date.now();
@@ -41964,7 +42333,7 @@ async function setUserSuspension(params) {
 	});
 }
 async function submitReport(params) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Firebase Realtime Database is not configured.");
 	const id = generateId("rep");
 	const record = {
@@ -41981,7 +42350,7 @@ async function submitReport(params) {
 	await set(ref$2(db, `reports/${id}`), record);
 }
 function subscribeAllReports(onUpdate) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) {
 		onUpdate([]);
 		return () => {};
@@ -41994,7 +42363,7 @@ function subscribeAllReports(onUpdate) {
 	}, () => onUpdate([]));
 }
 async function resolveReport(report, status) {
-	const db = getRtdb$2();
+	const db = getRtdb$3();
 	if (!db) throw new Error("Firebase Realtime Database is not configured.");
 	const now = Date.now();
 	await update(ref$2(db, `reports/${report.id}`), {
@@ -42285,15 +42654,21 @@ var realtimeDb_exports = /* @__PURE__ */ __exportAll({
 	deleteRealtimeMessageForEveryone: () => deleteRealtimeMessageForEveryone,
 	deleteRealtimePost: () => deleteRealtimePost,
 	deleteRealtimePostComment: () => deleteRealtimePostComment,
+	deleteUserMusicTrack: () => deleteUserMusicTrack,
 	downloadAndDecryptMessageMedia: () => downloadAndDecryptMessageMedia,
 	downloadPostMediaBlob: () => downloadPostMediaBlob,
+	downloadUserAvatarBlob: () => downloadUserAvatarBlob,
+	downloadUserCoverBlob: () => downloadUserCoverBlob,
 	fetchAuthorizedAuthorPosts: () => fetchAuthorizedAuthorPosts,
 	fetchAuthorizedPostsForUser: () => fetchAuthorizedPostsForUser,
 	fetchRealtimeUserPostPrivacy: () => fetchRealtimeUserPostPrivacy,
+	fetchRealtimeUserPrivacySettings: () => fetchRealtimeUserPrivacySettings,
 	friendlyRealtimeError: () => friendlyRealtimeError,
 	getConversationId: () => getConversationId,
+	getMutualFriendUids: () => getMutualFriendUids,
 	getRealtimeMessage: () => getRealtimeMessage,
 	getRealtimeUser: () => getRealtimeUser,
+	getRealtimeUserProfileDetails: () => getRealtimeUserProfileDetails,
 	hideMessageForMe: () => hideMessageForMe,
 	isRealtimeDbConfigured: () => isRealtimeDbConfigured,
 	isRealtimeFriend: () => isRealtimeFriend,
@@ -42304,6 +42679,9 @@ var realtimeDb_exports = /* @__PURE__ */ __exportAll({
 	rejectRealtimeFriendRequest: () => rejectRealtimeFriendRequest,
 	removeRealtimeFriend: () => removeRealtimeFriend,
 	removeRealtimePostReaction: () => removeRealtimePostReaction,
+	removeUserAvatar: () => removeUserAvatar,
+	removeUserCover: () => removeUserCover,
+	saveUserMusicTrack: () => saveUserMusicTrack,
 	searchRealtimeUsers: () => searchRealtimeUsers,
 	sendRealtimeFriendRequest: () => sendRealtimeFriendRequest,
 	setRealtimePostReaction: () => setRealtimePostReaction,
@@ -42320,10 +42698,15 @@ var realtimeDb_exports = /* @__PURE__ */ __exportAll({
 	subscribePostReactions: () => subscribePostReactions,
 	subscribeRealtimeUser: () => subscribeRealtimeUser,
 	subscribeSentRequests: () => subscribeSentRequests,
+	subscribeUserMusic: () => subscribeUserMusic,
 	updateRealtimePost: () => updateRealtimePost,
+	updateRealtimeUserAllowFriendRequests: () => updateRealtimeUserAllowFriendRequests,
 	updateRealtimeUserPostPrivacy: () => updateRealtimeUserPostPrivacy,
+	updateRealtimeUserProfileVisibility: () => updateRealtimeUserProfileVisibility,
 	uploadEncryptedMediaChunks: () => uploadEncryptedMediaChunks,
 	uploadPostMediaChunks: () => uploadPostMediaChunks,
+	uploadUserAvatar: () => uploadUserAvatar,
+	uploadUserCover: () => uploadUserCover,
 	upsertRealtimeUserProfile: () => upsertRealtimeUserProfile
 });
 var MediaPayloadMissingError = class extends Error {
@@ -42332,7 +42715,7 @@ var MediaPayloadMissingError = class extends Error {
 		this.name = "MediaPayloadMissingError";
 	}
 };
-function getRtdb$1() {
+function getRtdb$2() {
 	return getSharedRtdb();
 }
 function isRealtimeDbConfigured() {
@@ -42360,7 +42743,7 @@ function safeHttpsPhoto$1(url) {
 	return "";
 }
 async function isUsernameAvailable(rawUsername) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) return null;
 	const cleaned = rawUsername.trim().toLowerCase();
 	if (!/^[a-z0-9_]{3,30}$/.test(cleaned)) return false;
@@ -42371,7 +42754,7 @@ async function isUsernameAvailable(rawUsername) {
 	}
 }
 async function upsertRealtimeUserProfile(params) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Messaging service is not configured.");
 	const safeDisplayName = params.displayName.trim().slice(0, 60) || "Member";
 	const baseUsername = params.strictUsername ? params.username.trim().toLowerCase() : sanitizeUsernameCandidate(params.username, params.uid);
@@ -42386,19 +42769,37 @@ async function upsertRealtimeUserProfile(params) {
 	}
 	const now = Date.now();
 	const safeEmail = (params.email ?? existing?.email ?? "").trim().toLowerCase().slice(0, 160);
+	const nextBio = (params.bio !== void 0 ? params.bio : existing?.bio || "").trim().slice(0, 320);
+	const nextLocation = (params.location !== void 0 ? params.location : existing?.location || "").trim().slice(0, 80);
+	const isPublicProfile = (existing?.profileVisibility || "public") === "public";
 	const record = {
 		uid: params.uid,
 		displayName: safeDisplayName,
 		username: finalUsername,
 		searchName: safeDisplayName.toLowerCase(),
 		...safeEmail ? { email: safeEmail } : {},
-		bio: (params.bio || existing?.bio || "").trim().slice(0, 320),
+		bio: isPublicProfile ? nextBio : "",
+		...isPublicProfile && nextLocation ? { location: nextLocation } : {},
 		photoURL: safeHttpsPhoto$1(params.photoURL ?? existing?.photoURL ?? ""),
+		...existing?.hasAvatar !== void 0 ? { hasAvatar: existing.hasAvatar } : {},
+		...existing?.avatarVersion !== void 0 ? { avatarVersion: existing.avatarVersion } : {},
+		...existing?.hasCover !== void 0 ? { hasCover: existing.hasCover } : {},
+		...existing?.coverVersion !== void 0 ? { coverVersion: existing.coverVersion } : {},
+		...existing?.profileVisibility ? { profileVisibility: existing.profileVisibility } : {},
+		...existing?.allowFriendRequests !== void 0 ? { allowFriendRequests: existing.allowFriendRequests } : {},
+		...existing?.postPrivacy ? { postPrivacy: existing.postPrivacy } : {},
+		...existing?.profileTheme ? { profileTheme: existing.profileTheme } : {},
 		createdAt: existing?.createdAt ?? params.createdAt ?? now,
+		updatedAt: now
+	};
+	const detailsRecord = {
+		bio: nextBio,
+		location: nextLocation,
 		updatedAt: now
 	};
 	const updates = {
 		[`users/${params.uid}`]: record,
+		[`userProfileDetails/${params.uid}`]: detailsRecord,
 		[`usernames/${finalUsername}`]: params.uid
 	};
 	if (existing?.username && existing.username !== finalUsername) updates[`usernames/${existing.username}`] = null;
@@ -42406,13 +42807,13 @@ async function upsertRealtimeUserProfile(params) {
 	return record;
 }
 async function getRealtimeUser(uid) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) return null;
 	const snap = await get(ref$2(db, `users/${uid}`));
 	return snap.exists() ? snap.val() : null;
 }
 function subscribeRealtimeUser(uid, onUpdate) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db || !uid) {
 		onUpdate(null);
 		return () => {};
@@ -42422,7 +42823,7 @@ function subscribeRealtimeUser(uid, onUpdate) {
 	}, () => {});
 }
 async function searchRealtimeUsers(rawQuery, currentUid) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Messaging service is not configured.");
 	const snap = await get(ref$2(db, "users"));
 	if (!snap.exists()) return [];
@@ -42431,7 +42832,7 @@ async function searchRealtimeUsers(rawQuery, currentUid) {
 	return (normalized ? all.filter((u) => (u.displayName || "").toLowerCase().includes(normalized) || (u.username || "").toLowerCase().includes(normalized)) : all).sort((a, b) => (a.displayName || "").localeCompare(b.displayName || ""));
 }
 function subscribeIncomingRequests(myUid, onUpdate, onError) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) {
 		onUpdate([]);
 		return () => {};
@@ -42445,7 +42846,7 @@ function subscribeIncomingRequests(myUid, onUpdate, onError) {
 	}, (err) => onError?.(err));
 }
 function subscribeSentRequests(myUid, onUpdate, onError) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) {
 		onUpdate([]);
 		return () => {};
@@ -42459,7 +42860,7 @@ function subscribeSentRequests(myUid, onUpdate, onError) {
 	}, (err) => onError?.(err));
 }
 function subscribeFriends(myUid, onUpdate, onError) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) {
 		onUpdate([]);
 		return () => {};
@@ -42473,17 +42874,19 @@ function subscribeFriends(myUid, onUpdate, onError) {
 	}, (err) => onError?.(err));
 }
 async function sendRealtimeFriendRequest(fromUid, toUid) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Messaging service is not configured.");
 	if (!fromUid || !toUid || fromUid === toUid) throw new Error("Cannot send a friend request to yourself.");
-	const [existingFriendSnap, existingOutSnap, existingInSnap] = await Promise.all([
+	const [existingFriendSnap, existingOutSnap, existingInSnap, allowReqSnap] = await Promise.all([
 		get(ref$2(db, `friends/${fromUid}/${toUid}`)),
 		get(ref$2(db, `sentFriendRequests/${fromUid}/${toUid}`)),
-		get(ref$2(db, `friendRequests/${fromUid}/${toUid}`))
+		get(ref$2(db, `friendRequests/${fromUid}/${toUid}`)),
+		get(ref$2(db, `users/${toUid}/allowFriendRequests`)).catch(() => null)
 	]);
 	if (existingFriendSnap.exists()) throw new Error("You are already friends.");
 	if (existingOutSnap.exists() && existingOutSnap.val()?.status === "pending") throw new Error("Friend request already sent.");
 	if (existingInSnap.exists() && existingInSnap.val()?.status === "pending") throw new Error("This person already sent you a friend request.");
+	if (allowReqSnap && allowReqSnap.exists() && allowReqSnap.val() === false) throw new Error("This user is not accepting friend requests right now.");
 	const now = Date.now();
 	const payload = {
 		fromUid,
@@ -42498,7 +42901,7 @@ async function sendRealtimeFriendRequest(fromUid, toUid) {
 	});
 }
 async function acceptRealtimeFriendRequest(myUid, fromUid) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Messaging service is not configured.");
 	const now = Date.now();
 	const convId = getConversationId(myUid, fromUid);
@@ -42531,7 +42934,7 @@ async function acceptRealtimeFriendRequest(myUid, fromUid) {
 	return convId;
 }
 async function rejectRealtimeFriendRequest(myUid, fromUid) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Messaging service is not configured.");
 	const now = Date.now();
 	const reqSnap = await get(ref$2(db, `friendRequests/${myUid}/${fromUid}`));
@@ -42549,7 +42952,7 @@ async function rejectRealtimeFriendRequest(myUid, fromUid) {
 	});
 }
 async function cancelRealtimeFriendRequest(fromUid, toUid) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Messaging service is not configured.");
 	await update(ref$2(db), {
 		[`friendRequests/${toUid}/${fromUid}`]: null,
@@ -42557,7 +42960,7 @@ async function cancelRealtimeFriendRequest(fromUid, toUid) {
 	});
 }
 async function removeRealtimeFriend(myUid, friendUid) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Messaging service is not configured.");
 	await update(ref$2(db), {
 		[`friends/${myUid}/${friendUid}`]: null,
@@ -42565,7 +42968,7 @@ async function removeRealtimeFriend(myUid, friendUid) {
 	});
 }
 function subscribeConversationMessages(convId, onMessages, onError) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) {
 		onMessages([]);
 		return () => {};
@@ -42579,7 +42982,7 @@ function subscribeConversationMessages(convId, onMessages, onError) {
 	}, (err) => onError?.(err));
 }
 function subscribeConversationMeta(convId, onMeta) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) {
 		onMeta(null);
 		return () => {};
@@ -42589,7 +42992,7 @@ function subscribeConversationMeta(convId, onMeta) {
 	});
 }
 function subscribePendingInbox(myUid, onItems, onError) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) {
 		onItems([]);
 		return () => {};
@@ -42603,7 +43006,7 @@ function subscribePendingInbox(myUid, onItems, onError) {
 	}, (err) => onError?.(err));
 }
 function subscribeConnectionState(onChange) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) {
 		onChange(false);
 		return () => {};
@@ -42613,7 +43016,7 @@ function subscribeConnectionState(onChange) {
 	});
 }
 async function uploadEncryptedMediaChunks(convId, msgId, chunks) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Messaging service is not configured.");
 	if (!Array.isArray(chunks) || chunks.length === 0) throw new Error("Selected media could not be prepared for upload.");
 	for (let i = 0; i < chunks.length; i += 1) {
@@ -42632,7 +43035,7 @@ async function uploadEncryptedMediaChunks(convId, msgId, chunks) {
 	}
 }
 async function publishRealtimeMessage(record) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Messaging service is not configured.");
 	const summary = record.type === "photo" ? record.text || "Photo" : record.type === "voice" ? "Voice message" : record.type === "link" ? record.linkHost || record.text : record.text;
 	const pendingItem = {
@@ -42656,13 +43059,13 @@ async function publishRealtimeMessage(record) {
 	});
 }
 async function getRealtimeMessage(convId, msgId) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) return null;
 	const snap = await get(ref$2(db, `conversations/${convId}/messages/${msgId}`));
 	return snap.exists() ? snap.val() : null;
 }
 async function downloadAndDecryptMessageMedia(record) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Messaging service is not configured.");
 	if (!record.encKey || !record.encIv || !record.mediaChunks || record.mediaChunks < 1) throw new MediaPayloadMissingError("Media details are incomplete.");
 	const snap = await get(ref$2(db, `conversations/${record.conversationId}/mediaPayloads/${record.id}/chunks`));
@@ -42682,7 +43085,7 @@ async function downloadAndDecryptMessageMedia(record) {
 	});
 }
 async function acknowledgeMessageDelivered(params) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) return;
 	const updates = { [`inboxPending/${params.myUid}/${params.msgId}`]: null };
 	if (params.currentStatus === "sent") {
@@ -42693,7 +43096,7 @@ async function acknowledgeMessageDelivered(params) {
 	await update(ref$2(db), updates);
 }
 async function acknowledgeMessageRead(convId, msgId) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) return;
 	const now = Date.now();
 	await update(ref$2(db, `conversations/${convId}/messages/${msgId}`), {
@@ -42702,14 +43105,14 @@ async function acknowledgeMessageRead(convId, msgId) {
 	});
 }
 async function deleteRealtimeMessage(convId, msgId, recipientId) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) return;
 	await remove(ref$2(db, `conversations/${convId}/messages/${msgId}`));
 	await remove(ref$2(db, `conversations/${convId}/mediaPayloads/${msgId}`)).catch(() => {});
 	if (recipientId) await remove(ref$2(db, `inboxPending/${recipientId}/${msgId}`)).catch(() => {});
 }
 async function deleteRealtimeMessageForEveryone(params) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Database is not configured.");
 	const deletedAt = Date.now();
 	await update(ref$2(db, `conversations/${params.convId}/messages/${params.msgId}`), {
@@ -42739,12 +43142,12 @@ async function deleteRealtimeMessageForEveryone(params) {
 	return deletedAt;
 }
 async function hideMessageForMe(uid, scopeId, msgId) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db || !uid || !scopeId || !msgId) return;
 	await set(ref$2(db, `messageHidden/${uid}/${scopeId}/${msgId}`), true);
 }
 function subscribeHiddenMessages(uid, scopeId, onUpdate) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db || !uid || !scopeId) {
 		onUpdate(/* @__PURE__ */ new Set());
 		return () => {};
@@ -42763,7 +43166,7 @@ function subscribeHiddenMessages(uid, scopeId, onUpdate) {
 	});
 }
 function subscribePostComments(postAuthorId, postId, onUpdate, onError) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db || !postAuthorId || !postId) {
 		onUpdate([]);
 		return () => {};
@@ -42778,7 +43181,7 @@ function subscribePostComments(postAuthorId, postId, onUpdate, onError) {
 	}, (err) => onError?.(err));
 }
 async function publishPostComment(params) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Database is not configured.");
 	const commentId = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? `cmt_${crypto.randomUUID().replace(/-/g, "")}` : `cmt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
 	const now = Date.now();
@@ -42798,12 +43201,12 @@ async function publishPostComment(params) {
 	return record;
 }
 async function deleteRealtimePostComment(postAuthorId, postId, commentId) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Database is not configured.");
 	await remove(ref$2(db, `postComments/${postAuthorId}/${postId}/${commentId}`));
 }
 function subscribePostReactions(postAuthorId, postId, onUpdate, onError) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db || !postAuthorId || !postId) {
 		onUpdate([]);
 		return () => {};
@@ -42818,7 +43221,7 @@ function subscribePostReactions(postAuthorId, postId, onUpdate, onError) {
 	}, (err) => onError?.(err));
 }
 async function setRealtimePostReaction(params) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Database is not configured.");
 	const now = Date.now();
 	const record = {
@@ -42834,7 +43237,7 @@ async function setRealtimePostReaction(params) {
 	return record;
 }
 async function removeRealtimePostReaction(postAuthorId, postId, uid) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Database is not configured.");
 	await remove(ref$2(db, `postReactions/${postAuthorId}/${postId}/${uid}`));
 }
@@ -42892,7 +43295,7 @@ function isMissingIndexError(err) {
 	return (err instanceof Error ? err.message : String(err || "")).toLowerCase().includes("index not defined");
 }
 async function updateRealtimeUserPostPrivacy(uid, postPrivacy) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db || !uid) return;
 	await update(ref$2(db, `users/${uid}`), {
 		postPrivacy,
@@ -42900,7 +43303,7 @@ async function updateRealtimeUserPostPrivacy(uid, postPrivacy) {
 	});
 }
 async function fetchRealtimeUserPostPrivacy(uid) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db || !uid) return null;
 	try {
 		const val = (await get(ref$2(db, `users/${uid}/postPrivacy`))).val();
@@ -42911,7 +43314,7 @@ async function fetchRealtimeUserPostPrivacy(uid) {
 	}
 }
 async function uploadPostMediaChunks(postId, chunks, options) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Database is not configured.");
 	if (!Array.isArray(chunks) || chunks.length === 0) throw new Error("Selected photo could not be prepared for upload.");
 	const { mediaChunksPath } = getPostPaths({
@@ -42927,7 +43330,7 @@ async function uploadPostMediaChunks(postId, chunks, options) {
 	}
 }
 async function downloadPostMediaBlob(record) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Database is not configured.");
 	if (!record.hasPhoto || !record.mediaChunks || record.mediaChunks < 1) throw new MediaPayloadMissingError("Post photo details are incomplete.");
 	const { mediaChunksPath } = getPostPaths(record);
@@ -42943,7 +43346,7 @@ async function downloadPostMediaBlob(record) {
 	return base64ChunksToBlob(ordered, record.mimeType || "image/webp");
 }
 async function publishRealtimePost(record) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Database is not configured.");
 	const privacy = resolvePostPrivacy(record);
 	const { postPath } = getPostPaths({
@@ -42967,7 +43370,7 @@ async function publishRealtimePost(record) {
 	await update(ref$2(db), { [postPath]: safeRecord });
 }
 async function updateRealtimePost(params) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Database is not configured.");
 	const { postPath } = getPostPaths({
 		id: params.postId,
@@ -42983,7 +43386,7 @@ async function updateRealtimePost(params) {
 	});
 }
 async function deleteRealtimePost(params) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) throw new Error("Database is not configured.");
 	const { postPath, mediaBasePath } = getPostPaths({
 		id: params.postId,
@@ -43006,7 +43409,7 @@ async function deleteRealtimePost(params) {
 * - legacy posts owned by viewerUid (owner only)
 */
 function subscribeAuthorizedFeedPosts(viewerUid, onUpdate, onError) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) {
 		onUpdate([], []);
 		return () => {};
@@ -43090,7 +43493,7 @@ function subscribeAuthorizedFeedPosts(viewerUid, onUpdate, onError) {
 	};
 }
 async function fetchAuthorizedAuthorPosts(authorUid) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db || !authorUid) return [];
 	const readPublic = async () => {
 		const q = query(ref$2(db, "publicPosts"), orderByChild("authorId"), equalTo(authorUid));
@@ -43143,7 +43546,7 @@ async function fetchAuthorizedAuthorPosts(authorUid) {
 	]);
 }
 function subscribeAuthorizedAuthorPosts(authorUid, onPosts, onError) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db || !authorUid) {
 		onPosts([]);
 		return () => {};
@@ -43214,7 +43617,7 @@ function subscribeAuthorizedAuthorPosts(authorUid, onPosts, onError) {
 async function fetchAuthorizedPostsForUser(targetUid, viewerUid, isAcceptedFriend) {
 	if (!targetUid) return [];
 	if (viewerUid && viewerUid === targetUid) return fetchAuthorizedAuthorPosts(targetUid);
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db) return [];
 	const readPublic = async () => {
 		const q = query(ref$2(db, "publicPosts"), orderByChild("authorId"), equalTo(targetUid));
@@ -43242,13 +43645,357 @@ async function fetchAuthorizedPostsForUser(targetUid, viewerUid, isAcceptedFrien
 	return mergeAndSortPosts([pub, fr]);
 }
 async function isRealtimeFriend(myUid, otherUid) {
-	const db = getRtdb$1();
+	const db = getRtdb$2();
 	if (!db || !myUid || !otherUid || myUid === otherUid) return false;
 	try {
 		return (await get(ref$2(db, `friends/${myUid}/${otherUid}`))).exists();
 	} catch {
 		return false;
 	}
+}
+async function compressProfileImage(file, maxDim, targetBytes) {
+	if (file.type === "image/gif") {
+		if (file.size <= Math.min(targetBytes, 1258291.2)) return file;
+		throw new Error("This GIF is too large. Please choose a smaller image (under 1 MB).");
+	}
+	const presets = [
+		{
+			dim: maxDim,
+			quality: .82,
+			type: "image/webp"
+		},
+		{
+			dim: Math.round(maxDim * .8),
+			quality: .74,
+			type: "image/webp"
+		},
+		{
+			dim: Math.round(maxDim * .65),
+			quality: .68,
+			type: "image/jpeg"
+		},
+		{
+			dim: Math.round(maxDim * .5),
+			quality: .6,
+			type: "image/jpeg"
+		}
+	];
+	const bitmapUrl = URL.createObjectURL(file);
+	let bestBlob = null;
+	try {
+		const img = await new Promise((resolve, reject) => {
+			const el = new Image();
+			el.onload = () => resolve(el);
+			el.onerror = () => reject(/* @__PURE__ */ new Error("Could not read the selected image."));
+			el.src = bitmapUrl;
+		});
+		for (const preset of presets) {
+			let width = img.naturalWidth || img.width;
+			let height = img.naturalHeight || img.height;
+			if (width > height && width > preset.dim) {
+				height = Math.max(1, Math.round(height * preset.dim / width));
+				width = preset.dim;
+			} else if (height >= width && height > preset.dim) {
+				width = Math.max(1, Math.round(width * preset.dim / height));
+				height = preset.dim;
+			}
+			const canvas = document.createElement("canvas");
+			canvas.width = width;
+			canvas.height = height;
+			const ctx = canvas.getContext("2d");
+			if (!ctx) continue;
+			ctx.drawImage(img, 0, 0, width, height);
+			const candidate = await new Promise((resolve) => {
+				canvas.toBlob((b) => resolve(b), preset.type, preset.quality);
+			});
+			if (candidate && candidate.size > 0) {
+				if (!bestBlob || candidate.size < bestBlob.size) bestBlob = candidate;
+				if (candidate.size <= targetBytes) return candidate;
+			}
+		}
+	} finally {
+		URL.revokeObjectURL(bitmapUrl);
+	}
+	const finalBlob = bestBlob || file;
+	if (finalBlob.size > 1258291.2) throw new Error("This image is too large to upload. Please choose a smaller photo.");
+	return finalBlob;
+}
+async function uploadUserAvatar(uid, file) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Database is not configured.");
+	if (!uid) throw new Error("You must be signed in to upload a profile photo.");
+	const { chunks, originalSize, mimeType } = await blobToBase64Chunks(await compressProfileImage(file, 480, 26e4));
+	if (chunks.length > 10) throw new Error("Profile photo is too large. Please choose a smaller image.");
+	const now = Date.now();
+	const chunksMap = {};
+	chunks.forEach((chunk, index) => {
+		chunksMap[String(index)] = chunk;
+	});
+	const mediaRecord = {
+		mimeType: mimeType === "image/jpeg" || mimeType === "image/png" || mimeType === "image/gif" ? mimeType : "image/webp",
+		size: originalSize,
+		chunkCount: chunks.length,
+		version: now,
+		updatedAt: now,
+		chunks: chunksMap
+	};
+	await update(ref$2(db), {
+		[`userAvatars/${uid}`]: mediaRecord,
+		[`users/${uid}/hasAvatar`]: true,
+		[`users/${uid}/avatarVersion`]: now,
+		[`users/${uid}/updatedAt`]: now
+	});
+	return {
+		version: now,
+		mimeType: mediaRecord.mimeType,
+		size: originalSize
+	};
+}
+async function removeUserAvatar(uid) {
+	const db = getRtdb$2();
+	if (!db || !uid) return;
+	const now = Date.now();
+	await update(ref$2(db), {
+		[`userAvatars/${uid}`]: null,
+		[`users/${uid}/hasAvatar`]: false,
+		[`users/${uid}/avatarVersion`]: now,
+		[`users/${uid}/photoURL`]: "",
+		[`users/${uid}/updatedAt`]: now
+	});
+}
+async function downloadUserAvatarBlob(uid) {
+	const db = getRtdb$2();
+	if (!db || !uid) return null;
+	try {
+		const snap = await get(ref$2(db, `userAvatars/${uid}`));
+		if (!snap.exists()) return null;
+		const data = snap.val();
+		const count = Number(data?.chunkCount || 0);
+		if (!data?.chunks || count < 1) return null;
+		const list = [];
+		for (let i = 0; i < count; i += 1) {
+			const piece = Array.isArray(data.chunks) ? data.chunks[i] : data.chunks[String(i)];
+			if (typeof piece !== "string") return null;
+			list.push(piece);
+		}
+		return {
+			blob: base64ChunksToBlob(list, data.mimeType || "image/webp"),
+			version: Number(data.version || data.updatedAt || 0)
+		};
+	} catch {
+		return null;
+	}
+}
+async function uploadUserCover(uid, file) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Database is not configured.");
+	if (!uid) throw new Error("You must be signed in to upload a cover photo.");
+	const { chunks, originalSize, mimeType } = await blobToBase64Chunks(await compressProfileImage(file, 1280, 62e4));
+	if (chunks.length > 10) throw new Error("Cover photo is too large. Please choose a smaller image.");
+	const now = Date.now();
+	const chunksMap = {};
+	chunks.forEach((chunk, index) => {
+		chunksMap[String(index)] = chunk;
+	});
+	const mediaRecord = {
+		mimeType: mimeType === "image/jpeg" || mimeType === "image/png" || mimeType === "image/gif" ? mimeType : "image/webp",
+		size: originalSize,
+		chunkCount: chunks.length,
+		version: now,
+		updatedAt: now,
+		chunks: chunksMap
+	};
+	await update(ref$2(db), {
+		[`userCovers/${uid}`]: mediaRecord,
+		[`users/${uid}/hasCover`]: true,
+		[`users/${uid}/coverVersion`]: now,
+		[`users/${uid}/updatedAt`]: now
+	});
+	return {
+		version: now,
+		mimeType: mediaRecord.mimeType,
+		size: originalSize
+	};
+}
+async function removeUserCover(uid) {
+	const db = getRtdb$2();
+	if (!db || !uid) return;
+	const now = Date.now();
+	await update(ref$2(db), {
+		[`userCovers/${uid}`]: null,
+		[`users/${uid}/hasCover`]: false,
+		[`users/${uid}/coverVersion`]: now,
+		[`users/${uid}/updatedAt`]: now
+	});
+}
+async function downloadUserCoverBlob(uid) {
+	const db = getRtdb$2();
+	if (!db || !uid) return null;
+	try {
+		const snap = await get(ref$2(db, `userCovers/${uid}`));
+		if (!snap.exists()) return null;
+		const data = snap.val();
+		const count = Number(data?.chunkCount || 0);
+		if (!data?.chunks || count < 1) return null;
+		const list = [];
+		for (let i = 0; i < count; i += 1) {
+			const piece = Array.isArray(data.chunks) ? data.chunks[i] : data.chunks[String(i)];
+			if (typeof piece !== "string") return null;
+			list.push(piece);
+		}
+		return {
+			blob: base64ChunksToBlob(list, data.mimeType || "image/webp"),
+			version: Number(data.version || data.updatedAt || 0)
+		};
+	} catch {
+		return null;
+	}
+}
+async function updateRealtimeUserProfileVisibility(uid, profileVisibility) {
+	const db = getRtdb$2();
+	if (!db || !uid) return;
+	const now = Date.now();
+	const [userSnap, detailsSnap] = await Promise.all([get(ref$2(db, `users/${uid}`)).catch(() => null), get(ref$2(db, `userProfileDetails/${uid}`)).catch(() => null)]);
+	const existingUser = userSnap?.exists() ? userSnap.val() : null;
+	const existingDetails = detailsSnap?.exists() ? detailsSnap.val() : null;
+	const savedBio = (existingDetails?.bio ?? existingUser?.bio ?? "").trim().slice(0, 320);
+	const savedLocation = (existingDetails?.location ?? existingUser?.location ?? "").trim().slice(0, 80);
+	const updates = {
+		[`users/${uid}/profileVisibility`]: profileVisibility,
+		[`users/${uid}/updatedAt`]: now,
+		[`userProfileDetails/${uid}`]: {
+			bio: savedBio,
+			location: savedLocation,
+			updatedAt: now
+		}
+	};
+	if (profileVisibility === "public") {
+		updates[`users/${uid}/bio`] = savedBio;
+		updates[`users/${uid}/location`] = savedLocation || null;
+	} else {
+		updates[`users/${uid}/bio`] = "";
+		updates[`users/${uid}/location`] = null;
+	}
+	await update(ref$2(db), updates);
+}
+async function updateRealtimeUserAllowFriendRequests(uid, allowFriendRequests) {
+	const db = getRtdb$2();
+	if (!db || !uid) return;
+	await update(ref$2(db, `users/${uid}`), {
+		allowFriendRequests,
+		updatedAt: Date.now()
+	});
+}
+async function fetchRealtimeUserPrivacySettings(uid) {
+	const db = getRtdb$2();
+	if (!db || !uid) return {
+		postPrivacy: null,
+		profileVisibility: null,
+		allowFriendRequests: null
+	};
+	try {
+		const [postSnap, visSnap, reqSnap] = await Promise.all([
+			get(ref$2(db, `users/${uid}/postPrivacy`)),
+			get(ref$2(db, `users/${uid}/profileVisibility`)),
+			get(ref$2(db, `users/${uid}/allowFriendRequests`))
+		]);
+		const pp = postSnap.val();
+		const pv = visSnap.val();
+		const ar = reqSnap.val();
+		return {
+			postPrivacy: pp === "public" || pp === "friends" || pp === "only_me" ? pp : null,
+			profileVisibility: pv === "public" || pv === "friends" || pv === "private" ? pv : null,
+			allowFriendRequests: typeof ar === "boolean" ? ar : null
+		};
+	} catch {
+		return {
+			postPrivacy: null,
+			profileVisibility: null,
+			allowFriendRequests: null
+		};
+	}
+}
+async function getRealtimeUserProfileDetails(uid) {
+	const db = getRtdb$2();
+	if (!db || !uid) return null;
+	try {
+		const snap = await get(ref$2(db, `userProfileDetails/${uid}`));
+		return snap.exists() ? snap.val() : null;
+	} catch {
+		return null;
+	}
+}
+async function getMutualFriendUids(myUid, targetUid, myFriendUids) {
+	const db = getRtdb$2();
+	if (!db || !myUid || !targetUid || myUid === targetUid || myFriendUids.length === 0) return [];
+	const candidates = myFriendUids.filter((id) => id && id !== myUid && id !== targetUid).slice(0, 40);
+	return (await Promise.all(candidates.map(async (fUid) => {
+		try {
+			return (await get(ref$2(db, `friends/${targetUid}/${fUid}`))).exists() ? fUid : null;
+		} catch {
+			return null;
+		}
+	}))).filter((id) => Boolean(id));
+}
+function subscribeUserMusic(uid, onUpdate, onError) {
+	const db = getRtdb$2();
+	if (!db || !uid) {
+		onUpdate([]);
+		return () => {};
+	}
+	return onValue(ref$2(db, `userMusic/${uid}`), (snapshot) => {
+		if (!snapshot.exists()) {
+			onUpdate([]);
+			return;
+		}
+		const raw = snapshot.val();
+		const tracks = [];
+		for (const [id, entry] of Object.entries(raw)) {
+			if (!entry || typeof entry !== "object") continue;
+			if (!entry.downloadUrl || !entry.storagePath || !entry.title) continue;
+			tracks.push({
+				id: entry.id || id,
+				ownerUid: entry.ownerUid || uid,
+				title: String(entry.title).slice(0, 120),
+				artist: entry.artist ? String(entry.artist).slice(0, 120) : "",
+				downloadUrl: String(entry.downloadUrl),
+				storagePath: String(entry.storagePath),
+				mimeType: String(entry.mimeType || "audio/mpeg"),
+				size: Number(entry.size || 0),
+				durationSec: typeof entry.durationSec === "number" && Number.isFinite(entry.durationSec) ? Math.max(0, entry.durationSec) : 0,
+				createdAt: Number(entry.createdAt || 0),
+				updatedAt: Number(entry.updatedAt || entry.createdAt || 0)
+			});
+		}
+		tracks.sort((a, b) => b.createdAt - a.createdAt);
+		onUpdate(tracks);
+	}, (err) => {
+		onError?.(err);
+	});
+}
+async function saveUserMusicTrack(track) {
+	const db = getRtdb$2();
+	if (!db) throw new Error("Database is not configured.");
+	if (!track.ownerUid || !track.id) throw new Error("Invalid music track data.");
+	const record = {
+		id: track.id,
+		ownerUid: track.ownerUid,
+		title: track.title.trim().slice(0, 120),
+		artist: (track.artist || "").trim().slice(0, 120),
+		downloadUrl: track.downloadUrl,
+		storagePath: track.storagePath,
+		mimeType: track.mimeType.slice(0, 80),
+		size: track.size,
+		durationSec: typeof track.durationSec === "number" && Number.isFinite(track.durationSec) ? Math.min(Math.max(0, track.durationSec), 14400) : 0,
+		createdAt: track.createdAt,
+		updatedAt: track.updatedAt
+	};
+	await set(ref$2(db, `userMusic/${track.ownerUid}/${track.id}`), record);
+}
+async function deleteUserMusicTrack(uid, trackId) {
+	const db = getRtdb$2();
+	if (!db || !uid || !trackId) return;
+	await remove(ref$2(db, `userMusic/${uid}/${trackId}`));
 }
 // src/contexts/PlatformContext.tsx
 var PlatformContext = import_react$1.createContext(null);
@@ -43347,6 +44094,1308 @@ function usePlatform() {
 	if (!ctx) throw new Error("usePlatform must be used within PlatformProvider");
 	return ctx;
 }
+// src/contexts/UserDirectoryContext.tsx
+var UserDirectoryContext = import_react$1.createContext({
+	ensureSubscribed: () => {},
+	getUser: () => null,
+	getAvatarUrl: () => null,
+	isUserLoaded: () => false,
+	setLocalAvatarOverride: () => {},
+	version: 0
+});
+function UserDirectoryProvider({ children }) {
+	const usersRef = import_react$1.useRef(/* @__PURE__ */ new Map());
+	const avatarUrlRef = import_react$1.useRef(/* @__PURE__ */ new Map());
+	const avatarVersionRef = import_react$1.useRef(/* @__PURE__ */ new Map());
+	const objectUrlsRef = import_react$1.useRef(/* @__PURE__ */ new Map());
+	const loadingAvatarKeyRef = import_react$1.useRef(/* @__PURE__ */ new Set());
+	const unsubscribesRef = import_react$1.useRef(/* @__PURE__ */ new Map());
+	const pendingNotifyRef = import_react$1.useRef(false);
+	const [version, setVersion] = import_react$1.useState(0);
+	const scheduleNotify = import_react$1.useCallback(() => {
+		if (pendingNotifyRef.current) return;
+		pendingNotifyRef.current = true;
+		queueMicrotask(() => {
+			pendingNotifyRef.current = false;
+			setVersion((v) => v + 1);
+		});
+	}, []);
+	const loadAvatarForUser = import_react$1.useCallback(async (uid, avatarVersion) => {
+		const loadKey = `${uid}_${avatarVersion}`;
+		if (loadingAvatarKeyRef.current.has(loadKey)) return;
+		if (avatarVersionRef.current.get(uid) === avatarVersion && avatarUrlRef.current.has(uid)) return;
+		loadingAvatarKeyRef.current.add(loadKey);
+		const cacheKey = `rt_avatar_${uid}_${avatarVersion}`;
+		try {
+			const cached = await getRawMediaBlob(cacheKey);
+			if (cached?.blob) {
+				const latestUser = usersRef.current.get(uid);
+				if (latestUser && latestUser.hasAvatar !== false && Number(latestUser.avatarVersion || 0) === avatarVersion) {
+					const url = URL.createObjectURL(cached.blob);
+					const prevUrl = objectUrlsRef.current.get(uid);
+					if (prevUrl && prevUrl !== url && prevUrl.startsWith("blob:")) URL.revokeObjectURL(prevUrl);
+					objectUrlsRef.current.set(uid, url);
+					avatarUrlRef.current.set(uid, url);
+					avatarVersionRef.current.set(uid, avatarVersion);
+					scheduleNotify();
+				}
+				return;
+			}
+			const downloaded = await downloadUserAvatarBlob(uid);
+			if (!downloaded) return;
+			await saveDeterministicMediaBlob(`rt_avatar_${uid}_${downloaded.version || avatarVersion}`, downloaded.blob, "avatar").catch(() => {});
+			const latestUser = usersRef.current.get(uid);
+			if (latestUser && latestUser.hasAvatar === false) return;
+			const url = URL.createObjectURL(downloaded.blob);
+			const prevUrl = objectUrlsRef.current.get(uid);
+			if (prevUrl && prevUrl !== url && prevUrl.startsWith("blob:")) URL.revokeObjectURL(prevUrl);
+			objectUrlsRef.current.set(uid, url);
+			avatarUrlRef.current.set(uid, url);
+			avatarVersionRef.current.set(uid, avatarVersion);
+			scheduleNotify();
+		} catch {} finally {
+			loadingAvatarKeyRef.current.delete(loadKey);
+		}
+	}, [scheduleNotify]);
+	const ensureSubscribed = import_react$1.useCallback((uid) => {
+		if (!uid || !isRealtimeDbConfigured()) return;
+		if (uid.startsWith("local_") || uid === "local") return;
+		if (unsubscribesRef.current.has(uid)) return;
+		const unsub = subscribeRealtimeUser(uid, (user) => {
+			const prev = usersRef.current.get(uid);
+			usersRef.current.set(uid, user);
+			if (!user) {
+				const prevObjUrl = objectUrlsRef.current.get(uid);
+				if (prevObjUrl && prevObjUrl.startsWith("blob:")) URL.revokeObjectURL(prevObjUrl);
+				objectUrlsRef.current.delete(uid);
+				avatarUrlRef.current.set(uid, null);
+				avatarVersionRef.current.delete(uid);
+				scheduleNotify();
+				return;
+			}
+			const hasUploaded = Boolean(user.hasAvatar);
+			const nextAvatarVersion = Number(user.avatarVersion || 0);
+			if (hasUploaded && nextAvatarVersion > 0) {
+				if (avatarVersionRef.current.get(uid) !== nextAvatarVersion || !avatarUrlRef.current.get(uid)) loadAvatarForUser(uid, nextAvatarVersion);
+			} else if (avatarUrlRef.current.has(uid) || prev?.hasAvatar) {
+				const prevObjUrl = objectUrlsRef.current.get(uid);
+				if (prevObjUrl && prevObjUrl.startsWith("blob:")) URL.revokeObjectURL(prevObjUrl);
+				objectUrlsRef.current.delete(uid);
+				avatarUrlRef.current.set(uid, user.photoURL || null);
+				avatarVersionRef.current.set(uid, nextAvatarVersion);
+			} else if (user.photoURL) avatarUrlRef.current.set(uid, user.photoURL);
+			else avatarUrlRef.current.set(uid, null);
+			scheduleNotify();
+		});
+		unsubscribesRef.current.set(uid, unsub);
+	}, [loadAvatarForUser, scheduleNotify]);
+	const setLocalAvatarOverride = import_react$1.useCallback((uid, url, nextVersion) => {
+		if (!uid) return;
+		const existing = usersRef.current.get(uid);
+		if (existing) usersRef.current.set(uid, {
+			...existing,
+			hasAvatar: Boolean(url),
+			avatarVersion: nextVersion ?? Date.now(),
+			...url ? {} : { photoURL: "" }
+		});
+		avatarUrlRef.current.set(uid, url);
+		if (nextVersion !== void 0) avatarVersionRef.current.set(uid, nextVersion);
+		scheduleNotify();
+	}, [scheduleNotify]);
+	import_react$1.useEffect(() => {
+		const unsubs = unsubscribesRef.current;
+		const objUrls = objectUrlsRef.current;
+		return () => {
+			unsubs.forEach((fn) => fn());
+			unsubs.clear();
+			objUrls.forEach((url) => {
+				if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+			});
+			objUrls.clear();
+		};
+	}, []);
+	const getUser = import_react$1.useCallback((uid) => {
+		if (!uid) return null;
+		return usersRef.current.get(uid) ?? null;
+	}, []);
+	const getAvatarUrl = import_react$1.useCallback((uid) => {
+		if (!uid) return null;
+		return avatarUrlRef.current.get(uid) ?? null;
+	}, []);
+	const isUserLoaded = import_react$1.useCallback((uid) => {
+		if (!uid) return false;
+		return usersRef.current.has(uid);
+	}, []);
+	const value = import_react$1.useMemo(() => ({
+		ensureSubscribed,
+		getUser,
+		getAvatarUrl,
+		isUserLoaded,
+		setLocalAvatarOverride,
+		version
+	}), [
+		ensureSubscribed,
+		getAvatarUrl,
+		getUser,
+		isUserLoaded,
+		setLocalAvatarOverride,
+		version
+	]);
+	return /* @__PURE__ */ import_jsx_runtime.jsx(UserDirectoryContext.Provider, {
+		value,
+		children
+	});
+}
+function useUserDirectory() {
+	return import_react$1.useContext(UserDirectoryContext);
+}
+function useLiveUser(uid) {
+	const { ensureSubscribed, getUser, getAvatarUrl, isUserLoaded, version } = useUserDirectory();
+	import_react$1.useEffect(() => {
+		if (uid) ensureSubscribed(uid);
+	}, [uid, ensureSubscribed]);
+	return import_react$1.useMemo(() => ({
+		user: getUser(uid),
+		avatarUrl: getAvatarUrl(uid),
+		isLoaded: isUserLoaded(uid)
+	}), [
+		uid,
+		getUser,
+		getAvatarUrl,
+		isUserLoaded,
+		version
+	]);
+}
+// src/lib/audioCall.ts
+/**
+* STRICT DIRECT P2P ONLY:
+* - STUN servers only for NAT traversal / public endpoint discovery.
+* - NO TURN servers, NO media relay servers, NO credentials.
+* - Audio streams travel directly between peers via WebRTC.
+*/
+var STUN_ONLY_RTC_CONFIG = {
+	iceServers: [{ urls: [
+		"stun:stun.l.google.com:19302",
+		"stun:stun1.l.google.com:19302",
+		"stun:stun2.l.google.com:19302",
+		"stun:stun3.l.google.com:19302"
+	] }],
+	iceTransportPolicy: "all",
+	iceCandidatePoolSize: 4
+};
+var DIRECT_P2P_FAILED_MESSAGE = "Direct P2P connection failed. Please try again.";
+var RING_TIMEOUT_MS = 45e3;
+var CONNECT_TIMEOUT_MS = 22e3;
+function getRtdb$1() {
+	return getSharedRtdb();
+}
+function isWebRtcAudioSupported() {
+	return typeof window !== "undefined" && typeof window.RTCPeerConnection !== "undefined" && typeof navigator !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia);
+}
+/**
+* Defensively reject any relay ICE candidate so strict direct P2P is enforced.
+*/
+function isRelayCandidate(candidateStr) {
+	if (!candidateStr) return false;
+	return /\btyp\s+relay\b/i.test(candidateStr);
+}
+/**
+* Verifies the active RTCPeerConnection transport uses direct P2P (no relay pair).
+*/
+async function checkSelectedPairIsDirect(pc) {
+	try {
+		const stats = await pc.getStats();
+		let selectedPair = null;
+		const candidates = /* @__PURE__ */ new Map();
+		stats.forEach((report) => {
+			const rec = report;
+			if (rec.type === "local-candidate" || rec.type === "remote-candidate") candidates.set(String(rec.id), rec);
+			if (rec.type === "candidate-pair" && (rec.selected === true || rec.nominated === true && rec.state === "succeeded")) selectedPair = rec;
+		});
+		if (!selectedPair) return { isDirect: true };
+		const local = candidates.get(String(selectedPair.localCandidateId));
+		const remote = candidates.get(String(selectedPair.remoteCandidateId));
+		const localType = typeof local?.candidateType === "string" ? local.candidateType : void 0;
+		const remoteType = typeof remote?.candidateType === "string" ? remote.candidateType : void 0;
+		if (localType === "relay" || remoteType === "relay") return {
+			isDirect: false,
+			localType,
+			remoteType
+		};
+		return {
+			isDirect: true,
+			localType,
+			remoteType
+		};
+	} catch {
+		return { isDirect: true };
+	}
+}
+async function requestMicrophoneStream() {
+	if (!isWebRtcAudioSupported()) throw new Error("Audio calling is not supported on this device or browser.");
+	try {
+		return await navigator.mediaDevices.getUserMedia({
+			audio: {
+				echoCancellation: true,
+				noiseSuppression: true,
+				autoGainControl: true,
+				channelCount: 1,
+				sampleRate: 48e3
+			},
+			video: false
+		});
+	} catch (err) {
+		const name = err instanceof DOMException ? err.name : "";
+		if (name === "NotAllowedError" || name === "PermissionDeniedError") throw new Error("Microphone permission denied. Please allow microphone access to make calls.");
+		if (name === "NotFoundError" || name === "DevicesNotFoundError") throw new Error("No microphone found on this device.");
+		if (name === "NotReadableError" || name === "TrackStartError") throw new Error("Your microphone is busy in another app. Close it and try again.");
+		throw new Error("Could not access your microphone. Please check device permissions.");
+	}
+}
+function stopMediaStream(stream) {
+	if (!stream) return;
+	stream.getTracks().forEach((track) => {
+		try {
+			track.stop();
+		} catch {}
+	});
+}
+function generateCallId(callerUid, calleeUid) {
+	const randomPart = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function" ? crypto.randomUUID().slice(0, 12) : Math.random().toString(36).slice(2, 14);
+	const a = callerUid.replace(/[^a-zA-Z0-9]/g, "").slice(0, 8);
+	const b = calleeUid.replace(/[^a-zA-Z0-9]/g, "").slice(0, 8);
+	return `call_${Date.now()}_${a}_${b}_${randomPart}`;
+}
+async function isAcceptedFriendForCall(myUid, peerUid) {
+	const db = getRtdb$1();
+	if (!db || !myUid || !peerUid || myUid === peerUid) return false;
+	try {
+		return (await get(ref$2(db, `friends/${myUid}/${peerUid}`))).exists();
+	} catch {
+		return false;
+	}
+}
+async function isPeerBusyForCall(peerUid) {
+	const db = getRtdb$1();
+	if (!db || !peerUid) return false;
+	const now = Date.now();
+	try {
+		const activeSnap = await get(ref$2(db, `userActiveCalls/${peerUid}`));
+		if (activeSnap.exists()) {
+			const marker = activeSnap.val();
+			if (marker?.callId && now - Number(marker.updatedAt || 0) < 75e3) return true;
+		}
+	} catch {}
+	try {
+		const inSnap = await get(ref$2(db, `incomingCalls/${peerUid}`));
+		if (inSnap.exists()) {
+			const inc = inSnap.val();
+			if (inc?.status === "ringing" && now - Number(inc.createdAt || 0) < 5e4) return true;
+		}
+	} catch {
+		return false;
+	}
+	return false;
+}
+async function createCallSessionRecord(session, offer) {
+	const db = getRtdb$1();
+	if (!db) throw new Error("Calling service is not configured.");
+	const payload = {
+		...session,
+		offer: {
+			type: "offer",
+			sdp: offer.sdp
+		}
+	};
+	await set(ref$2(db, `callSessions/${session.id}`), payload);
+}
+async function writeIncomingCall(record) {
+	const db = getRtdb$1();
+	if (!db) throw new Error("Calling service is not configured.");
+	await set(ref$2(db, `incomingCalls/${record.calleeUid}`), record);
+}
+async function clearIncomingCall(calleeUid) {
+	const db = getRtdb$1();
+	if (!db || !calleeUid) return;
+	await remove(ref$2(db, `incomingCalls/${calleeUid}`)).catch(() => {});
+}
+async function updateCallSessionStatus(callId, status, extra) {
+	const db = getRtdb$1();
+	if (!db || !callId) return;
+	const now = Date.now();
+	const isTerminal = status === "rejected" || status === "busy" || status === "missed" || status === "ended" || status === "failed";
+	const patch = {
+		status,
+		updatedAt: now
+	};
+	if (isTerminal) {
+		patch.endedAt = now;
+		if (extra?.endedBy) patch.endedBy = extra.endedBy;
+		if (extra?.endReason) patch.endReason = extra.endReason.slice(0, 160);
+	}
+	await update(ref$2(db, `callSessions/${callId}`), patch);
+}
+async function setCallAnswer(callId, answer) {
+	const db = getRtdb$1();
+	if (!db || !callId) return;
+	await update(ref$2(db, `callSessions/${callId}`), {
+		answer: {
+			type: "answer",
+			sdp: answer.sdp
+		},
+		status: "connecting",
+		updatedAt: Date.now()
+	});
+}
+async function addCallIceCandidate(callId, role, candidate) {
+	const db = getRtdb$1();
+	if (!db || !callId || !candidate?.candidate) return;
+	if (isRelayCandidate(candidate.candidate)) return;
+	const bucket = role === "caller" ? "callerCandidates" : "calleeCandidates";
+	const payload = {
+		candidate: candidate.candidate,
+		sdpMid: candidate.sdpMid ?? null,
+		sdpMLineIndex: candidate.sdpMLineIndex ?? null
+	};
+	await push(ref$2(db, `callSessions/${callId}/${bucket}`), payload).catch(() => {});
+}
+async function setMyActiveCall(uid, callId, peerUid) {
+	const db = getRtdb$1();
+	if (!db || !uid) return () => {};
+	const activeRef = ref$2(db, `userActiveCalls/${uid}`);
+	await set(activeRef, {
+		callId,
+		peerUid,
+		updatedAt: Date.now()
+	}).catch(() => {});
+	const disc = onDisconnect(activeRef);
+	disc.remove().catch(() => {});
+	return () => {
+		disc.cancel().catch(() => {});
+	};
+}
+async function heartbeatMyActiveCall(uid, callId, peerUid) {
+	const db = getRtdb$1();
+	if (!db || !uid) return;
+	await update(ref$2(db, `userActiveCalls/${uid}`), {
+		callId,
+		peerUid,
+		updatedAt: Date.now()
+	}).catch(() => {});
+}
+async function clearMyActiveCall(uid) {
+	const db = getRtdb$1();
+	if (!db || !uid) return;
+	await remove(ref$2(db, `userActiveCalls/${uid}`)).catch(() => {});
+}
+function subscribeIncomingCall(myUid, onIncoming) {
+	const db = getRtdb$1();
+	if (!db || !myUid) {
+		onIncoming(null);
+		return () => {};
+	}
+	return onValue(ref$2(db, `incomingCalls/${myUid}`), (snap) => {
+		onIncoming(snap.exists() ? snap.val() : null);
+	}, () => {
+		onIncoming(null);
+	});
+}
+function subscribeCallSession(callId, onSession) {
+	const db = getRtdb$1();
+	if (!db || !callId) {
+		onSession(null);
+		return () => {};
+	}
+	return onValue(ref$2(db, `callSessions/${callId}`), (snap) => {
+		onSession(snap.exists() ? snap.val() : null);
+	}, () => {});
+}
+function subscribeRemoteCandidates(callId, remoteRole, onCandidate) {
+	const db = getRtdb$1();
+	if (!db || !callId) return () => {};
+	return onChildAdded(ref$2(db, `callSessions/${callId}/${remoteRole === "caller" ? "callerCandidates" : "calleeCandidates"}`), (snap) => {
+		const val = snap.val();
+		if (!val?.candidate || isRelayCandidate(val.candidate)) return;
+		onCandidate(val, snap.key || val.candidate);
+	}, () => {});
+}
+async function getCallSessionOnce(callId) {
+	const db = getRtdb$1();
+	if (!db || !callId) return null;
+	try {
+		const snap = await get(ref$2(db, `callSessions/${callId}`));
+		return snap.exists() ? snap.val() : null;
+	} catch {
+		return null;
+	}
+}
+async function cleanupCallSignaling(callId, calleeUid) {
+	const db = getRtdb$1();
+	if (!db) return;
+	const tasks = [];
+	if (callId) tasks.push(remove(ref$2(db, `callSessions/${callId}`)).catch(() => {}));
+	if (calleeUid) tasks.push(remove(ref$2(db, `incomingCalls/${calleeUid}`)).catch(() => {}));
+	await Promise.all(tasks);
+}
+function registerIncomingCallDisconnectCleanup(calleeUid) {
+	const db = getRtdb$1();
+	if (!db || !calleeUid) return () => {};
+	const disc = onDisconnect(ref$2(db, `incomingCalls/${calleeUid}`));
+	disc.remove().catch(() => {});
+	return () => {
+		disc.cancel().catch(() => {});
+	};
+}
+function startLocalRingtone(mode) {
+	if (typeof window === "undefined") return () => {};
+	const AudioCtx = window.AudioContext || window.webkitAudioContext;
+	if (!AudioCtx) return () => {};
+	let stopped = false;
+	let timer = null;
+	let ctx = null;
+	try {
+		ctx = new AudioCtx();
+	} catch {
+		return () => {};
+	}
+	const playBurst = () => {
+		if (stopped || !ctx) return;
+		if (ctx.state === "suspended") ctx.resume().catch(() => {});
+		const now = ctx.currentTime;
+		const gain = ctx.createGain();
+		gain.gain.setValueAtTime(1e-4, now);
+		gain.connect(ctx.destination);
+		if (mode === "outgoing") {
+			const osc = ctx.createOscillator();
+			osc.type = "sine";
+			osc.frequency.setValueAtTime(440, now);
+			gain.gain.exponentialRampToValueAtTime(.045, now + .05);
+			gain.gain.setValueAtTime(.045, now + .85);
+			gain.gain.exponentialRampToValueAtTime(1e-4, now + .95);
+			osc.connect(gain);
+			osc.start(now);
+			osc.stop(now + 1);
+		} else {
+			const osc1 = ctx.createOscillator();
+			const osc2 = ctx.createOscillator();
+			osc1.type = "sine";
+			osc2.type = "sine";
+			osc1.frequency.setValueAtTime(523.25, now);
+			osc2.frequency.setValueAtTime(659.25, now + .16);
+			gain.gain.exponentialRampToValueAtTime(.06, now + .04);
+			gain.gain.setValueAtTime(.06, now + .35);
+			gain.gain.exponentialRampToValueAtTime(1e-4, now + .55);
+			osc1.connect(gain);
+			osc2.connect(gain);
+			osc1.start(now);
+			osc1.stop(now + .22);
+			osc2.start(now + .16);
+			osc2.stop(now + .58);
+		}
+	};
+	playBurst();
+	timer = window.setInterval(playBurst, mode === "outgoing" ? 2800 : 2200);
+	return () => {
+		stopped = true;
+		if (timer !== null) window.clearInterval(timer);
+		if (ctx) {
+			ctx.close().catch(() => {});
+			ctx = null;
+		}
+	};
+}
+// src/contexts/CallContext.tsx
+var CallContext = import_react$1.createContext({
+	callState: null,
+	isBusy: false,
+	startAudioCall: async () => {},
+	acceptIncomingCall: async () => {},
+	rejectIncomingCall: async () => {},
+	endActiveCall: async () => {},
+	toggleMute: () => {},
+	dismissCallOverlay: () => {}
+});
+var CallProvider = ({ children }) => {
+	const { authUser } = useLocalApp();
+	const { ensureSubscribed } = useUserDirectory();
+	const myUid = authUser?.uid || null;
+	const [callState, setCallState] = import_react$1.useState(null);
+	const pcRef = import_react$1.useRef(null);
+	const localStreamRef = import_react$1.useRef(null);
+	const remoteAudioRef = import_react$1.useRef(null);
+	const remoteStreamRef = import_react$1.useRef(null);
+	const audioAnalyserCleanupRef = import_react$1.useRef(null);
+	const activeCallIdRef = import_react$1.useRef(null);
+	const activeRoleRef = import_react$1.useRef(null);
+	const activePeerUidRef = import_react$1.useRef(null);
+	const phaseRef = import_react$1.useRef("idle");
+	const unsubSessionRef = import_react$1.useRef(null);
+	const unsubCandidatesRef = import_react$1.useRef(null);
+	const cancelActiveDiscRef = import_react$1.useRef(null);
+	const cancelIncomingDiscRef = import_react$1.useRef(null);
+	const stopRingtoneRef = import_react$1.useRef(null);
+	const ringTimerRef = import_react$1.useRef(null);
+	const connectTimerRef = import_react$1.useRef(null);
+	const durationTimerRef = import_react$1.useRef(null);
+	const heartbeatTimerRef = import_react$1.useRef(null);
+	const autoDismissTimerRef = import_react$1.useRef(null);
+	const addedCandidateKeysRef = import_react$1.useRef(/* @__PURE__ */ new Set());
+	const queuedCandidatesRef = import_react$1.useRef([]);
+	const remoteDescSetRef = import_react$1.useRef(false);
+	const answeredHandledRef = import_react$1.useRef(false);
+	const updatePhase = import_react$1.useCallback((next) => {
+		phaseRef.current = next;
+	}, []);
+	const stopRingtone = import_react$1.useCallback(() => {
+		stopRingtoneRef.current?.();
+		stopRingtoneRef.current = null;
+	}, []);
+	const clearAllTimers = import_react$1.useCallback(() => {
+		if (ringTimerRef.current !== null) {
+			window.clearTimeout(ringTimerRef.current);
+			ringTimerRef.current = null;
+		}
+		if (connectTimerRef.current !== null) {
+			window.clearTimeout(connectTimerRef.current);
+			connectTimerRef.current = null;
+		}
+		if (durationTimerRef.current !== null) {
+			window.clearInterval(durationTimerRef.current);
+			durationTimerRef.current = null;
+		}
+		if (heartbeatTimerRef.current !== null) {
+			window.clearInterval(heartbeatTimerRef.current);
+			heartbeatTimerRef.current = null;
+		}
+		if (autoDismissTimerRef.current !== null) {
+			window.clearTimeout(autoDismissTimerRef.current);
+			autoDismissTimerRef.current = null;
+		}
+	}, []);
+	const teardownMediaAndConnections = import_react$1.useCallback(async (opts) => {
+		stopRingtone();
+		clearAllTimers();
+		audioAnalyserCleanupRef.current?.();
+		audioAnalyserCleanupRef.current = null;
+		unsubSessionRef.current?.();
+		unsubSessionRef.current = null;
+		unsubCandidatesRef.current?.();
+		unsubCandidatesRef.current = null;
+		cancelActiveDiscRef.current?.();
+		cancelActiveDiscRef.current = null;
+		cancelIncomingDiscRef.current?.();
+		cancelIncomingDiscRef.current = null;
+		if (pcRef.current) {
+			try {
+				pcRef.current.onicecandidate = null;
+				pcRef.current.ontrack = null;
+				pcRef.current.onconnectionstatechange = null;
+				pcRef.current.oniceconnectionstatechange = null;
+				pcRef.current.close();
+			} catch {}
+			pcRef.current = null;
+		}
+		stopMediaStream(localStreamRef.current);
+		localStreamRef.current = null;
+		if (remoteAudioRef.current) try {
+			remoteAudioRef.current.pause();
+			remoteAudioRef.current.srcObject = null;
+		} catch {}
+		remoteStreamRef.current = null;
+		addedCandidateKeysRef.current.clear();
+		queuedCandidatesRef.current = [];
+		remoteDescSetRef.current = false;
+		answeredHandledRef.current = false;
+		const callId = opts?.callIdOverride ?? activeCallIdRef.current;
+		const calleeUid = opts?.calleeUidOverride ?? (activeRoleRef.current === "caller" ? activePeerUidRef.current : myUid);
+		if (myUid) await clearMyActiveCall(myUid);
+		if (opts?.deleteSignaling && callId) await cleanupCallSignaling(callId, calleeUid || void 0);
+		activeCallIdRef.current = null;
+		activeRoleRef.current = null;
+		activePeerUidRef.current = null;
+	}, [
+		clearAllTimers,
+		myUid,
+		stopRingtone
+	]);
+	const scheduleAutoDismiss = import_react$1.useCallback((ms = 2600) => {
+		if (autoDismissTimerRef.current !== null) window.clearTimeout(autoDismissTimerRef.current);
+		autoDismissTimerRef.current = window.setTimeout(() => {
+			updatePhase("idle");
+			setCallState(null);
+		}, ms);
+	}, [updatePhase]);
+	const finishWithTerminal = import_react$1.useCallback(async (params) => {
+		const callId = activeCallIdRef.current;
+		const role = activeRoleRef.current;
+		const peerUid = activePeerUidRef.current;
+		const calleeUid = role === "caller" ? peerUid : myUid;
+		if (callId && params.signalStatus) await updateCallSessionStatus(callId, params.signalStatus, {
+			endedBy: myUid || void 0,
+			endReason: params.endReason
+		}).catch(() => {});
+		await teardownMediaAndConnections({ deleteSignaling: false });
+		updatePhase(params.phase);
+		setCallState((prev) => prev ? {
+			...prev,
+			phase: params.phase,
+			statusLabel: params.statusLabel,
+			errorMessage: params.errorMessage ?? null,
+			remoteSpeaking: false
+		} : null);
+		if (callId) {
+			const delay = params.deleteSignalingDelayMs ?? 1500;
+			window.setTimeout(() => {
+				cleanupCallSignaling(callId, calleeUid || void 0);
+			}, delay);
+		}
+		if (params.phase === "ended") scheduleAutoDismiss(2e3);
+	}, [
+		myUid,
+		scheduleAutoDismiss,
+		teardownMediaAndConnections,
+		updatePhase
+	]);
+	const attachRemoteAudioMonitor = import_react$1.useCallback((stream) => {
+		audioAnalyserCleanupRef.current?.();
+		audioAnalyserCleanupRef.current = null;
+		if (typeof window === "undefined") return;
+		const AudioCtx = window.AudioContext || window.webkitAudioContext;
+		if (!AudioCtx) return;
+		let ctx = null;
+		let intervalId = null;
+		try {
+			ctx = new AudioCtx();
+			const source = ctx.createMediaStreamSource(stream);
+			const analyser = ctx.createAnalyser();
+			analyser.fftSize = 256;
+			source.connect(analyser);
+			const data = new Uint8Array(analyser.frequencyBinCount);
+			intervalId = window.setInterval(() => {
+				analyser.getByteFrequencyData(data);
+				let sum = 0;
+				for (let i = 0; i < data.length; i += 1) sum += data[i];
+				const speaking = sum / data.length > 14;
+				setCallState((prev) => prev && prev.phase === "connected" && prev.remoteSpeaking !== speaking ? {
+					...prev,
+					remoteSpeaking: speaking
+				} : prev);
+			}, 180);
+		} catch {
+			return;
+		}
+		audioAnalyserCleanupRef.current = () => {
+			if (intervalId !== null) window.clearInterval(intervalId);
+			if (ctx) ctx.close().catch(() => {});
+		};
+	}, []);
+	const flushQueuedCandidates = import_react$1.useCallback(async (pc) => {
+		const queue = queuedCandidatesRef.current.splice(0, queuedCandidatesRef.current.length);
+		for (const init of queue) {
+			if (init.candidate && isRelayCandidate(init.candidate)) continue;
+			try {
+				await pc.addIceCandidate(new RTCIceCandidate(init));
+			} catch {}
+		}
+	}, []);
+	const startDurationTimer = import_react$1.useCallback(() => {
+		if (durationTimerRef.current !== null) return;
+		durationTimerRef.current = window.setInterval(() => {
+			setCallState((prev) => prev && prev.phase === "connected" ? {
+				...prev,
+				durationSec: prev.durationSec + 1
+			} : prev);
+		}, 1e3);
+	}, []);
+	const startHeartbeat = import_react$1.useCallback((uid, callId, peerUid) => {
+		if (heartbeatTimerRef.current !== null) window.clearInterval(heartbeatTimerRef.current);
+		heartbeatTimerRef.current = window.setInterval(() => {
+			heartbeatMyActiveCall(uid, callId, peerUid);
+		}, 2e4);
+	}, []);
+	const createConfiguredPeerConnection = import_react$1.useCallback((callId, role) => {
+		const pc = new RTCPeerConnection(STUN_ONLY_RTC_CONFIG);
+		pc.onicecandidate = (event) => {
+			if (!event.candidate || !event.candidate.candidate) return;
+			if (isRelayCandidate(event.candidate.candidate)) return;
+			addCallIceCandidate(callId, role, event.candidate);
+		};
+		pc.ontrack = (event) => {
+			const stream = event.streams[0] || new MediaStream([event.track]);
+			remoteStreamRef.current = stream;
+			if (remoteAudioRef.current) {
+				remoteAudioRef.current.srcObject = stream;
+				remoteAudioRef.current.play().catch(() => {});
+			}
+			attachRemoteAudioMonitor(stream);
+		};
+		const handleConnected = async () => {
+			if (phaseRef.current === "connected") return;
+			if (!(await checkSelectedPairIsDirect(pc)).isDirect) {
+				finishWithTerminal({
+					phase: "error",
+					statusLabel: "Connection failed",
+					errorMessage: DIRECT_P2P_FAILED_MESSAGE,
+					signalStatus: "failed",
+					endReason: "relay_blocked"
+				});
+				return;
+			}
+			stopRingtone();
+			if (ringTimerRef.current !== null) {
+				window.clearTimeout(ringTimerRef.current);
+				ringTimerRef.current = null;
+			}
+			if (connectTimerRef.current !== null) {
+				window.clearTimeout(connectTimerRef.current);
+				connectTimerRef.current = null;
+			}
+			updatePhase("connected");
+			updateCallSessionStatus(callId, "connected").catch(() => {});
+			setCallState((prev) => prev ? {
+				...prev,
+				phase: "connected",
+				statusLabel: "Connected",
+				errorMessage: null,
+				isDirectVerified: true
+			} : null);
+			startDurationTimer();
+		};
+		pc.onconnectionstatechange = () => {
+			const state = pc.connectionState;
+			if (state === "connected") handleConnected();
+			else if (state === "failed") finishWithTerminal({
+				phase: "error",
+				statusLabel: "Connection failed",
+				errorMessage: DIRECT_P2P_FAILED_MESSAGE,
+				signalStatus: "failed",
+				endReason: "direct_p2p_failed"
+			});
+			else if (state === "disconnected") {
+				if (phaseRef.current === "connected") {
+					setCallState((prev) => prev ? {
+						...prev,
+						statusLabel: "Reconnecting…"
+					} : null);
+					if (connectTimerRef.current !== null) window.clearTimeout(connectTimerRef.current);
+					connectTimerRef.current = window.setTimeout(() => {
+						if (pc.connectionState !== "connected") finishWithTerminal({
+							phase: "error",
+							statusLabel: "Call disconnected",
+							errorMessage: DIRECT_P2P_FAILED_MESSAGE,
+							signalStatus: "failed",
+							endReason: "disconnected"
+						});
+					}, 8e3);
+				}
+			}
+		};
+		pc.oniceconnectionstatechange = () => {
+			const iceState = pc.iceConnectionState;
+			if (iceState === "connected" || iceState === "completed") handleConnected();
+			else if (iceState === "failed") finishWithTerminal({
+				phase: "error",
+				statusLabel: "Connection failed",
+				errorMessage: DIRECT_P2P_FAILED_MESSAGE,
+				signalStatus: "failed",
+				endReason: "ice_failed"
+			});
+		};
+		return pc;
+	}, [
+		attachRemoteAudioMonitor,
+		finishWithTerminal,
+		startDurationTimer,
+		stopRingtone,
+		updatePhase
+	]);
+	import_react$1.useEffect(() => {
+		if (!myUid || !isRealtimeDbConfigured()) return;
+		const unsub = subscribeIncomingCall(myUid, (incoming) => {
+			if (!incoming) {
+				if (phaseRef.current === "incoming") {
+					stopRingtone();
+					updatePhase("ended");
+					setCallState((prev) => prev ? {
+						...prev,
+						phase: "ended",
+						statusLabel: "Missed call"
+					} : null);
+					activeCallIdRef.current = null;
+					activeRoleRef.current = null;
+					activePeerUidRef.current = null;
+					scheduleAutoDismiss(2e3);
+				}
+				return;
+			}
+			if (incoming.status !== "ringing") return;
+			if (Date.now() - Number(incoming.createdAt || 0) > 5e4) {
+				clearIncomingCall(myUid);
+				return;
+			}
+			if (activeCallIdRef.current === incoming.callId) return;
+			if (phaseRef.current !== "idle" && phaseRef.current !== "ended" && phaseRef.current !== "error") {
+				updateCallSessionStatus(incoming.callId, "busy", {
+					endedBy: myUid,
+					endReason: "busy"
+				}).catch(() => {});
+				return;
+			}
+			ensureSubscribed(incoming.callerUid);
+			activeCallIdRef.current = incoming.callId;
+			activeRoleRef.current = "callee";
+			activePeerUidRef.current = incoming.callerUid;
+			updatePhase("incoming");
+			setCallState({
+				phase: "incoming",
+				role: "callee",
+				callId: incoming.callId,
+				peerUid: incoming.callerUid,
+				statusLabel: "Incoming audio call…",
+				errorMessage: null,
+				isMuted: false,
+				durationSec: 0,
+				isDirectVerified: false,
+				remoteSpeaking: false
+			});
+			stopRingtone();
+			stopRingtoneRef.current = startLocalRingtone("incoming");
+			unsubSessionRef.current?.();
+			unsubSessionRef.current = subscribeCallSession(incoming.callId, (session) => {
+				if (!session) return;
+				if (phaseRef.current === "incoming" && (session.status === "ended" || session.status === "missed" || session.status === "failed")) {
+					stopRingtone();
+					unsubSessionRef.current?.();
+					unsubSessionRef.current = null;
+					activeCallIdRef.current = null;
+					activeRoleRef.current = null;
+					activePeerUidRef.current = null;
+					updatePhase("ended");
+					setCallState((prev) => prev ? {
+						...prev,
+						phase: "ended",
+						statusLabel: session.status === "missed" ? "Missed call" : "Call ended"
+					} : null);
+					scheduleAutoDismiss(2e3);
+				}
+			});
+		});
+		return () => {
+			unsub();
+		};
+	}, [
+		ensureSubscribed,
+		myUid,
+		scheduleAutoDismiss,
+		stopRingtone,
+		updatePhase
+	]);
+	import_react$1.useEffect(() => {
+		return () => {
+			teardownMediaAndConnections({ deleteSignaling: false });
+		};
+	}, [teardownMediaAndConnections]);
+	const startAudioCall = import_react$1.useCallback(async (peerUid, peerName, peerUsername) => {
+		if (!myUid || !isRealtimeDbConfigured()) {
+			setCallState({
+				phase: "error",
+				role: "caller",
+				callId: "",
+				peerUid,
+				peerNameFallback: peerName,
+				peerUsernameFallback: peerUsername,
+				statusLabel: "Unavailable",
+				errorMessage: "Please sign in to place audio calls.",
+				isMuted: false,
+				durationSec: 0,
+				isDirectVerified: false,
+				remoteSpeaking: false
+			});
+			updatePhase("error");
+			return;
+		}
+		if (peerUid === myUid) return;
+		if (phaseRef.current !== "idle" && phaseRef.current !== "ended" && phaseRef.current !== "error") return;
+		ensureSubscribed(peerUid);
+		if (autoDismissTimerRef.current !== null) {
+			window.clearTimeout(autoDismissTimerRef.current);
+			autoDismissTimerRef.current = null;
+		}
+		const tempCallId = generateCallId(myUid, peerUid);
+		activeCallIdRef.current = tempCallId;
+		activeRoleRef.current = "caller";
+		activePeerUidRef.current = peerUid;
+		updatePhase("calling");
+		setCallState({
+			phase: "calling",
+			role: "caller",
+			callId: tempCallId,
+			peerUid,
+			peerNameFallback: peerName,
+			peerUsernameFallback: peerUsername,
+			statusLabel: "Calling…",
+			errorMessage: null,
+			isMuted: false,
+			durationSec: 0,
+			isDirectVerified: false,
+			remoteSpeaking: false
+		});
+		try {
+			if (!isWebRtcAudioSupported()) throw new Error("Audio calling is not supported in this browser.");
+			if (!await isAcceptedFriendForCall(myUid, peerUid)) throw new Error("You can only call accepted friends.");
+			if (await isPeerBusyForCall(peerUid)) {
+				await teardownMediaAndConnections({ deleteSignaling: false });
+				updatePhase("ended");
+				setCallState({
+					phase: "ended",
+					role: "caller",
+					callId: tempCallId,
+					peerUid,
+					peerNameFallback: peerName,
+					peerUsernameFallback: peerUsername,
+					statusLabel: "User is busy on another call",
+					errorMessage: null,
+					isMuted: false,
+					durationSec: 0,
+					isDirectVerified: false,
+					remoteSpeaking: false
+				});
+				scheduleAutoDismiss(2600);
+				return;
+			}
+			const stream = await requestMicrophoneStream();
+			localStreamRef.current = stream;
+			const pc = createConfiguredPeerConnection(tempCallId, "caller");
+			pcRef.current = pc;
+			stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+			const offer = await pc.createOffer({
+				offerToReceiveAudio: true,
+				offerToReceiveVideo: false
+			});
+			await pc.setLocalDescription(offer);
+			const now = Date.now();
+			await createCallSessionRecord({
+				id: tempCallId,
+				callerUid: myUid,
+				calleeUid: peerUid,
+				status: "ringing",
+				createdAt: now,
+				updatedAt: now
+			}, {
+				type: "offer",
+				sdp: offer.sdp || ""
+			});
+			await writeIncomingCall({
+				callId: tempCallId,
+				callerUid: myUid,
+				calleeUid: peerUid,
+				status: "ringing",
+				createdAt: now
+			});
+			cancelIncomingDiscRef.current = registerIncomingCallDisconnectCleanup(peerUid);
+			cancelActiveDiscRef.current = await setMyActiveCall(myUid, tempCallId, peerUid);
+			startHeartbeat(myUid, tempCallId, peerUid);
+			updatePhase("ringing");
+			setCallState((prev) => prev ? {
+				...prev,
+				statusLabel: "Ringing…",
+				phase: "ringing"
+			} : null);
+			stopRingtoneRef.current = startLocalRingtone("outgoing");
+			unsubCandidatesRef.current = subscribeRemoteCandidates(tempCallId, "callee", (cand, key) => {
+				if (addedCandidateKeysRef.current.has(key)) return;
+				addedCandidateKeysRef.current.add(key);
+				if (remoteDescSetRef.current && pcRef.current) pcRef.current.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+				else queuedCandidatesRef.current.push(cand);
+			});
+			unsubSessionRef.current = subscribeCallSession(tempCallId, (session) => {
+				if (!session) return;
+				if (session.answer?.sdp && !answeredHandledRef.current && pcRef.current) {
+					answeredHandledRef.current = true;
+					stopRingtone();
+					if (ringTimerRef.current !== null) {
+						window.clearTimeout(ringTimerRef.current);
+						ringTimerRef.current = null;
+					}
+					updatePhase("connecting");
+					setCallState((prev) => prev ? {
+						...prev,
+						phase: "connecting",
+						statusLabel: "Connecting…"
+					} : null);
+					pcRef.current.setRemoteDescription(new RTCSessionDescription(session.answer)).then(async () => {
+						remoteDescSetRef.current = true;
+						if (pcRef.current) await flushQueuedCandidates(pcRef.current);
+					}).catch(() => {
+						finishWithTerminal({
+							phase: "error",
+							statusLabel: "Connection failed",
+							errorMessage: DIRECT_P2P_FAILED_MESSAGE,
+							signalStatus: "failed",
+							endReason: "sdp_answer_error"
+						});
+					});
+					if (connectTimerRef.current !== null) window.clearTimeout(connectTimerRef.current);
+					connectTimerRef.current = window.setTimeout(() => {
+						if (phaseRef.current !== "connected") finishWithTerminal({
+							phase: "error",
+							statusLabel: "Connection failed",
+							errorMessage: DIRECT_P2P_FAILED_MESSAGE,
+							signalStatus: "failed",
+							endReason: "p2p_timeout"
+						});
+					}, CONNECT_TIMEOUT_MS);
+				}
+				if (session.status === "rejected") finishWithTerminal({
+					phase: "ended",
+					statusLabel: "Call declined",
+					deleteSignalingDelayMs: 600
+				});
+				else if (session.status === "busy") finishWithTerminal({
+					phase: "ended",
+					statusLabel: "User is busy",
+					deleteSignalingDelayMs: 600
+				});
+				else if (session.status === "ended" && phaseRef.current !== "ended") finishWithTerminal({
+					phase: "ended",
+					statusLabel: "Call ended",
+					deleteSignalingDelayMs: 600
+				});
+				else if (session.status === "failed" && phaseRef.current !== "error") finishWithTerminal({
+					phase: "error",
+					statusLabel: "Connection failed",
+					errorMessage: DIRECT_P2P_FAILED_MESSAGE,
+					deleteSignalingDelayMs: 600
+				});
+			});
+			ringTimerRef.current = window.setTimeout(() => {
+				if (phaseRef.current === "ringing" || phaseRef.current === "calling") finishWithTerminal({
+					phase: "ended",
+					statusLabel: "No answer",
+					signalStatus: "missed",
+					endReason: "no_answer"
+				});
+			}, RING_TIMEOUT_MS);
+		} catch (err) {
+			const message = err instanceof Error ? err.message : DIRECT_P2P_FAILED_MESSAGE;
+			await teardownMediaAndConnections({
+				deleteSignaling: true,
+				callIdOverride: tempCallId,
+				calleeUidOverride: peerUid
+			});
+			updatePhase("error");
+			setCallState({
+				phase: "error",
+				role: "caller",
+				callId: tempCallId,
+				peerUid,
+				peerNameFallback: peerName,
+				peerUsernameFallback: peerUsername,
+				statusLabel: "Call could not start",
+				errorMessage: message,
+				isMuted: false,
+				durationSec: 0,
+				isDirectVerified: false,
+				remoteSpeaking: false
+			});
+		}
+	}, [
+		createConfiguredPeerConnection,
+		ensureSubscribed,
+		finishWithTerminal,
+		flushQueuedCandidates,
+		myUid,
+		scheduleAutoDismiss,
+		startHeartbeat,
+		stopRingtone,
+		teardownMediaAndConnections,
+		updatePhase
+	]);
+	const acceptIncomingCall = import_react$1.useCallback(async () => {
+		const callId = activeCallIdRef.current;
+		const callerUid = activePeerUidRef.current;
+		if (!myUid || !callId || !callerUid || phaseRef.current !== "incoming") return;
+		stopRingtone();
+		updatePhase("connecting");
+		setCallState((prev) => prev ? {
+			...prev,
+			phase: "connecting",
+			statusLabel: "Connecting…",
+			errorMessage: null
+		} : null);
+		try {
+			const session = await getCallSessionOnce(callId);
+			if (!session || !session.offer?.sdp || session.status === "ended" || session.status === "missed") {
+				await clearIncomingCall(myUid);
+				await teardownMediaAndConnections({ deleteSignaling: false });
+				updatePhase("ended");
+				setCallState((prev) => prev ? {
+					...prev,
+					phase: "ended",
+					statusLabel: "Call ended"
+				} : null);
+				scheduleAutoDismiss(1800);
+				return;
+			}
+			const stream = await requestMicrophoneStream();
+			localStreamRef.current = stream;
+			const pc = createConfiguredPeerConnection(callId, "callee");
+			pcRef.current = pc;
+			stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+			await clearIncomingCall(myUid);
+			cancelActiveDiscRef.current = await setMyActiveCall(myUid, callId, callerUid);
+			startHeartbeat(myUid, callId, callerUid);
+			unsubCandidatesRef.current = subscribeRemoteCandidates(callId, "caller", (cand, key) => {
+				if (addedCandidateKeysRef.current.has(key)) return;
+				addedCandidateKeysRef.current.add(key);
+				if (remoteDescSetRef.current && pcRef.current) pcRef.current.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+				else queuedCandidatesRef.current.push(cand);
+			});
+			await pc.setRemoteDescription(new RTCSessionDescription(session.offer));
+			remoteDescSetRef.current = true;
+			await flushQueuedCandidates(pc);
+			const answer = await pc.createAnswer();
+			await pc.setLocalDescription(answer);
+			await setCallAnswer(callId, {
+				type: "answer",
+				sdp: answer.sdp || ""
+			});
+			unsubSessionRef.current?.();
+			unsubSessionRef.current = subscribeCallSession(callId, (updated) => {
+				if (!updated) return;
+				if (updated.status === "ended" && phaseRef.current !== "ended") finishWithTerminal({
+					phase: "ended",
+					statusLabel: "Call ended",
+					deleteSignalingDelayMs: 600
+				});
+				else if (updated.status === "failed" && phaseRef.current !== "error") finishWithTerminal({
+					phase: "error",
+					statusLabel: "Connection failed",
+					errorMessage: DIRECT_P2P_FAILED_MESSAGE,
+					deleteSignalingDelayMs: 600
+				});
+			});
+			if (connectTimerRef.current !== null) window.clearTimeout(connectTimerRef.current);
+			connectTimerRef.current = window.setTimeout(() => {
+				if (phaseRef.current !== "connected") finishWithTerminal({
+					phase: "error",
+					statusLabel: "Connection failed",
+					errorMessage: DIRECT_P2P_FAILED_MESSAGE,
+					signalStatus: "failed",
+					endReason: "p2p_timeout"
+				});
+			}, CONNECT_TIMEOUT_MS);
+		} catch (err) {
+			const message = err instanceof Error ? err.message : DIRECT_P2P_FAILED_MESSAGE;
+			await clearIncomingCall(myUid);
+			await finishWithTerminal({
+				phase: "error",
+				statusLabel: "Call failed",
+				errorMessage: message,
+				signalStatus: "failed",
+				endReason: "accept_failed"
+			});
+		}
+	}, [
+		createConfiguredPeerConnection,
+		finishWithTerminal,
+		flushQueuedCandidates,
+		myUid,
+		scheduleAutoDismiss,
+		startHeartbeat,
+		stopRingtone,
+		teardownMediaAndConnections,
+		updatePhase
+	]);
+	const rejectIncomingCall = import_react$1.useCallback(async () => {
+		const callId = activeCallIdRef.current;
+		if (!myUid || !callId) return;
+		stopRingtone();
+		await clearIncomingCall(myUid);
+		await finishWithTerminal({
+			phase: "ended",
+			statusLabel: "Call declined",
+			signalStatus: "rejected",
+			endReason: "rejected",
+			deleteSignalingDelayMs: 1200
+		});
+	}, [
+		finishWithTerminal,
+		myUid,
+		stopRingtone
+	]);
+	const endActiveCall = import_react$1.useCallback(async () => {
+		if (!activeCallIdRef.current) {
+			updatePhase("idle");
+			setCallState(null);
+			return;
+		}
+		const label = phaseRef.current === "calling" || phaseRef.current === "ringing" ? "Call canceled" : "Call ended";
+		await finishWithTerminal({
+			phase: "ended",
+			statusLabel: label,
+			signalStatus: "ended",
+			endReason: "hangup",
+			deleteSignalingDelayMs: 1200
+		});
+	}, [finishWithTerminal, updatePhase]);
+	const toggleMute = import_react$1.useCallback(() => {
+		const stream = localStreamRef.current;
+		if (!stream) return;
+		const tracks = stream.getAudioTracks();
+		if (tracks.length === 0) return;
+		const nextMuted = tracks[0].enabled;
+		tracks.forEach((t) => {
+			t.enabled = !nextMuted;
+		});
+		setCallState((prev) => prev ? {
+			...prev,
+			isMuted: nextMuted
+		} : null);
+	}, []);
+	const dismissCallOverlay = import_react$1.useCallback(() => {
+		if (autoDismissTimerRef.current !== null) {
+			window.clearTimeout(autoDismissTimerRef.current);
+			autoDismissTimerRef.current = null;
+		}
+		if (phaseRef.current === "ended" || phaseRef.current === "error") {
+			updatePhase("idle");
+			setCallState(null);
+		}
+	}, [updatePhase]);
+	const isBusy = Boolean(callState && callState.phase !== "idle" && callState.phase !== "ended" && callState.phase !== "error");
+	const value = import_react$1.useMemo(() => ({
+		callState,
+		isBusy,
+		startAudioCall,
+		acceptIncomingCall,
+		rejectIncomingCall,
+		endActiveCall,
+		toggleMute,
+		dismissCallOverlay
+	}), [
+		acceptIncomingCall,
+		callState,
+		dismissCallOverlay,
+		endActiveCall,
+		isBusy,
+		rejectIncomingCall,
+		startAudioCall,
+		toggleMute
+	]);
+	return /* @__PURE__ */ import_jsx_runtime.jsxs(CallContext.Provider, {
+		value,
+		children: [children, /* @__PURE__ */ import_jsx_runtime.jsx("audio", {
+			ref: remoteAudioRef,
+			autoPlay: true,
+			playsInline: true,
+			className: "hidden"
+		})]
+	});
+};
+function useCall() {
+	return import_react$1.useContext(CallContext);
+}
 // src/components/ErrorBoundary.tsx
 var ErrorBoundary = class extends import_react$1.Component {
 	constructor(..._args) {
@@ -43395,6 +45444,240 @@ var ErrorBoundary = class extends import_react$1.Component {
 		});
 		return this.props.children;
 	}
+};
+// src/components/Avatar.tsx
+var SIZE_CLASSES$1 = {
+	xs: "w-7 h-7 text-[10px]",
+	sm: "w-9 h-9 text-xs",
+	md: "w-11 h-11 text-sm",
+	lg: "w-14 h-14 text-base",
+	xl: "w-20 h-20 text-xl"
+};
+var Avatar = ({ userId, mediaId, remoteUrl, previewSrc, name, size = "md", className = "" }) => {
+	const { user: liveUser, avatarUrl: liveAvatarUrl, isLoaded: isLiveLoaded } = useLiveUser(userId);
+	const [localSrc, setLocalSrc] = import_react$1.useState(previewSrc || remoteUrl || null);
+	const [failed, setFailed] = import_react$1.useState(false);
+	import_react$1.useEffect(() => {
+		let active = true;
+		setFailed(false);
+		if (previewSrc) {
+			setLocalSrc(previewSrc);
+			return () => {
+				active = false;
+			};
+		}
+		if (!mediaId) {
+			setLocalSrc(remoteUrl || null);
+			return () => {
+				active = false;
+			};
+		}
+		getMediaObjectUrl(mediaId).then((url) => {
+			if (active) setLocalSrc(url || remoteUrl || null);
+		}).catch(() => {
+			if (active) setLocalSrc(remoteUrl || null);
+		});
+		return () => {
+			active = false;
+		};
+	}, [
+		mediaId,
+		remoteUrl,
+		previewSrc
+	]);
+	const effectiveName = (liveUser?.displayName || name || "?").trim();
+	let resolvedSrc = null;
+	if (previewSrc) resolvedSrc = previewSrc;
+	else if (userId && isLiveLoaded) {
+		if (liveUser?.hasAvatar === true) resolvedSrc = liveAvatarUrl || (mediaId ? localSrc : null);
+		else if (liveUser?.photoURL) resolvedSrc = liveUser.photoURL;
+		else resolvedSrc = null;
+	} else if (liveAvatarUrl) resolvedSrc = liveAvatarUrl;
+	else resolvedSrc = localSrc;
+	import_react$1.useEffect(() => {
+		setFailed(false);
+	}, [resolvedSrc]);
+	const initials = effectiveName.split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() || "").join("");
+	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+		className: `relative rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center overflow-hidden shrink-0 ${SIZE_CLASSES$1[size]} ${className}`,
+		children: resolvedSrc && !failed ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+			src: resolvedSrc,
+			alt: effectiveName,
+			decoding: "async",
+			referrerPolicy: "no-referrer",
+			onError: () => setFailed(true),
+			className: "w-full h-full object-cover rounded-full"
+		}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+			className: "font-semibold text-neutral-300 select-none",
+			children: initials || "?"
+		})
+	});
+};
+// src/components/AudioCallOverlay.tsx
+function formatCallDuration(totalSec) {
+	const mins = Math.floor(totalSec / 60);
+	const secs = totalSec % 60;
+	return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+}
+var AudioCallOverlay = () => {
+	const { callState, acceptIncomingCall, rejectIncomingCall, endActiveCall, toggleMute, dismissCallOverlay } = useCall();
+	const { user: peerUser } = useLiveUser(callState?.peerUid || null);
+	if (!callState || callState.phase === "idle") return null;
+	const displayName = peerUser?.displayName || callState.peerNameFallback || "Member";
+	const username = peerUser?.username || callState.peerUsernameFallback || callState.peerUid.slice(0, 8);
+	const isRingingOrCalling = callState.phase === "incoming" || callState.phase === "calling" || callState.phase === "ringing";
+	const isConnecting = callState.phase === "connecting";
+	const isConnected = callState.phase === "connected";
+	const isEnded = callState.phase === "ended";
+	const isError = callState.phase === "error";
+	const showPulse = isRingingOrCalling || isConnected && callState.remoteSpeaking;
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		role: "dialog",
+		"aria-modal": "true",
+		"aria-label": `Audio call with ${displayName}`,
+		className: "fixed inset-0 z-[70] bg-black/95 backdrop-blur-xl flex flex-col items-center justify-between px-6 py-10 sm:py-14 text-white",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "w-full max-w-sm flex items-center justify-between",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "inline-flex items-center gap-1.5 text-[11px] font-medium text-neutral-400",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(ShieldCheck, { className: "w-3.5 h-3.5 text-emerald-400 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Direct P2P Audio" })]
+				}), (isEnded || isError) && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: dismissCallOverlay,
+					"aria-label": "Close call screen",
+					className: "p-2 rounded-full text-neutral-400 hover:text-white hover:bg-neutral-900 transition-colors",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-5 h-5" })
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex flex-col items-center text-center space-y-6 my-auto",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "relative flex items-center justify-center",
+						children: [showPulse && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "absolute w-32 h-32 sm:w-36 sm:h-36 rounded-full border border-white/20 animate-ping" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "absolute w-28 h-28 sm:w-32 sm:h-32 rounded-full bg-white/5 animate-pulse" })] }), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: `relative rounded-full p-1 transition-transform duration-300 ${isConnected && callState.remoteSpeaking ? "ring-2 ring-emerald-400 scale-105" : isError ? "ring-2 ring-rose-500/70" : "ring-1 ring-neutral-800"}`,
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+								userId: callState.peerUid,
+								name: displayName,
+								size: "xl",
+								className: "!w-24 !h-24 sm:!w-28 sm:!h-28 text-2xl border-2 border-black"
+							})
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-1.5 max-w-xs",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+							className: "text-xl sm:text-2xl font-semibold tracking-tight text-white truncate",
+							children: displayName
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+							className: "text-xs text-neutral-500 truncate",
+							children: ["@", username]
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "min-h-[56px] flex flex-col items-center justify-center gap-2",
+						children: [isConnected ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "inline-flex items-center gap-2 text-xs font-medium text-emerald-400",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { className: "w-2 h-2 rounded-full bg-emerald-400 animate-pulse" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: callState.statusLabel })]
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "text-2xl font-mono font-medium tracking-wider text-white tabular-nums",
+								children: formatCallDuration(callState.durationSec)
+							}),
+							callState.isMuted && /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-[11px] text-amber-300",
+								children: "Microphone muted"
+							})
+						] }) : isConnecting ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "inline-flex items-center gap-2 text-sm text-neutral-300",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin text-white" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: callState.statusLabel })]
+						}) : isError ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "max-w-xs space-y-2",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "inline-flex items-center gap-1.5 text-sm font-medium text-rose-400",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleAlert, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: callState.statusLabel })]
+							}), callState.errorMessage && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								className: "text-xs text-rose-200/90 bg-rose-950/40 border border-rose-500/30 rounded-xl px-4 py-2.5 leading-relaxed",
+								children: callState.errorMessage
+							})]
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "text-sm font-medium text-neutral-300",
+							children: callState.statusLabel
+						}), isConnected && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "flex items-end justify-center gap-1 h-4 mt-1",
+							"aria-hidden": "true",
+							children: [
+								0,
+								1,
+								2,
+								3,
+								4
+							].map((idx) => /* @__PURE__ */ import_jsx_runtime.jsx("span", { className: `w-1 rounded-full transition-all duration-150 ${callState.remoteSpeaking ? idx % 2 === 0 ? "h-4 bg-emerald-400" : "h-2.5 bg-emerald-300" : "h-1 bg-neutral-700"}` }, idx))
+						})]
+					})
+				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "w-full max-w-sm flex items-center justify-center gap-6 pb-[env(safe-area-inset-bottom)]",
+				children: callState.phase === "incoming" ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-col items-center gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => void rejectIncomingCall(),
+						"aria-label": "Reject call",
+						className: "w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 active:scale-95 flex items-center justify-center text-white shadow-lg shadow-rose-950/50 transition-all",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(PhoneOff, { className: "w-6 h-6" })
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "text-xs text-neutral-400",
+						children: "Reject"
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-col items-center gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => void acceptIncomingCall(),
+						"aria-label": "Accept call",
+						className: "w-16 h-16 rounded-full bg-emerald-500 hover:bg-emerald-400 active:scale-95 flex items-center justify-center text-black shadow-lg shadow-emerald-950/50 transition-all",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(Phone, { className: "w-6 h-6" })
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "text-xs text-neutral-300",
+						children: "Accept"
+					})]
+				})] }) : isEnded || isError ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: dismissCallOverlay,
+					className: "min-h-[46px] px-8 py-2.5 rounded-full bg-white text-black text-sm font-semibold hover:bg-neutral-200 transition-colors",
+					children: "Close"
+				}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-col items-center gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: toggleMute,
+						"aria-label": callState.isMuted ? "Unmute microphone" : "Mute microphone",
+						className: `w-14 h-14 rounded-full border flex items-center justify-center active:scale-95 transition-all ${callState.isMuted ? "bg-white text-black border-white" : "bg-neutral-900 text-white border-neutral-700 hover:bg-neutral-800"}`,
+						children: callState.isMuted ? /* @__PURE__ */ import_jsx_runtime.jsx(MicOff, { className: "w-5 h-5" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Mic, { className: "w-5 h-5" })
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "text-xs text-neutral-400",
+						children: callState.isMuted ? "Unmute" : "Mute"
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex flex-col items-center gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => void endActiveCall(),
+						"aria-label": "End call",
+						className: "w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-500 active:scale-95 flex items-center justify-center text-white shadow-lg shadow-rose-950/50 transition-all",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(PhoneOff, { className: "w-6 h-6" })
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "text-xs text-neutral-400",
+						children: "End Call"
+					})]
+				})] })
+			})
+		]
+	});
 };
 // src/assets/images/spiderman_hero_banner_1797947433109.jpg
 var spiderman_hero_banner_1797947433109_default = new URL("spiderman_hero_banner_1797947433109-8iKJE8Z6.jpg", import.meta.url).href;
@@ -43895,61 +46178,6 @@ var SignInScreen = () => {
 				]
 			})]
 		})]
-	});
-};
-// src/components/Avatar.tsx
-var SIZE_CLASSES$1 = {
-	xs: "w-7 h-7 text-[10px]",
-	sm: "w-9 h-9 text-xs",
-	md: "w-11 h-11 text-sm",
-	lg: "w-14 h-14 text-base",
-	xl: "w-20 h-20 text-xl"
-};
-var Avatar = ({ mediaId, remoteUrl, previewSrc, name, size = "md", className = "" }) => {
-	const [src, setSrc] = import_react$1.useState(previewSrc || remoteUrl || null);
-	const [failed, setFailed] = import_react$1.useState(false);
-	import_react$1.useEffect(() => {
-		let active = true;
-		setFailed(false);
-		if (previewSrc) {
-			setSrc(previewSrc);
-			return () => {
-				active = false;
-			};
-		}
-		if (!mediaId) {
-			setSrc(remoteUrl || null);
-			return () => {
-				active = false;
-			};
-		}
-		getMediaObjectUrl(mediaId).then((url) => {
-			if (active) setSrc(url || remoteUrl || null);
-		}).catch(() => {
-			if (active) setSrc(remoteUrl || null);
-		});
-		return () => {
-			active = false;
-		};
-	}, [
-		mediaId,
-		remoteUrl,
-		previewSrc
-	]);
-	const initials = (name || "?").trim().split(/\s+/).slice(0, 2).map((part) => part[0]?.toUpperCase() || "").join("");
-	return /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-		className: `relative rounded-full bg-neutral-900 border border-neutral-800 flex items-center justify-center overflow-hidden shrink-0 ${SIZE_CLASSES$1[size]} ${className}`,
-		children: src && !failed ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
-			src,
-			alt: name,
-			decoding: "async",
-			referrerPolicy: "no-referrer",
-			onError: () => setFailed(true),
-			className: "w-full h-full object-cover rounded-full"
-		}) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-			className: "font-semibold text-neutral-300 select-none",
-			children: initials || "?"
-		})
 	});
 };
 // src/components/PostMusicPlayer.tsx
@@ -44702,6 +46930,10 @@ var DEFAULT_MAX_OPERATION_RETRY_TIME = 12e4;
 */
 var DEFAULT_MAX_UPLOAD_RETRY_TIME = 6e5;
 /**
+* 1 second
+*/
+var DEFAULT_MIN_SLEEP_TIME_MILLIS = 1e3;
+/**
 * @license
 * Copyright 2017 Google LLC
 *
@@ -44832,6 +47064,9 @@ function noDefaultBucket() {
 }
 function cannotSliceBlob() {
 	return new StorageError(StorageErrorCode.CANNOT_SLICE_BLOB, "Cannot slice blob for upload. Please retry the upload.");
+}
+function serverFileWrongSize() {
+	return new StorageError(StorageErrorCode.SERVER_FILE_WRONG_SIZE, "Server recorded incorrect upload file size, please retry the upload.");
 }
 function noDownloadURL() {
 	return new StorageError(StorageErrorCode.NO_DOWNLOAD_URL, "The given file does not have any download URLs.");
@@ -45117,6 +47352,9 @@ function stop(id) {
 */
 function isJustDef(p) {
 	return p !== void 0;
+}
+function isFunction(p) {
+	return typeof p === "function";
 }
 function isNonArrayObject(p) {
 	return typeof p === "object" && !Array.isArray(p);
@@ -45976,6 +48214,14 @@ function objectErrorHandler(location) {
 	}
 	return errorHandler;
 }
+function getMetadata$2(service, location, mappings) {
+	const url = makeUrl(location.fullServerUrl(), service.host, service._protocol);
+	const method = "GET";
+	const timeout = service.maxOperationRetryTime;
+	const requestInfo = new RequestInfo(url, method, metadataHandler(service, mappings), timeout);
+	requestInfo.errorHandler = objectErrorHandler(location);
+	return requestInfo;
+}
 function getDownloadUrl(service, location, mappings) {
 	const url = makeUrl(location.fullServerUrl(), service.host, service._protocol);
 	const method = "GET";
@@ -46032,21 +48278,140 @@ function multipartUpload(service, location, mappings, blob, metadata) {
 	return requestInfo;
 }
 /**
-* @license
-* Copyright 2017 Google LLC
-*
-* Licensed under the Apache License, Version 2.0 (the "License");
-* you may not use this file except in compliance with the License.
-* You may obtain a copy of the License at
-*
-*   http://www.apache.org/licenses/LICENSE-2.0
-*
-* Unless required by applicable law or agreed to in writing, software
-* distributed under the License is distributed on an "AS IS" BASIS,
-* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-* See the License for the specific language governing permissions and
-* limitations under the License.
+* @param current The number of bytes that have been uploaded so far.
+* @param total The total number of bytes in the upload.
+* @param opt_finalized True if the server has finished the upload.
+* @param opt_metadata The upload metadata, should
+*     only be passed if opt_finalized is true.
 */
+var ResumableUploadStatus = class {
+	constructor(current, total, finalized, metadata) {
+		this.current = current;
+		this.total = total;
+		this.finalized = !!finalized;
+		this.metadata = metadata || null;
+	}
+};
+function checkResumeHeader_(xhr, allowed) {
+	let status = null;
+	try {
+		status = xhr.getResponseHeader("X-Goog-Upload-Status");
+	} catch (e) {
+		handlerCheck(false);
+	}
+	handlerCheck(!!status && (allowed || ["active"]).indexOf(status) !== -1);
+	return status;
+}
+function createResumableUpload(service, location, mappings, blob, metadata) {
+	const urlPart = location.bucketOnlyServerUrl();
+	const metadataForUpload = metadataForUpload_(location, blob, metadata);
+	const urlParams = { name: metadataForUpload["fullPath"] };
+	const url = makeUrl(urlPart, service.host, service._protocol);
+	const method = "POST";
+	const headers = {
+		"X-Goog-Upload-Protocol": "resumable",
+		"X-Goog-Upload-Command": "start",
+		"X-Goog-Upload-Header-Content-Length": `${blob.size()}`,
+		"X-Goog-Upload-Header-Content-Type": metadataForUpload["contentType"],
+		"Content-Type": "application/json; charset=utf-8"
+	};
+	const body = toResourceString(metadataForUpload, mappings);
+	function handler(xhr) {
+		checkResumeHeader_(xhr);
+		let url;
+		try {
+			url = xhr.getResponseHeader("X-Goog-Upload-URL");
+		} catch (e) {
+			handlerCheck(false);
+		}
+		handlerCheck(isString(url));
+		return url;
+	}
+	const requestInfo = new RequestInfo(url, method, handler, service.maxUploadRetryTime);
+	requestInfo.urlParams = urlParams;
+	requestInfo.headers = headers;
+	requestInfo.body = body;
+	requestInfo.errorHandler = sharedErrorHandler(location);
+	return requestInfo;
+}
+/**
+* @param url From a call to fbs.requests.createResumableUpload.
+*/
+function getResumableUploadStatus(service, location, url, blob) {
+	const headers = { "X-Goog-Upload-Command": "query" };
+	function handler(xhr) {
+		const status = checkResumeHeader_(xhr, ["active", "final"]);
+		let sizeString = null;
+		try {
+			sizeString = xhr.getResponseHeader("X-Goog-Upload-Size-Received");
+		} catch (e) {
+			handlerCheck(false);
+		}
+		if (!sizeString) handlerCheck(false);
+		const size = Number(sizeString);
+		handlerCheck(!isNaN(size));
+		return new ResumableUploadStatus(size, blob.size(), status === "final");
+	}
+	const requestInfo = new RequestInfo(url, "POST", handler, service.maxUploadRetryTime);
+	requestInfo.headers = headers;
+	requestInfo.errorHandler = sharedErrorHandler(location);
+	return requestInfo;
+}
+/**
+* Any uploads via the resumable upload API must transfer a number of bytes
+* that is a multiple of this number.
+*/
+var RESUMABLE_UPLOAD_CHUNK_SIZE = 262144;
+/**
+* @param url From a call to fbs.requests.createResumableUpload.
+* @param chunkSize Number of bytes to upload.
+* @param status The previous status.
+*     If not passed or null, we start from the beginning.
+* @throws fbs.Error If the upload is already complete, the passed in status
+*     has a final size inconsistent with the blob, or the blob cannot be sliced
+*     for upload.
+*/
+function continueResumableUpload(location, service, url, blob, chunkSize, mappings, status, progressCallback) {
+	const status_ = new ResumableUploadStatus(0, 0);
+	if (status) {
+		status_.current = status.current;
+		status_.total = status.total;
+	} else {
+		status_.current = 0;
+		status_.total = blob.size();
+	}
+	if (blob.size() !== status_.total) throw serverFileWrongSize();
+	const bytesLeft = status_.total - status_.current;
+	let bytesToUpload = bytesLeft;
+	if (chunkSize > 0) bytesToUpload = Math.min(bytesToUpload, chunkSize);
+	const startByte = status_.current;
+	const endByte = startByte + bytesToUpload;
+	let uploadCommand = "";
+	if (bytesToUpload === 0) uploadCommand = "finalize";
+	else if (bytesLeft === bytesToUpload) uploadCommand = "upload, finalize";
+	else uploadCommand = "upload";
+	const headers = {
+		"X-Goog-Upload-Command": uploadCommand,
+		"X-Goog-Upload-Offset": `${status_.current}`
+	};
+	const body = blob.slice(startByte, endByte);
+	if (body === null) throw cannotSliceBlob();
+	function handler(xhr, text) {
+		const uploadStatus = checkResumeHeader_(xhr, ["active", "final"]);
+		const newCurrent = status_.current + bytesToUpload;
+		const size = blob.size();
+		let metadata;
+		if (uploadStatus === "final") metadata = metadataHandler(service, mappings)(xhr, text);
+		else metadata = null;
+		return new ResumableUploadStatus(newCurrent, size, uploadStatus === "final", metadata);
+	}
+	const requestInfo = new RequestInfo(url, "POST", handler, service.maxUploadRetryTime);
+	requestInfo.headers = headers;
+	requestInfo.body = body.uploadData();
+	requestInfo.progressCallback = progressCallback || null;
+	requestInfo.errorHandler = sharedErrorHandler(location);
+	return requestInfo;
+}
 /**
 * @license
 * Copyright 2017 Google LLC
@@ -46064,6 +48429,34 @@ function multipartUpload(service, location, mappings, blob, metadata) {
 * limitations under the License.
 */
 /**
+* Represents the current state of a running upload.
+* @internal
+*/
+var TaskState = {
+	/** The task is currently transferring data. */
+	RUNNING: "running",
+	/** The task was paused by the user. */
+	PAUSED: "paused",
+	/** The task completed successfully. */
+	SUCCESS: "success",
+	/** The task was canceled. */
+	CANCELED: "canceled",
+	/** The task failed with an error. */
+	ERROR: "error"
+};
+function taskStateFromInternalTaskState(state) {
+	switch (state) {
+		case "running":
+		case "pausing":
+		case "canceling": return TaskState.RUNNING;
+		case "paused": return TaskState.PAUSED;
+		case "success": return TaskState.SUCCESS;
+		case "canceled": return TaskState.CANCELED;
+		case "error": return TaskState.ERROR;
+		default: return TaskState.ERROR;
+	}
+}
+/**
 * @license
 * Copyright 2017 Google LLC
 *
@@ -46079,6 +48472,46 @@ function multipartUpload(service, location, mappings, blob, metadata) {
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
+var Observer = class {
+	constructor(nextOrObserver, error, complete) {
+		if (isFunction(nextOrObserver) || error != null || complete != null) {
+			this.next = nextOrObserver;
+			this.error = error ?? void 0;
+			this.complete = complete ?? void 0;
+		} else {
+			const observer = nextOrObserver;
+			this.next = observer.next;
+			this.error = observer.error;
+			this.complete = observer.complete;
+		}
+	}
+};
+/**
+* @license
+* Copyright 2017 Google LLC
+*
+* Licensed under the Apache License, Version 2.0 (the "License");
+* you may not use this file except in compliance with the License.
+* You may obtain a copy of the License at
+*
+*   http://www.apache.org/licenses/LICENSE-2.0
+*
+* Unless required by applicable law or agreed to in writing, software
+* distributed under the License is distributed on an "AS IS" BASIS,
+* WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+* See the License for the specific language governing permissions and
+* limitations under the License.
+*/
+/**
+* Returns a function that invokes f with its arguments asynchronously as a
+* microtask, i.e. as soon as possible after the current script returns back
+* into browser code.
+*/
+function async(f) {
+	return (...argsToForward) => {
+		Promise.resolve().then(() => f(...argsToForward));
+	};
+}
 /**
 * @license
 * Copyright 2017 Google LLC
@@ -46189,6 +48622,389 @@ function newTextConnection() {
 * See the License for the specific language governing permissions and
 * limitations under the License.
 */
+/**
+* @fileoverview Defines types for interacting with blob transfer tasks.
+*/
+/**
+* Represents a blob being uploaded. Can be used to pause/resume/cancel the
+* upload and manage callbacks for various events.
+* @internal
+*/
+var UploadTask = class {
+	isExponentialBackoffExpired() {
+		return this.sleepTime > this.maxSleepTime;
+	}
+	/**
+	* @param ref - The firebaseStorage.Reference object this task came
+	*     from, untyped to avoid cyclic dependencies.
+	* @param blob - The blob to upload.
+	*/
+	constructor(ref, blob, metadata = null) {
+		/**
+		* Number of bytes transferred so far.
+		*/
+		this._transferred = 0;
+		this._needToFetchStatus = false;
+		this._needToFetchMetadata = false;
+		this._observers = [];
+		this._error = void 0;
+		this._uploadUrl = void 0;
+		this._request = void 0;
+		this._chunkMultiplier = 1;
+		this._resolve = void 0;
+		this._reject = void 0;
+		this._ref = ref;
+		this._blob = blob;
+		this._metadata = metadata;
+		this._mappings = getMappings();
+		this._resumable = this._shouldDoResumable(this._blob);
+		this._state = "running";
+		this._errorHandler = (error) => {
+			this._request = void 0;
+			this._chunkMultiplier = 1;
+			if (error._codeEquals(StorageErrorCode.CANCELED)) {
+				this._needToFetchStatus = true;
+				this.completeTransitions_();
+			} else {
+				const backoffExpired = this.isExponentialBackoffExpired();
+				if (isRetryStatusCode(error.status, [])) {
+					if (backoffExpired) error = retryLimitExceeded();
+					else {
+						this.sleepTime = Math.max(this.sleepTime * 2, DEFAULT_MIN_SLEEP_TIME_MILLIS);
+						this._needToFetchStatus = true;
+						this.completeTransitions_();
+						return;
+					}
+				}
+				this._error = error;
+				this._transition("error");
+			}
+		};
+		this._metadataErrorHandler = (error) => {
+			this._request = void 0;
+			if (error._codeEquals(StorageErrorCode.CANCELED)) this.completeTransitions_();
+			else {
+				this._error = error;
+				this._transition("error");
+			}
+		};
+		this.sleepTime = 0;
+		this.maxSleepTime = this._ref.storage.maxUploadRetryTime;
+		this._promise = new Promise((resolve, reject) => {
+			this._resolve = resolve;
+			this._reject = reject;
+			this._start();
+		});
+		this._promise.then(null, () => {});
+	}
+	_makeProgressCallback() {
+		const sizeBefore = this._transferred;
+		return (loaded) => this._updateProgress(sizeBefore + loaded);
+	}
+	_shouldDoResumable(blob) {
+		return blob.size() > 262144;
+	}
+	_start() {
+		if (this._state !== "running") return;
+		if (this._request !== void 0) return;
+		if (this._resumable) {
+			if (this._uploadUrl === void 0) this._createResumable();
+			else if (this._needToFetchStatus) this._fetchStatus();
+			else if (this._needToFetchMetadata) this._fetchMetadata();
+			else this.pendingTimeout = setTimeout(() => {
+				this.pendingTimeout = void 0;
+				this._continueUpload();
+			}, this.sleepTime);
+		} else this._oneShotUpload();
+	}
+	_resolveToken(callback) {
+		Promise.all([this._ref.storage._getAuthToken(), this._ref.storage._getAppCheckToken()]).then(([authToken, appCheckToken]) => {
+			switch (this._state) {
+				case "running":
+					callback(authToken, appCheckToken);
+					break;
+				case "canceling":
+					this._transition("canceled");
+					break;
+				case "pausing": this._transition("paused");
+			}
+		});
+	}
+	_createResumable() {
+		this._resolveToken((authToken, appCheckToken) => {
+			const requestInfo = createResumableUpload(this._ref.storage, this._ref._location, this._mappings, this._blob, this._metadata);
+			const createRequest = this._ref.storage._makeRequest(requestInfo, newTextConnection, authToken, appCheckToken);
+			this._request = createRequest;
+			createRequest.getPromise().then((url) => {
+				this._request = void 0;
+				this._uploadUrl = url;
+				this._needToFetchStatus = false;
+				this.completeTransitions_();
+			}, this._errorHandler);
+		});
+	}
+	_fetchStatus() {
+		const url = this._uploadUrl;
+		this._resolveToken((authToken, appCheckToken) => {
+			const requestInfo = getResumableUploadStatus(this._ref.storage, this._ref._location, url, this._blob);
+			const statusRequest = this._ref.storage._makeRequest(requestInfo, newTextConnection, authToken, appCheckToken);
+			this._request = statusRequest;
+			statusRequest.getPromise().then((status) => {
+				status = status;
+				this._request = void 0;
+				this._updateProgress(status.current);
+				this._needToFetchStatus = false;
+				if (status.finalized) this._needToFetchMetadata = true;
+				this.completeTransitions_();
+			}, this._errorHandler);
+		});
+	}
+	_continueUpload() {
+		const chunkSize = RESUMABLE_UPLOAD_CHUNK_SIZE * this._chunkMultiplier;
+		const status = new ResumableUploadStatus(this._transferred, this._blob.size());
+		const url = this._uploadUrl;
+		this._resolveToken((authToken, appCheckToken) => {
+			let requestInfo;
+			try {
+				requestInfo = continueResumableUpload(this._ref._location, this._ref.storage, url, this._blob, chunkSize, this._mappings, status, this._makeProgressCallback());
+			} catch (e) {
+				this._error = e;
+				this._transition("error");
+				return;
+			}
+			const uploadRequest = this._ref.storage._makeRequest(requestInfo, newTextConnection, authToken, appCheckToken, false);
+			this._request = uploadRequest;
+			uploadRequest.getPromise().then((newStatus) => {
+				this._increaseMultiplier();
+				this._request = void 0;
+				this._updateProgress(newStatus.current);
+				if (newStatus.finalized) {
+					this._metadata = newStatus.metadata;
+					this._transition("success");
+				} else this.completeTransitions_();
+			}, this._errorHandler);
+		});
+	}
+	_increaseMultiplier() {
+		if (RESUMABLE_UPLOAD_CHUNK_SIZE * this._chunkMultiplier * 2 < 33554432) this._chunkMultiplier *= 2;
+	}
+	_fetchMetadata() {
+		this._resolveToken((authToken, appCheckToken) => {
+			const requestInfo = getMetadata$2(this._ref.storage, this._ref._location, this._mappings);
+			const metadataRequest = this._ref.storage._makeRequest(requestInfo, newTextConnection, authToken, appCheckToken);
+			this._request = metadataRequest;
+			metadataRequest.getPromise().then((metadata) => {
+				this._request = void 0;
+				this._metadata = metadata;
+				this._transition("success");
+			}, this._metadataErrorHandler);
+		});
+	}
+	_oneShotUpload() {
+		this._resolveToken((authToken, appCheckToken) => {
+			const requestInfo = multipartUpload(this._ref.storage, this._ref._location, this._mappings, this._blob, this._metadata);
+			const multipartRequest = this._ref.storage._makeRequest(requestInfo, newTextConnection, authToken, appCheckToken);
+			this._request = multipartRequest;
+			multipartRequest.getPromise().then((metadata) => {
+				this._request = void 0;
+				this._metadata = metadata;
+				this._updateProgress(this._blob.size());
+				this._transition("success");
+			}, this._errorHandler);
+		});
+	}
+	_updateProgress(transferred) {
+		const old = this._transferred;
+		this._transferred = transferred;
+		if (this._transferred !== old) this._notifyObservers();
+	}
+	_transition(state) {
+		if (this._state === state) return;
+		switch (state) {
+			case "canceling":
+			case "pausing":
+				this._state = state;
+				if (this._request !== void 0) this._request.cancel();
+				else if (this.pendingTimeout) {
+					clearTimeout(this.pendingTimeout);
+					this.pendingTimeout = void 0;
+					this.completeTransitions_();
+				}
+				break;
+			case "running":
+				const wasPaused = this._state === "paused";
+				this._state = state;
+				if (wasPaused) {
+					this._notifyObservers();
+					this._start();
+				}
+				break;
+			case "paused":
+				this._state = state;
+				this._notifyObservers();
+				break;
+			case "canceled":
+				this._error = canceled();
+				this._state = state;
+				this._notifyObservers();
+				break;
+			case "error":
+				this._state = state;
+				this._notifyObservers();
+				break;
+			case "success":
+				this._state = state;
+				this._notifyObservers();
+		}
+	}
+	completeTransitions_() {
+		switch (this._state) {
+			case "pausing":
+				this._transition("paused");
+				break;
+			case "canceling":
+				this._transition("canceled");
+				break;
+			case "running": this._start();
+		}
+	}
+	/**
+	* A snapshot of the current task state.
+	*/
+	get snapshot() {
+		const externalState = taskStateFromInternalTaskState(this._state);
+		return {
+			bytesTransferred: this._transferred,
+			totalBytes: this._blob.size(),
+			state: externalState,
+			metadata: this._metadata,
+			task: this,
+			ref: this._ref
+		};
+	}
+	/**
+	* Adds a callback for an event.
+	* @param type - The type of event to listen for.
+	* @param nextOrObserver -
+	*     The `next` function, which gets called for each item in
+	*     the event stream, or an observer object with some or all of these three
+	*     properties (`next`, `error`, `complete`).
+	* @param error - A function that gets called with a `StorageError`
+	*     if the event stream ends due to an error.
+	* @param completed - A function that gets called if the
+	*     event stream ends normally.
+	* @returns
+	*     If only the event argument is passed, returns a function you can use to
+	*     add callbacks (see the examples above). If more than just the event
+	*     argument is passed, returns a function you can call to unregister the
+	*     callbacks.
+	*/
+	on(type, nextOrObserver, error, completed) {
+		const observer = new Observer(nextOrObserver || void 0, error || void 0, completed || void 0);
+		this._addObserver(observer);
+		return () => {
+			this._removeObserver(observer);
+		};
+	}
+	/**
+	* This object behaves like a Promise, and resolves with its snapshot data
+	* when the upload completes.
+	* @param onFulfilled - The fulfillment callback. Promise chaining works as normal.
+	* @param onRejected - The rejection callback.
+	*/
+	then(onFulfilled, onRejected) {
+		return this._promise.then(onFulfilled, onRejected);
+	}
+	/**
+	* Equivalent to calling `then(null, onRejected)`.
+	*/
+	catch(onRejected) {
+		return this.then(null, onRejected);
+	}
+	/**
+	* Adds the given observer.
+	*/
+	_addObserver(observer) {
+		this._observers.push(observer);
+		this._notifyObserver(observer);
+	}
+	/**
+	* Removes the given observer.
+	*/
+	_removeObserver(observer) {
+		const i = this._observers.indexOf(observer);
+		if (i !== -1) this._observers.splice(i, 1);
+	}
+	_notifyObservers() {
+		this._finishPromise();
+		this._observers.slice().forEach((observer) => {
+			this._notifyObserver(observer);
+		});
+	}
+	_finishPromise() {
+		if (this._resolve !== void 0) {
+			let triggered = true;
+			switch (taskStateFromInternalTaskState(this._state)) {
+				case TaskState.SUCCESS:
+					async(this._resolve.bind(null, this.snapshot))();
+					break;
+				case TaskState.CANCELED:
+				case TaskState.ERROR:
+					async(this._reject.bind(null, this._error))();
+					break;
+				default: triggered = false;
+			}
+			if (triggered) {
+				this._resolve = void 0;
+				this._reject = void 0;
+			}
+		}
+	}
+	_notifyObserver(observer) {
+		switch (taskStateFromInternalTaskState(this._state)) {
+			case TaskState.RUNNING:
+			case TaskState.PAUSED:
+				if (observer.next) async(observer.next.bind(observer, this.snapshot))();
+				break;
+			case TaskState.SUCCESS:
+				if (observer.complete) async(observer.complete.bind(observer))();
+				break;
+			case TaskState.CANCELED:
+			case TaskState.ERROR:
+				if (observer.error) async(observer.error.bind(observer, this._error))();
+				break;
+			default: if (observer.error) async(observer.error.bind(observer, this._error))();
+		}
+	}
+	/**
+	* Resumes a paused task. Has no effect on a currently running or failed task.
+	* @returns True if the operation took effect, false if ignored.
+	*/
+	resume() {
+		const valid = this._state === "paused" || this._state === "pausing";
+		if (valid) this._transition("running");
+		return valid;
+	}
+	/**
+	* Pauses a currently running task. Has no effect on a paused or failed task.
+	* @returns True if the operation took effect, false if ignored.
+	*/
+	pause() {
+		const valid = this._state === "running";
+		if (valid) this._transition("pausing");
+		return valid;
+	}
+	/**
+	* Cancels a currently running or paused task. Has no effect on a complete or
+	* failed task.
+	* @returns True if the operation took effect, false if ignored.
+	*/
+	cancel() {
+		const valid = this._state === "running" || this._state === "pausing";
+		if (valid) this._transition("canceling");
+		return valid;
+	}
+};
 /**
 * @license
 * Copyright 2019 Google LLC
@@ -46304,6 +49120,19 @@ function uploadBytes$1(ref, data, metadata) {
 			ref
 		};
 	});
+}
+/**
+* Uploads data to this object's location.
+* The upload can be paused and resumed, and exposes progress updates.
+* @public
+* @param ref - StorageReference where data should be uploaded.
+* @param data - The data to upload.
+* @param metadata - Metadata for the newly uploaded data.
+* @returns An UploadTask
+*/
+function uploadBytesResumable$1(ref, data, metadata) {
+	ref._throwIfRoot("uploadBytesResumable");
+	return new UploadTask(ref, new FbsBlob(data), metadata);
 }
 /**
 * Returns the download URL for the given Reference.
@@ -46569,6 +49398,19 @@ function uploadBytes(ref, data, metadata) {
 	return uploadBytes$1(ref, data, metadata);
 }
 /**
+* Uploads data to this object's location.
+* The upload can be paused and resumed, and exposes progress updates.
+* @public
+* @param ref - {@link StorageReference} where data should be uploaded.
+* @param data - The data to upload.
+* @param metadata - Metadata for the data to upload.
+* @returns An UploadTask
+*/
+function uploadBytesResumable(ref, data, metadata) {
+	ref = getModularInstance(ref);
+	return uploadBytesResumable$1(ref, data, metadata);
+}
+/**
 * Returns the download URL for the given {@link StorageReference}.
 * @public
 * @param ref - {@link StorageReference} to get the download URL for.
@@ -46667,13 +49509,37 @@ function registerStorage() {
 	registerVersion(name, version, "esm2020");
 }
 registerStorage();
-// src/lib/firebaseStorage.ts
+var USER_MUSIC_EXTENSIONS = /* @__PURE__ */ new Set([
+	"mp3",
+	"wav",
+	"m4a",
+	"aac",
+	"ogg",
+	"flac",
+	"webm"
+]);
+var USER_MUSIC_MIME_BY_EXT = {
+	mp3: "audio/mpeg",
+	wav: "audio/wav",
+	m4a: "audio/mp4",
+	aac: "audio/aac",
+	ogg: "audio/ogg",
+	flac: "audio/flac",
+	webm: "audio/webm"
+};
 var cachedStorage = null;
+function isFirebaseStorageConfigured() {
+	return Boolean(firebaseConfig.storageBucket && getSharedFirebaseApp());
+}
 function getStorageInstance() {
 	const app = getSharedFirebaseApp();
-	if (!app) return null;
+	if (!app || !firebaseConfig.storageBucket) return null;
 	if (!cachedStorage) cachedStorage = getStorage(app);
 	return cachedStorage;
+}
+function isStorageSetupError(err) {
+	const msg = (err instanceof Error ? err.message : String(err || "")).toLowerCase();
+	return msg.includes("enable firebase storage") || msg.includes("storage bucket is not set up") || msg.includes("storage is not configured") || msg.includes("storage.rules") || msg.includes("storage/bucket-not-found") || msg.includes("storage/unauthorized") || msg.includes("cors");
 }
 function formatStorageError(err) {
 	switch (typeof err === "object" && err !== null && "code" in err ? String(err.code || "") : "") {
@@ -46683,11 +49549,150 @@ function formatStorageError(err) {
 		case "storage/canceled": return "Audio upload was canceled.";
 		case "storage/unauthenticated": return "Please sign in before uploading an audio file.";
 		case "storage/retry-limit-exceeded": return "Audio upload timed out. Check your connection and try again.";
+		case "storage/unknown": return "Firebase Storage rejected or could not process this upload. Confirm Storage is enabled and storage.rules are published in Firebase Console.";
 		default: {
 			const msg = err instanceof Error ? err.message : "";
 			if (msg.toLowerCase().includes("cors") || msg.toLowerCase().includes("network")) return "Unable to reach Firebase Storage. Make sure Storage is enabled and CORS allows this site.";
 			return msg || "Could not upload audio file to persistent storage.";
 		}
+	}
+}
+function getUserMusicExtension(file) {
+	const parts = file.name.toLowerCase().split(".");
+	const ext = parts.length > 1 ? parts[parts.length - 1] : "";
+	if (USER_MUSIC_EXTENSIONS.has(ext)) return ext;
+	switch ((file.type || "").toLowerCase()) {
+		case "audio/mpeg":
+		case "audio/mp3": return "mp3";
+		case "audio/wav":
+		case "audio/x-wav":
+		case "audio/wave": return "wav";
+		case "audio/mp4":
+		case "audio/x-m4a":
+		case "audio/m4a": return "m4a";
+		case "audio/aac":
+		case "audio/x-aac": return "aac";
+		case "audio/ogg":
+		case "audio/opus": return "ogg";
+		case "audio/flac":
+		case "audio/x-flac": return "flac";
+		case "audio/webm":
+		case "video/webm": return "webm";
+		default: return "";
+	}
+}
+async function hasValidUserMusicMagicBytes(file) {
+	try {
+		const buf = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+		if (buf.length < 4) return false;
+		if (buf[0] === 73 && buf[1] === 68 && buf[2] === 51) return true;
+		if (buf[0] === 255 && (buf[1] & 224) === 224) return true;
+		if (buf[0] === 79 && buf[1] === 103 && buf[2] === 103 && buf[3] === 83) return true;
+		if (buf[0] === 102 && buf[1] === 76 && buf[2] === 97 && buf[3] === 67) return true;
+		if (buf[0] === 82 && buf[1] === 73 && buf[2] === 70 && buf[3] === 70 && buf.length >= 12 && buf[8] === 87 && buf[9] === 65 && buf[10] === 86 && buf[11] === 69) return true;
+		if (buf.length >= 8 && buf[4] === 102 && buf[5] === 116 && buf[6] === 121 && buf[7] === 112) return true;
+		if (buf[0] === 26 && buf[1] === 69 && buf[2] === 223 && buf[3] === 163) return true;
+		return false;
+	} catch {
+		return false;
+	}
+}
+async function validateUserMusicFile(file) {
+	if (!file) return "Please choose an audio file.";
+	if (file.size === 0) return "The selected audio file is empty.";
+	if (file.size > 26214400) return "Audio file must be 25 MB or smaller.";
+	const ext = getUserMusicExtension(file);
+	const mime = (file.type || "").toLowerCase();
+	const isAudioMime = !mime || mime.startsWith("audio/") || mime === "video/webm";
+	if (!ext || !isAudioMime) return "Supported formats: MP3, WAV, M4A, AAC, OGG, FLAC, or WebM audio.";
+	if (!await hasValidUserMusicMagicBytes(file)) return "This file does not appear to be a valid audio file. Please select a genuine MP3, WAV, M4A, AAC, OGG, FLAC, or WebM track.";
+	return null;
+}
+function extractAudioDurationSec(file) {
+	return new Promise((resolve) => {
+		if (typeof document === "undefined" || typeof URL === "undefined") {
+			resolve(0);
+			return;
+		}
+		const objectUrl = URL.createObjectURL(file);
+		const audio = document.createElement("audio");
+		audio.preload = "metadata";
+		let settled = false;
+		const finish = (seconds) => {
+			if (settled) return;
+			settled = true;
+			clearTimeout(timer);
+			audio.src = "";
+			URL.revokeObjectURL(objectUrl);
+			resolve(Number.isFinite(seconds) && seconds > 0 ? Math.min(seconds, 14400) : 0);
+		};
+		const timer = window.setTimeout(() => finish(0), 4e3);
+		audio.onloadedmetadata = () => finish(audio.duration);
+		audio.onerror = () => finish(0);
+		audio.src = objectUrl;
+	});
+}
+function startUserMusicUpload(params) {
+	const storage = getStorageInstance();
+	if (!storage) throw new Error("Firebase Storage is not configured. Enable Storage in Firebase Console and verify storageBucket.");
+	const ext = getUserMusicExtension(params.file) || "mp3";
+	const safeUid = params.uid.replace(/[^a-zA-Z0-9_-]/g, "");
+	const safeTrackId = params.trackId.replace(/[^a-zA-Z0-9_-]/g, "");
+	if (!safeUid || !safeTrackId) throw new Error("Invalid upload destination.");
+	const storagePath = `userMusic/${safeUid}/${safeTrackId}.${ext}`;
+	const storageRef = ref(storage, storagePath);
+	const rawMime = (params.file.type || "").toLowerCase();
+	const mimeType = rawMime.startsWith("audio/") || rawMime === "video/webm" ? rawMime : USER_MUSIC_MIME_BY_EXT[ext] || "audio/mpeg";
+	const task = uploadBytesResumable(storageRef, params.file, {
+		contentType: mimeType,
+		customMetadata: {
+			ownerUid: safeUid,
+			trackId: safeTrackId
+		}
+	});
+	return {
+		task,
+		promise: new Promise((resolve, reject) => {
+			task.on("state_changed", (snapshot) => {
+				const total = snapshot.totalBytes || params.file.size || 1;
+				const percent = Math.min(100, Math.round(snapshot.bytesTransferred / total * 100));
+				params.onProgress?.({
+					percent,
+					bytesTransferred: snapshot.bytesTransferred,
+					totalBytes: total
+				});
+			}, (error) => {
+				const wrapped = new Error(formatStorageError(error));
+				if (error && typeof error === "object" && "code" in error) wrapped.code = String(error.code || "");
+				reject(wrapped);
+			}, () => {
+				getDownloadURL(task.snapshot.ref).then((downloadUrl) => {
+					resolve({
+						downloadUrl,
+						storagePath,
+						mimeType,
+						size: params.file.size
+					});
+				}).catch((error) => {
+					reject(new Error(formatStorageError(error)));
+				});
+			});
+		}),
+		cancel: () => {
+			task.cancel();
+		}
+	};
+}
+async function deleteUserMusicFile(storagePath, ownerUid) {
+	if (!storagePath) return;
+	const requiredPrefix = ownerUid ? `userMusic/${ownerUid}/` : "userMusic/";
+	if (!storagePath.startsWith(requiredPrefix)) return;
+	const storage = getStorageInstance();
+	if (!storage) return;
+	try {
+		await deleteObject(ref(storage, storagePath));
+	} catch (err) {
+		if ((typeof err === "object" && err !== null && "code" in err ? String(err.code || "") : "") === "storage/object-not-found") return;
 	}
 }
 async function uploadPostAudioFile(params) {
@@ -46777,6 +49782,7 @@ var PostComposer = ({ profile, onPostCreated }) => {
 				setContent("");
 			}
 			setPhotoMode(true);
+			setMusicPickerOpen(false);
 		}
 	};
 	const clearPhoto = () => {
@@ -46799,8 +49805,8 @@ var PostComposer = ({ profile, onPostCreated }) => {
 		const isPhotoPost = photoMode || Boolean(photoFile);
 		const cleanTitle = isPhotoPost ? title.trim().slice(0, 120) : "";
 		const cleanDescription = isPhotoPost ? description.trim().slice(0, MAX_POST_CONTENT_LEN) : content.trim().slice(0, MAX_POST_CONTENT_LEN);
-		if (isPhotoPost && !photoFile && !cleanTitle && !cleanDescription && !selectedMusic) {
-			setError("Select a photo, add music, or enter a title/description to publish.");
+		if (isPhotoPost && !photoFile && !cleanTitle && !cleanDescription) {
+			setError("Select a photo or enter a title/description to publish.");
 			return;
 		}
 		if (!isPhotoPost && !cleanDescription && !selectedMusic) {
@@ -46820,8 +49826,8 @@ var PostComposer = ({ profile, onPostCreated }) => {
 			if (photoFile) compressedBlob = await compressPhotoForRelay(photoFile);
 			let syncedToCloud = false;
 			let cloudError = null;
-			let finalMusic = selectedMusic?.attachment ?? null;
-			if (selectedMusic?.uploadFile) {
+			let finalMusic = isPhotoPost ? null : selectedMusic?.attachment ?? null;
+			if (!isPhotoPost && selectedMusic?.uploadFile) {
 				if (!authUser) {
 					setError("Sign in to upload and publish your own audio across devices.");
 					setSubmitting(false);
@@ -46907,7 +49913,7 @@ var PostComposer = ({ profile, onPostCreated }) => {
 			setSubmitting(false);
 		}
 	};
-	const canPublish = photoMode ? Boolean((photoFile || title.trim() || description.trim() || selectedMusic) && !submitting) : Boolean((content.trim() || photoFile || selectedMusic) && !submitting);
+	const canPublish = photoMode ? Boolean((photoFile || title.trim() || description.trim()) && !submitting) : Boolean((content.trim() || photoFile || selectedMusic) && !submitting);
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
 		onSubmit: (e) => void handleSubmit(e),
 		className: "border-b border-neutral-900 px-4 py-4 sm:px-5 space-y-3 bg-black w-full max-w-full overflow-x-clip",
@@ -46995,13 +50001,6 @@ var PostComposer = ({ profile, onPostCreated }) => {
 							})]
 						})]
 					}),
-					selectedMusic && /* @__PURE__ */ import_jsx_runtime.jsx(PostMusicPlayer, {
-						music: selectedMusic.attachment,
-						previewObjectUrl: selectedMusic.previewObjectUrl,
-						compact: true,
-						onChange: () => setMusicPickerOpen(true),
-						onRemove: () => setSelectedMusic(null)
-					}),
 					error && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						role: "alert",
 						className: "text-xs text-rose-300 bg-rose-950/30 border border-rose-500/30 rounded-lg px-3 py-2 break-words",
@@ -47009,21 +50008,15 @@ var PostComposer = ({ profile, onPostCreated }) => {
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-900",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
 							className: "flex flex-wrap items-center gap-2",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 								type: "button",
 								onClick: () => fileInputRef.current?.click(),
 								disabled: submitting,
 								className: "min-h-[42px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-neutral-700 bg-black text-xs font-medium text-neutral-200 hover:bg-neutral-900 hover:text-white disabled:opacity-50 transition-colors whitespace-nowrap",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Image$1, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Select Photo" })]
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-								type: "button",
-								onClick: () => setMusicPickerOpen(true),
-								disabled: submitting,
-								className: "min-h-[42px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-neutral-800 bg-black text-xs font-medium text-neutral-200 hover:bg-neutral-900 hover:text-white disabled:opacity-50 transition-colors whitespace-nowrap",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Music2, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: selectedMusic ? "Change Music" : "Add Music" })]
-							})]
+							})
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "submit",
 							disabled: !canPublish,
@@ -47035,6 +50028,7 @@ var PostComposer = ({ profile, onPostCreated }) => {
 			}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex items-start gap-3",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+					userId: authUser?.uid,
 					mediaId: profile.avatarMediaId,
 					remoteUrl: profile.avatarRemoteUrl,
 					name: profile.displayName,
@@ -47081,6 +50075,7 @@ var PostComposer = ({ profile, onPostCreated }) => {
 												setContent("");
 											}
 											setPhotoMode(true);
+											setMusicPickerOpen(false);
 										},
 										disabled: submitting,
 										className: "min-h-[40px] inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium text-neutral-300 hover:text-white hover:bg-neutral-900 transition-colors whitespace-nowrap shrink-0",
@@ -47109,7 +50104,7 @@ var PostComposer = ({ profile, onPostCreated }) => {
 					]
 				})]
 			}),
-			musicPickerOpen && /* @__PURE__ */ import_jsx_runtime.jsx(MusicPickerPanel, {
+			musicPickerOpen && !photoMode && /* @__PURE__ */ import_jsx_runtime.jsx(MusicPickerPanel, {
 				onClose: () => setMusicPickerOpen(false),
 				onSelect: (draft) => {
 					setSelectedMusic(draft);
@@ -47460,6 +50455,46 @@ var ReactionButton = ({ selectedReaction, disabled = false, onSelectReaction, on
 	});
 };
 // src/components/ReactionsModal.tsx
+var ReactionRow = ({ reaction: r, onSelect }) => {
+	const { user } = useLiveUser(r.uid);
+	const meta = REACTION_BY_TYPE[r.type];
+	const displayName = user?.displayName || r.displayName;
+	const username = user?.username || r.username;
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+		type: "button",
+		onClick: () => onSelect(r.uid),
+		className: "w-full px-2.5 py-2.5 rounded-xl flex items-center gap-3 text-left hover:bg-neutral-900 transition-colors",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "relative shrink-0",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+					userId: r.uid,
+					remoteUrl: r.photoURL || null,
+					name: displayName,
+					size: "sm"
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+					"aria-label": meta.label,
+					className: "absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-black border border-neutral-800 flex items-center justify-center text-[11px] leading-none",
+					children: meta.emoji
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "min-w-0 flex-1",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+					className: "text-sm font-medium text-white truncate",
+					children: displayName
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "text-xs text-neutral-500 truncate",
+					children: ["@", username]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+				className: `text-xs font-medium shrink-0 ${meta.textClass}`,
+				children: meta.label
+			})
+		]
+	});
+};
 var ReactionsModal = ({ open, reactions, onClose, onOpenProfile }) => {
 	const [filter, setFilter] = import_react$1.useState("all");
 	import_react$1.useEffect(() => {
@@ -47527,47 +50562,15 @@ var ReactionsModal = ({ open, reactions, onClose, onOpenProfile }) => {
 					children: filteredList.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 						className: "py-10 text-center text-xs text-neutral-500",
 						children: "No reactions yet."
-					}) : filteredList.map((r) => {
-						const meta = REACTION_BY_TYPE[r.type] || REACTION_BY_TYPE.like;
-						return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: () => {
-								if (onOpenProfile) {
-									onOpenProfile(r.uid);
-									onClose();
-								}
-							},
-							className: "w-full px-2.5 py-2.5 rounded-xl flex items-center gap-3 text-left hover:bg-neutral-900 transition-colors",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "relative shrink-0",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
-										remoteUrl: r.photoURL || null,
-										name: r.displayName,
-										size: "sm"
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										"aria-label": meta.label,
-										className: "absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-black border border-neutral-800 flex items-center justify-center text-[11px] leading-none",
-										children: meta.emoji
-									})]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "min-w-0 flex-1",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "text-sm font-medium text-white truncate",
-										children: r.displayName
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "text-xs text-neutral-500 truncate",
-										children: ["@", r.username]
-									})]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-									className: `text-xs font-medium shrink-0 ${meta.textClass}`,
-									children: meta.label
-								})
-							]
-						}, r.uid);
-					})
+					}) : filteredList.map((r) => /* @__PURE__ */ import_jsx_runtime.jsx(ReactionRow, {
+						reaction: r,
+						onSelect: (uid) => {
+							if (onOpenProfile) {
+								onOpenProfile(uid);
+								onClose();
+							}
+						}
+					}, r.uid))
 				})
 			]
 		})
@@ -48318,6 +51321,7 @@ var SharePostModal = ({ open, post, currentProfile, authUid, authPhotoURL, onClo
 										className: `w-full px-2.5 py-2.5 rounded-xl flex items-center gap-3 text-left transition-colors ${checked ? "bg-neutral-900 border border-neutral-700" : "hover:bg-neutral-900/60 border border-transparent"}`,
 										children: [
 											/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+												userId: fr.friendUid,
 												remoteUrl: u?.photoURL || null,
 												name,
 												size: "sm"
@@ -48397,13 +51401,20 @@ var UserBadges = ({ badge, showLabels = false, compact = false }) => {
 	});
 };
 // src/components/PostCard.tsx
+var LiveAuthorName = ({ uid, fallback }) => {
+	const { user } = useLiveUser(uid);
+	return /* @__PURE__ */ import_jsx_runtime.jsx(import_jsx_runtime.Fragment, { children: user?.displayName || fallback });
+};
 var PostCard = ({ post, currentProfile, onOpenProfile, onPostUpdated, onPostDeleted }) => {
 	const { authUser } = useLocalApp();
 	const { getBadge } = usePlatform();
+	const { user: liveAuthor } = useLiveUser(post.authorId);
 	const viewerId = authUser?.uid || currentProfile.id;
 	const useRealtimeComments = Boolean(authUser && isRealtimeDbConfigured() && post.remoteSynced);
 	const useRealtimeReactions = Boolean(isRealtimeDbConfigured() && post.remoteSynced);
 	const isOwner = authUser ? post.authorId === authUser.uid || !post.remoteSynced && post.authorId === currentProfile.id : post.authorId === currentProfile.id;
+	const authorDisplayName = liveAuthor?.displayName || post.authorName;
+	const authorDisplayUsername = liveAuthor?.username || post.authorUsername;
 	const postPrivacy = resolvePostPrivacy(post);
 	const privacyLabel = getPostPrivacyLabel(postPrivacy);
 	const privacyIcon = postPrivacy === "public" ? /* @__PURE__ */ import_jsx_runtime.jsx(Globe, { className: "w-3 h-3 shrink-0" }) : postPrivacy === "friends" ? /* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "w-3 h-3 shrink-0" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Lock, { className: "w-3 h-3 shrink-0" });
@@ -48675,9 +51686,10 @@ var PostCard = ({ post, currentProfile, onOpenProfile, onPostUpdated, onPostDele
 						onClick: () => onOpenProfile?.(post.authorId),
 						className: "flex items-center gap-3 min-w-0 text-left group",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+							userId: post.authorId,
 							mediaId: post.authorAvatarMediaId,
 							remoteUrl: isOwner ? currentProfile.avatarRemoteUrl || post.authorPhotoURL : post.authorPhotoURL || null,
-							name: post.authorName,
+							name: authorDisplayName,
 							size: "md"
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "min-w-0",
@@ -48685,7 +51697,7 @@ var PostCard = ({ post, currentProfile, onOpenProfile, onPostUpdated, onPostDele
 								className: "text-sm font-semibold text-white group-hover:underline flex items-center gap-1 min-w-0",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 									className: "truncate",
-									children: post.authorName
+									children: authorDisplayName
 								}), /* @__PURE__ */ import_jsx_runtime.jsx(UserBadges, {
 									badge: getBadge(post.authorId),
 									compact: true
@@ -48695,7 +51707,7 @@ var PostCard = ({ post, currentProfile, onOpenProfile, onPostUpdated, onPostDele
 								children: [
 									/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 										className: "truncate",
-										children: ["@", post.authorUsername]
+										children: ["@", authorDisplayUsername]
 									}),
 									/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 										"aria-hidden": "true",
@@ -48950,18 +51962,30 @@ var PostCard = ({ post, currentProfile, onOpenProfile, onPostUpdated, onPostDele
 						const isCommentOwner = c.authorId === viewerId;
 						return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "flex items-start gap-2.5",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
-								mediaId: c.authorAvatarMediaId,
-								remoteUrl: c.authorPhotoURL,
-								name: c.authorName,
-								size: "xs"
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => onOpenProfile?.(c.authorId),
+								className: "shrink-0 rounded-full focus:outline-none focus:ring-1 focus:ring-neutral-600",
+								"aria-label": `View ${c.authorName}'s profile`,
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+									userId: c.authorId,
+									mediaId: c.authorAvatarMediaId,
+									remoteUrl: c.authorPhotoURL,
+									name: c.authorName,
+									size: "xs"
+								})
 							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex-1 min-w-0 bg-neutral-950 border border-neutral-900 rounded-xl px-3 py-2 space-y-1",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex items-center justify-between gap-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "text-xs font-semibold text-white truncate",
-										children: c.authorName
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: () => onOpenProfile?.(c.authorId),
+										className: "text-xs font-semibold text-white truncate hover:underline text-left",
+										children: /* @__PURE__ */ import_jsx_runtime.jsx(LiveAuthorName, {
+											uid: c.authorId,
+											fallback: c.authorName
+										})
 									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "flex items-center gap-2 shrink-0",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
@@ -48987,6 +52011,7 @@ var PostCard = ({ post, currentProfile, onOpenProfile, onPostUpdated, onPostDele
 					className: "flex items-center gap-2 pt-1",
 					children: [
 						/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+							userId: authUser?.uid || currentProfile.id,
 							mediaId: currentProfile.avatarMediaId,
 							remoteUrl: currentProfile.avatarRemoteUrl,
 							name: currentProfile.displayName,
@@ -49672,9 +52697,12 @@ var FriendsView = ({ onOpenProfile, onMessagePeer, onIncomingCountChange }) => {
 								const isBusy = busyId === req.fromUid;
 								return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex items-center gap-3 min-w-0 flex-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => onOpenProfile(req.fromUid),
+										className: "flex items-center gap-3 min-w-0 flex-1 text-left group",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+											userId: req.fromUid,
 											remoteUrl: user?.photoURL || null,
 											name,
 											size: "md"
@@ -49682,14 +52710,14 @@ var FriendsView = ({ onOpenProfile, onMessagePeer, onIncomingCountChange }) => {
 											className: "min-w-0",
 											children: [
 												/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-													className: "text-sm font-semibold text-white truncate",
+													className: "text-sm font-semibold text-white truncate group-hover:underline",
 													children: name
 												}),
 												/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 													className: "text-xs text-neutral-500 truncate",
 													children: ["@", uname]
 												}),
-												user?.bio && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+												user?.bio && user.profileVisibility !== "private" && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 													className: "text-xs text-neutral-400 truncate mt-0.5",
 													children: user.bio
 												})
@@ -49784,16 +52812,19 @@ var FriendsView = ({ onOpenProfile, onMessagePeer, onIncomingCountChange }) => {
 									const isBusy = busyId === req.toUid;
 									return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "p-3.5 flex items-center justify-between gap-3",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex items-center gap-3 min-w-0 flex-1",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => onOpenProfile(req.toUid),
+											className: "flex items-center gap-3 min-w-0 flex-1 text-left group",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+												userId: req.toUid,
 												remoteUrl: user?.photoURL || null,
 												name,
 												size: "sm"
 											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "min-w-0",
 												children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-													className: "text-sm font-medium text-white truncate",
+													className: "text-sm font-medium text-white truncate group-hover:underline",
 													children: name
 												}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 													className: "text-xs text-neutral-500 truncate",
@@ -49896,9 +52927,12 @@ var FriendsView = ({ onOpenProfile, onMessagePeer, onIncomingCountChange }) => {
 							const isBusy = busyId === fr.friendUid;
 							return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "p-4 flex items-center justify-between gap-3",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-center gap-3 min-w-0 flex-1",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => onOpenProfile(fr.friendUid),
+									className: "flex items-center gap-3 min-w-0 flex-1 text-left group",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+										userId: fr.friendUid,
 										remoteUrl: user?.photoURL || null,
 										name,
 										size: "md"
@@ -49906,7 +52940,7 @@ var FriendsView = ({ onOpenProfile, onMessagePeer, onIncomingCountChange }) => {
 										className: "min-w-0",
 										children: [
 											/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-												className: "text-sm font-semibold text-white truncate",
+												className: "text-sm font-semibold text-white truncate group-hover:underline",
 												children: name
 											}),
 											/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -50089,16 +53123,22 @@ var FriendsView = ({ onOpenProfile, onMessagePeer, onIncomingCountChange }) => {
 									const isSending = requestBusyId === user.uid;
 									return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "px-4 py-3.5 flex items-center justify-between gap-3",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-											className: "flex items-center gap-3 min-w-0 flex-1",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => {
+												closeAddModal();
+												onOpenProfile(user.uid);
+											},
+											className: "flex items-center gap-3 min-w-0 flex-1 text-left group",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+												userId: user.uid,
 												remoteUrl: user.photoURL || null,
 												name: user.displayName,
 												size: "md"
 											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "min-w-0",
 												children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-													className: "text-sm font-semibold text-white truncate",
+													className: "text-sm font-semibold text-white truncate group-hover:underline",
 													children: user.displayName
 												}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 													className: "text-xs text-neutral-500 truncate",
@@ -50120,6 +53160,9 @@ var FriendsView = ({ onOpenProfile, onMessagePeer, onIncomingCountChange }) => {
 												onClick: closeAddModal,
 												className: "min-h-[38px] inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-neutral-200 border border-neutral-700 rounded-lg hover:bg-neutral-900 transition-colors",
 												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Requested" })]
+											}) : user.allowFriendRequests === false ? /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: "min-h-[38px] inline-flex items-center gap-1.5 px-3 py-2 text-xs text-neutral-500 border border-neutral-800 rounded-lg bg-black",
+												children: /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Requests off" })
 											}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 												type: "button",
 												disabled: isSending,
@@ -50994,6 +54037,7 @@ var ForwardMessageModal = ({ open, payload, friends, usersById, groups, onClose,
 									className: `w-full px-2.5 py-2.5 rounded-xl flex items-center gap-3 text-left transition-colors ${checked ? "bg-neutral-900 border border-neutral-700" : "hover:bg-neutral-900/60 border border-transparent"}`,
 									children: [
 										/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+											userId: fr.friendUid,
 											remoteUrl: u?.photoURL || null,
 											name,
 											size: "sm"
@@ -51078,7 +54122,7 @@ var ForwardMessageModal = ({ open, payload, friends, usersById, groups, onClose,
 	});
 };
 // src/components/GroupInfoModal.tsx
-var GroupInfoModal = ({ open, group, myUid, isAdmin, members, joinRequests, friends, usersById, onClose, onGroupDeleted, onLeftGroup }) => {
+var GroupInfoModal = ({ open, group, myUid, isAdmin, members, joinRequests, friends, usersById, onClose, onOpenProfile, onGroupDeleted, onLeftGroup }) => {
 	const [name, setName] = import_react$1.useState(group.name);
 	const [description, setDescription] = import_react$1.useState(group.description || "");
 	const [requireApproval, setRequireApproval] = import_react$1.useState(Boolean(group.requireApproval));
@@ -51367,14 +54411,23 @@ var GroupInfoModal = ({ open, group, myUid, isAdmin, members, joinRequests, frie
 							className: "space-y-1.5",
 							children: joinRequests.map((req) => /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex items-center justify-between gap-2 rounded-xl border border-neutral-900 bg-black px-3 py-2.5",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "min-w-0",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-										className: "text-xs font-medium text-white truncate",
-										children: req.displayName
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => onOpenProfile?.(req.uid),
+									className: "flex items-center gap-2.5 min-w-0 text-left group",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+										userId: req.uid,
+										name: req.displayName,
+										size: "xs"
 									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "text-[11px] text-neutral-500 truncate",
-										children: ["@", req.username]
+										className: "min-w-0",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+											className: "text-xs font-medium text-white truncate group-hover:underline",
+											children: req.displayName
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "text-[11px] text-neutral-500 truncate",
+											children: ["@", req.username]
+										})]
 									})]
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex items-center gap-1.5 shrink-0",
@@ -51412,9 +54465,12 @@ var GroupInfoModal = ({ open, group, myUid, isAdmin, members, joinRequests, frie
 								const memberIsAdmin = m.role === "admin";
 								return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex items-center justify-between gap-2 rounded-xl border border-neutral-900 bg-black px-3 py-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex items-center gap-2.5 min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => onOpenProfile?.(m.uid),
+										className: "flex items-center gap-2.5 min-w-0 text-left group",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+											userId: m.uid,
 											remoteUrl: u?.photoURL || null,
 											name: label,
 											size: "xs"
@@ -51423,7 +54479,7 @@ var GroupInfoModal = ({ open, group, myUid, isAdmin, members, joinRequests, frie
 											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "text-xs font-medium text-white truncate flex items-center gap-1.5",
 												children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-													className: "truncate",
+													className: "truncate group-hover:underline",
 													children: label
 												}), memberIsAdmin && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
 													className: "inline-flex items-center gap-0.5 text-[10px] font-semibold text-amber-300 shrink-0",
@@ -51468,16 +54524,19 @@ var GroupInfoModal = ({ open, group, myUid, isAdmin, members, joinRequests, frie
 								const dName = u?.displayName || "Member";
 								return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex items-center justify-between gap-2 rounded-xl border border-neutral-900 bg-black px-3 py-2",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-										className: "flex items-center gap-2.5 min-w-0",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: () => onOpenProfile?.(fr.friendUid),
+										className: "flex items-center gap-2.5 min-w-0 text-left group",
 										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+											userId: fr.friendUid,
 											remoteUrl: u?.photoURL || null,
 											name: dName,
 											size: "xs"
 										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "min-w-0",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-												className: "text-xs font-medium text-white truncate",
+												className: "text-xs font-medium text-white truncate group-hover:underline",
 												children: dName
 											}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 												className: "text-[11px] text-neutral-500 truncate",
@@ -51801,7 +54860,7 @@ var GroupMediaVoice = ({ msg, inverted }) => {
 		inverted
 	});
 };
-var GroupChatView = ({ groupId, myUid, currentProfile, friends, usersById, onEnsureUsersLoaded, onBack, onOpenForward }) => {
+var GroupChatView = ({ groupId, myUid, currentProfile, friends, usersById, onEnsureUsersLoaded, onBack, onOpenForward, onOpenProfile }) => {
 	const [group, setGroup] = import_react$1.useState(null);
 	const [members, setMembers] = import_react$1.useState([]);
 	const [joinRequests, setJoinRequests] = import_react$1.useState([]);
@@ -52279,11 +55338,17 @@ var GroupChatView = ({ groupId, myUid, currentProfile, friends, usersById, onEns
 						return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: `group flex items-end gap-2 ${isMine ? "justify-end" : "justify-start"}`,
 							children: [
-								!isMine && /* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
-									remoteUrl: senderPhoto,
-									name: senderName,
-									size: "xs",
-									className: "mb-0.5"
+								!isMine && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => onOpenProfile?.(msg.senderId),
+									"aria-label": `View ${senderName}'s profile`,
+									className: "shrink-0 rounded-full mb-0.5 focus:outline-none focus:ring-1 focus:ring-neutral-600",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+										userId: msg.senderId,
+										remoteUrl: senderPhoto,
+										name: senderName,
+										size: "xs"
+									})
 								}),
 								isMine && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 									type: "button",
@@ -52310,8 +55375,10 @@ var GroupChatView = ({ groupId, myUid, currentProfile, friends, usersById, onEns
 									},
 									className: `max-w-[80%] sm:max-w-[72%] rounded-2xl px-3.5 py-2.5 space-y-1.5 select-text ${isDeleted ? "bg-neutral-950 border border-neutral-900 text-neutral-500 italic" : isMine ? "bg-white text-black rounded-br-sm" : "bg-neutral-900 text-neutral-100 border border-neutral-800 rounded-bl-sm"}`,
 									children: [
-										!isMine && !isDeleted && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-											className: "text-[11px] font-semibold text-neutral-400 truncate",
+										!isMine && !isDeleted && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => onOpenProfile?.(msg.senderId),
+											className: "text-[11px] font-semibold text-neutral-400 hover:text-white hover:underline truncate block text-left",
 											children: senderName
 										}),
 										!isDeleted && msg.forwarded && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -52360,6 +55427,19 @@ var GroupChatView = ({ groupId, myUid, currentProfile, friends, usersById, onEns
 									"aria-label": "Message options",
 									className: "p-1.5 text-neutral-600 hover:text-white rounded-lg opacity-60 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity shrink-0",
 									children: /* @__PURE__ */ import_jsx_runtime.jsx(EllipsisVertical, { className: "w-3.5 h-3.5" })
+								}),
+								isMine && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => onOpenProfile?.(myUid),
+									"aria-label": "View your profile",
+									className: "shrink-0 rounded-full mb-0.5 focus:outline-none focus:ring-1 focus:ring-neutral-600",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+										userId: myUid,
+										mediaId: currentProfile.avatarMediaId,
+										remoteUrl: currentProfile.avatarRemoteUrl,
+										name: currentProfile.displayName,
+										size: "xs"
+									})
 								})
 							]
 						}, msg.id);
@@ -52543,6 +55623,7 @@ var GroupChatView = ({ groupId, myUid, currentProfile, friends, usersById, onEns
 				friends,
 				usersById,
 				onClose: () => setShowInfo(false),
+				onOpenProfile,
 				onGroupDeleted: onBack,
 				onLeftGroup: onBack
 			})
@@ -52781,6 +55862,7 @@ var GroupCreateModal = ({ open, creatorUid, friends, usersById, onClose, onCreat
 										className: `w-full px-2.5 py-2 rounded-lg flex items-center gap-2.5 text-left transition-colors ${checked ? "bg-neutral-900" : "hover:bg-neutral-950"}`,
 										children: [
 											/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+												userId: fr.friendUid,
 												remoteUrl: u?.photoURL || null,
 												name: displayName,
 												size: "xs"
@@ -52859,6 +55941,7 @@ function renderStatusLabel(status) {
 }
 var MessagesView = ({ currentProfile, initialPeerId, onClearInitialPeer, onOpenProfile }) => {
 	const { authUser } = useLocalApp();
+	const { startAudioCall, isBusy: isCallBusy } = useCall();
 	const useRealtime = Boolean(authUser && isRealtimeDbConfigured());
 	const selfSenderId = useRealtime && authUser ? authUser.uid : currentProfile.id;
 	const [conversations, setConversations] = import_react$1.useState([]);
@@ -53781,6 +56864,7 @@ var MessagesView = ({ currentProfile, initialPeerId, onClearInitialPeer, onOpenP
 							},
 							className: `w-full px-4 py-3.5 flex items-center gap-3 text-left transition-colors ${selected ? "bg-neutral-900" : "hover:bg-neutral-950"}`,
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+								userId: fr.friendUid,
 								remoteUrl: user?.photoURL || null,
 								name,
 								size: "md",
@@ -53875,7 +56959,8 @@ var MessagesView = ({ currentProfile, initialPeerId, onClearInitialPeer, onOpenP
 					usersById: rtUsersById,
 					onEnsureUsersLoaded: (uids) => void ensureRtUsersLoaded(uids),
 					onBack: () => setActiveGroupId(null),
-					onOpenForward: (payload) => setForwardPayload(payload)
+					onOpenForward: (payload) => setForwardPayload(payload),
+					onOpenProfile
 				}) : !activeConvId || !liveActivePeer ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex-1 flex flex-col items-center justify-center p-8 text-center space-y-2",
 					children: [
@@ -53892,38 +56977,49 @@ var MessagesView = ({ currentProfile, initialPeerId, onClearInitialPeer, onOpenP
 				}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "h-14 px-3 sm:px-4 border-b border-neutral-900 bg-black/95 backdrop-blur-md flex items-center gap-2.5 shrink-0 w-full max-w-full",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: () => {
-								setActiveConvId(null);
-								setActivePeer(null);
-							},
-							"aria-label": "Back to conversations",
-							className: "lg:hidden p-2 -ml-1 text-neutral-400 hover:text-white rounded-lg shrink-0",
-							children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-5 h-5" })
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: () => {
-								if (!liveActivePeer.isRealtime) onOpenProfile?.(liveActivePeer.id);
-							},
-							className: "flex items-center gap-2.5 min-w-0 flex-1 text-left",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
-								mediaId: liveActivePeer.avatarMediaId,
-								remoteUrl: liveActivePeer.remoteUrl,
-								name: liveActivePeer.displayName,
-								size: "sm",
-								className: "shrink-0"
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "min-w-0 flex-1",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "text-sm font-semibold text-white truncate",
-									children: liveActivePeer.displayName
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => {
+									setActiveConvId(null);
+									setActivePeer(null);
+								},
+								"aria-label": "Back to conversations",
+								className: "lg:hidden p-2 -ml-1 text-neutral-400 hover:text-white rounded-lg shrink-0",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(ArrowLeft, { className: "w-5 h-5" })
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => onOpenProfile?.(liveActivePeer.id),
+								className: "flex items-center gap-2.5 min-w-0 flex-1 text-left group",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+									userId: liveActivePeer.isRealtime ? liveActivePeer.id : void 0,
+									mediaId: liveActivePeer.avatarMediaId,
+									remoteUrl: liveActivePeer.remoteUrl,
+									name: liveActivePeer.displayName,
+									size: "sm",
+									className: "shrink-0"
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "text-[11px] text-neutral-500 truncate",
-									children: ["@", liveActivePeer.username]
+									className: "min-w-0 flex-1",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-sm font-semibold text-white truncate group-hover:underline",
+										children: liveActivePeer.displayName
+									}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-[11px] text-neutral-500 truncate",
+										children: ["@", liveActivePeer.username]
+									})]
 								})]
-							})]
-						})]
+							}),
+							useRealtime && liveActivePeer.isRealtime && rtFriends.some((f) => f.friendUid === liveActivePeer.id) && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								disabled: isCallBusy,
+								onClick: () => void startAudioCall(liveActivePeer.id, liveActivePeer.displayName, liveActivePeer.username),
+								"aria-label": `Audio call ${liveActivePeer.displayName}`,
+								title: "Direct P2P Audio Call",
+								className: "min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl border border-neutral-800 bg-neutral-950 text-neutral-200 hover:text-white hover:bg-neutral-900 hover:border-neutral-700 disabled:opacity-40 transition-colors shrink-0",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(Phone, { className: "w-4 h-4" })
+							})
+						]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-3 sm:px-4 py-4 space-y-3 w-full",
@@ -53949,6 +57045,19 @@ var MessagesView = ({ currentProfile, initialPeerId, onClearInitialPeer, onOpenP
 								return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: `group flex items-end gap-1.5 ${isMine ? "justify-end" : "justify-start"}`,
 									children: [
+										!isMine && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => onOpenProfile?.(liveActivePeer.id),
+											"aria-label": `View ${liveActivePeer.displayName}'s profile`,
+											className: "shrink-0 rounded-full mb-0.5 focus:outline-none focus:ring-1 focus:ring-neutral-600",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+												userId: liveActivePeer.isRealtime ? liveActivePeer.id : void 0,
+												mediaId: liveActivePeer.avatarMediaId,
+												remoteUrl: liveActivePeer.remoteUrl,
+												name: liveActivePeer.displayName,
+												size: "xs"
+											})
+										}),
 										isMine && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
 											onClick: () => setMenuMsg(msg),
@@ -54044,6 +57153,19 @@ var MessagesView = ({ currentProfile, initialPeerId, onClearInitialPeer, onOpenP
 											"aria-label": "Message options",
 											className: "opacity-60 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 p-1.5 text-neutral-600 hover:text-white transition-opacity shrink-0",
 											children: /* @__PURE__ */ import_jsx_runtime.jsx(EllipsisVertical, { className: "w-3.5 h-3.5" })
+										}),
+										isMine && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => onOpenProfile?.(authUser?.uid || currentProfile.id),
+											"aria-label": "View your profile",
+											className: "shrink-0 rounded-full mb-0.5 focus:outline-none focus:ring-1 focus:ring-neutral-600",
+											children: /* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+												userId: authUser?.uid,
+												mediaId: currentProfile.avatarMediaId,
+												remoteUrl: currentProfile.avatarRemoteUrl,
+												name: currentProfile.displayName,
+												size: "xs"
+											})
 										})
 									]
 								}, msg.id);
@@ -54868,6 +57990,741 @@ var MusicApiSettingsPanel = ({ onStatusChanged }) => {
 						})]
 					})
 				]
+			})
+		]
+	});
+};
+// src/components/MusicLibraryView.tsx
+var MAX_TITLE_LEN = 120;
+var MAX_ARTIST_LEN = 120;
+function deriveTitleFromFilename(name) {
+	return name.replace(/\.[^.]+$/, "").replace(/[_]+/g, " ").replace(/\s+/g, " ").trim().slice(0, MAX_TITLE_LEN);
+}
+var LibraryTrackCard = ({ track, deleting, confirmingDelete, onRequestDelete, onCancelDelete, onConfirmDelete }) => {
+	const playerId = import_react$1.useId();
+	const audioRef = import_react$1.useRef(null);
+	const [playing, setPlaying] = import_react$1.useState(false);
+	const [muted, setMuted] = import_react$1.useState(false);
+	const [currentTime, setCurrentTime] = import_react$1.useState(0);
+	const [duration, setDuration] = import_react$1.useState(track.durationSec || 0);
+	const [playbackError, setPlaybackError] = import_react$1.useState(null);
+	const src = isSafePlayableMusicUrl(track.downloadUrl) ? track.downloadUrl : "";
+	import_react$1.useEffect(() => {
+		setDuration(track.durationSec || 0);
+		setPlaybackError(null);
+	}, [
+		track.id,
+		track.durationSec,
+		track.downloadUrl
+	]);
+	import_react$1.useEffect(() => {
+		const handleOtherPlay = (e) => {
+			if (e.detail !== playerId && audioRef.current && !audioRef.current.paused) {
+				audioRef.current.pause();
+				setPlaying(false);
+			}
+		};
+		window.addEventListener(AUDIO_PLAY_EVENT, handleOtherPlay);
+		return () => {
+			window.removeEventListener(AUDIO_PLAY_EVENT, handleOtherPlay);
+		};
+	}, [playerId]);
+	import_react$1.useEffect(() => {
+		const el = audioRef.current;
+		return () => {
+			if (el && !el.paused) el.pause();
+		};
+	}, []);
+	const togglePlay = async () => {
+		const el = audioRef.current;
+		if (!el || !src) return;
+		setPlaybackError(null);
+		if (playing) {
+			el.pause();
+			setPlaying(false);
+			return;
+		}
+		try {
+			announceAudioPlay(playerId);
+			await el.play();
+			setPlaying(true);
+		} catch {
+			setPlaying(false);
+			setPlaybackError("Unable to play this audio file right now.");
+		}
+	};
+	const handleSeek = (e) => {
+		const el = audioRef.current;
+		const next = Number(e.target.value);
+		if (el && Number.isFinite(next)) {
+			el.currentTime = next;
+			setCurrentTime(next);
+		}
+	};
+	const toggleMute = () => {
+		const el = audioRef.current;
+		const next = !muted;
+		setMuted(next);
+		if (el) el.muted = next;
+	};
+	const maxDur = Math.max(duration || 1, currentTime || 0, 1);
+	const progressPct = Math.min(100, Math.max(0, currentTime / maxDur * 100));
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
+		className: `rounded-xl border bg-neutral-950 p-3.5 sm:p-4 space-y-3 transition-colors ${playing ? "border-neutral-600" : "border-neutral-900"}`,
+		children: [
+			src && /* @__PURE__ */ import_jsx_runtime.jsx("audio", {
+				ref: audioRef,
+				src,
+				preload: "metadata",
+				muted,
+				onLoadedMetadata: (e) => {
+					const d = e.currentTarget.duration;
+					if (Number.isFinite(d) && d > 0) setDuration(d);
+				},
+				onTimeUpdate: (e) => setCurrentTime(e.currentTarget.currentTime),
+				onPause: () => setPlaying(false),
+				onPlay: () => setPlaying(true),
+				onEnded: () => {
+					setPlaying(false);
+					setCurrentTime(0);
+				},
+				onError: () => {
+					setPlaying(false);
+					setPlaybackError("This track could not be streamed from storage.");
+				}
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex items-center gap-3 min-w-0",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: () => void togglePlay(),
+						disabled: !src || deleting,
+						"aria-label": playing ? `Pause ${track.title}` : `Play ${track.title}`,
+						className: "w-11 h-11 rounded-full bg-white text-black hover:bg-neutral-200 disabled:opacity-40 flex items-center justify-center shrink-0 transition-colors",
+						children: playing ? /* @__PURE__ */ import_jsx_runtime.jsx(Pause, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Play, { className: "w-4 h-4 ml-0.5" })
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex-1 min-w-0",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "text-sm font-semibold text-white truncate leading-snug",
+								children: track.title
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "text-xs text-neutral-400 truncate leading-snug",
+								children: track.artist?.trim() || "Unknown Artist"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "text-[11px] text-neutral-600 truncate mt-0.5",
+								children: [formatBytes(track.size), track.createdAt > 0 ? ` · ${new Date(track.createdAt).toLocaleDateString()}` : ""]
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: toggleMute,
+						disabled: !src,
+						"aria-label": muted ? `Unmute ${track.title}` : `Mute ${track.title}`,
+						className: "p-2 text-neutral-400 hover:text-white rounded-lg hover:bg-neutral-900 transition-colors shrink-0 disabled:opacity-40",
+						children: muted ? /* @__PURE__ */ import_jsx_runtime.jsx(VolumeX, { className: "w-4 h-4" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Volume2, { className: "w-4 h-4" })
+					}),
+					!confirmingDelete && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onRequestDelete,
+						disabled: deleting,
+						"aria-label": `Delete ${track.title}`,
+						className: "p-2 text-neutral-500 hover:text-rose-400 rounded-lg hover:bg-rose-950/30 transition-colors shrink-0 disabled:opacity-40",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-4 h-4" })
+					})
+				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex items-center gap-2.5 min-w-0",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "text-[11px] text-neutral-400 tabular-nums w-10 shrink-0",
+						children: formatDuration(currentTime)
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "relative flex-1 min-w-0 flex items-center h-5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "w-full h-1.5 rounded-full bg-neutral-800 overflow-hidden",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "h-full bg-white rounded-full transition-[width] duration-100",
+								style: { width: `${progressPct}%` }
+							})
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+							type: "range",
+							min: 0,
+							max: maxDur,
+							step: .1,
+							value: Math.min(currentTime, maxDur),
+							onChange: handleSeek,
+							disabled: !src,
+							"aria-label": `Seek ${track.title}`,
+							className: "absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "text-[11px] text-neutral-500 tabular-nums w-10 text-right shrink-0",
+						children: duration > 0 ? formatDuration(duration) : "--:--"
+					})
+				]
+			}),
+			!src && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+				className: "text-[11px] text-amber-300 leading-relaxed",
+				children: "Playback URL is missing or invalid for this track."
+			}),
+			src && playbackError && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+				role: "alert",
+				className: "text-[11px] text-amber-300 leading-relaxed",
+				children: playbackError
+			}),
+			confirmingDelete && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-neutral-900",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+					className: "text-xs text-rose-200",
+					children: "Delete this song from your library?"
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-2",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onCancelDelete,
+						disabled: deleting,
+						className: "min-h-[34px] px-3 py-1 rounded-lg border border-neutral-800 text-xs font-medium text-neutral-300 hover:bg-neutral-900 disabled:opacity-50",
+						children: "Cancel"
+					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+						type: "button",
+						onClick: onConfirmDelete,
+						disabled: deleting,
+						className: "min-h-[34px] inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-rose-600 text-xs font-semibold text-white hover:bg-rose-500 disabled:opacity-50",
+						children: deleting ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3 h-3 animate-spin" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Deleting…" })] }) : /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Delete" })
+					})]
+				})]
+			})
+		]
+	});
+};
+var MusicLibraryView = ({ onGoAccount }) => {
+	const { authUser } = useLocalApp();
+	const fileInputRef = import_react$1.useRef(null);
+	const uploadHandleRef = import_react$1.useRef(null);
+	const uploadCanceledRef = import_react$1.useRef(false);
+	const [tracks, setTracks] = import_react$1.useState([]);
+	const [loading, setLoading] = import_react$1.useState(true);
+	const [loadError, setLoadError] = import_react$1.useState(null);
+	const [uploadPanelOpen, setUploadPanelOpen] = import_react$1.useState(false);
+	const [selectedFile, setSelectedFile] = import_react$1.useState(null);
+	const [detectedDuration, setDetectedDuration] = import_react$1.useState(0);
+	const [title, setTitle] = import_react$1.useState("");
+	const [artist, setArtist] = import_react$1.useState("");
+	const [uploading, setUploading] = import_react$1.useState(false);
+	const [savingMeta, setSavingMeta] = import_react$1.useState(false);
+	const [progressPct, setProgressPct] = import_react$1.useState(0);
+	const [bytesTransferred, setBytesTransferred] = import_react$1.useState(0);
+	const [totalBytes, setTotalBytes] = import_react$1.useState(0);
+	const [error, setError] = import_react$1.useState(null);
+	const [notice, setNotice] = import_react$1.useState(null);
+	const [showStorageSetupHelp, setShowStorageSetupHelp] = import_react$1.useState(false);
+	const [confirmDeleteId, setConfirmDeleteId] = import_react$1.useState(null);
+	const [deletingId, setDeletingId] = import_react$1.useState(null);
+	const storageConfigured = isFirebaseStorageConfigured();
+	import_react$1.useEffect(() => {
+		if (!authUser || !isRealtimeDbConfigured()) {
+			setTracks([]);
+			setLoading(false);
+			setLoadError(null);
+			return;
+		}
+		setLoading(true);
+		setLoadError(null);
+		const unsubscribe = subscribeUserMusic(authUser.uid, (list) => {
+			setTracks(list);
+			setLoading(false);
+		}, (err) => {
+			setLoadError(friendlyRealtimeError(err));
+			setLoading(false);
+		});
+		return () => {
+			unsubscribe();
+		};
+	}, [authUser]);
+	import_react$1.useEffect(() => {
+		return () => {
+			if (uploadHandleRef.current) {
+				uploadCanceledRef.current = true;
+				uploadHandleRef.current.cancel();
+				uploadHandleRef.current = null;
+			}
+		};
+	}, []);
+	const resetForm = () => {
+		setSelectedFile(null);
+		setDetectedDuration(0);
+		setTitle("");
+		setArtist("");
+		setProgressPct(0);
+		setBytesTransferred(0);
+		setTotalBytes(0);
+		if (fileInputRef.current) fileInputRef.current.value = "";
+	};
+	const handleOpenUpload = () => {
+		setError(null);
+		setNotice(null);
+		setUploadPanelOpen(true);
+	};
+	const handleCloseUpload = () => {
+		if (uploading || savingMeta) return;
+		resetForm();
+		setError(null);
+		setUploadPanelOpen(false);
+	};
+	const handleFileChange = async (e) => {
+		const file = e.target.files?.[0];
+		e.target.value = "";
+		if (!file) return;
+		setError(null);
+		setNotice(null);
+		const validationErr = await validateUserMusicFile(file);
+		if (validationErr) {
+			setError(validationErr);
+			return;
+		}
+		setSelectedFile(file);
+		if (!title.trim()) setTitle(deriveTitleFromFilename(file.name));
+		const dur = await extractAudioDurationSec(file);
+		setDetectedDuration(dur);
+	};
+	const handleCancelUpload = () => {
+		if (!uploadHandleRef.current) return;
+		uploadCanceledRef.current = true;
+		uploadHandleRef.current.cancel();
+		uploadHandleRef.current = null;
+		setUploading(false);
+		setSavingMeta(false);
+		setProgressPct(0);
+		setBytesTransferred(0);
+		setTotalBytes(0);
+		setError(null);
+		setNotice("Upload canceled.");
+	};
+	const handleUploadSubmit = async (e) => {
+		e.preventDefault();
+		if (!authUser) {
+			setError("Please sign in to upload music.");
+			return;
+		}
+		if (!selectedFile) {
+			setError("Please select an audio file first.");
+			return;
+		}
+		const cleanTitle = title.trim().slice(0, MAX_TITLE_LEN);
+		if (!cleanTitle) {
+			setError("Please enter a music title.");
+			return;
+		}
+		const validationErr = await validateUserMusicFile(selectedFile);
+		if (validationErr) {
+			setError(validationErr);
+			return;
+		}
+		setError(null);
+		setNotice(null);
+		setShowStorageSetupHelp(false);
+		uploadCanceledRef.current = false;
+		const trackId = generateId("trk");
+		const now = Date.now();
+		setUploading(true);
+		setProgressPct(0);
+		setBytesTransferred(0);
+		setTotalBytes(selectedFile.size);
+		let uploadedStoragePath = null;
+		try {
+			const handle = startUserMusicUpload({
+				file: selectedFile,
+				uid: authUser.uid,
+				trackId,
+				onProgress: ({ percent, bytesTransferred: transferred, totalBytes: total }) => {
+					if (uploadCanceledRef.current) return;
+					setProgressPct(percent);
+					setBytesTransferred(transferred);
+					setTotalBytes(total);
+				}
+			});
+			uploadHandleRef.current = handle;
+			const uploaded = await handle.promise;
+			uploadHandleRef.current = null;
+			if (uploadCanceledRef.current) {
+				await deleteUserMusicFile(uploaded.storagePath, authUser.uid);
+				return;
+			}
+			uploadedStoragePath = uploaded.storagePath;
+			setUploading(false);
+			setSavingMeta(true);
+			await saveUserMusicTrack({
+				id: trackId,
+				ownerUid: authUser.uid,
+				title: cleanTitle,
+				artist: artist.trim().slice(0, MAX_ARTIST_LEN),
+				downloadUrl: uploaded.downloadUrl,
+				storagePath: uploaded.storagePath,
+				mimeType: uploaded.mimeType,
+				size: uploaded.size,
+				durationSec: detectedDuration,
+				createdAt: now,
+				updatedAt: now
+			});
+			resetForm();
+			setUploadPanelOpen(false);
+			setNotice(`"${cleanTitle}" was added to your music library.`);
+		} catch (err) {
+			uploadHandleRef.current = null;
+			if (uploadedStoragePath) await deleteUserMusicFile(uploadedStoragePath, authUser.uid);
+			const code = typeof err === "object" && err !== null && "code" in err ? String(err.code || "") : "";
+			if (uploadCanceledRef.current || code === "storage/canceled") {
+				setNotice("Upload canceled.");
+				setError(null);
+			} else {
+				const message = extractErrorMessage(err);
+				setError(message);
+				if (isStorageSetupError(err)) setShowStorageSetupHelp(true);
+			}
+		} finally {
+			setUploading(false);
+			setSavingMeta(false);
+			uploadHandleRef.current = null;
+		}
+	};
+	const handleConfirmDelete = async (track) => {
+		if (!authUser) return;
+		setDeletingId(track.id);
+		setError(null);
+		setNotice(null);
+		try {
+			await deleteUserMusicTrack(authUser.uid, track.id);
+			await deleteUserMusicFile(track.storagePath, authUser.uid);
+			setConfirmDeleteId(null);
+			setNotice(`"${track.title}" was deleted from your library.`);
+		} catch (err) {
+			setError(friendlyRealtimeError(err));
+		} finally {
+			setDeletingId(null);
+		}
+	};
+	if (!authUser) return /* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+		className: "border border-neutral-900 rounded-xl bg-neutral-950 p-6 text-center space-y-3",
+		children: [
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "w-11 h-11 rounded-full bg-black border border-neutral-800 flex items-center justify-center mx-auto",
+				children: /* @__PURE__ */ import_jsx_runtime.jsx(Music2, { className: "w-5 h-5 text-neutral-400" })
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+				className: "text-sm font-semibold text-white",
+				children: "Sign in to access your Music Library"
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+				className: "text-xs text-neutral-500 max-w-xs mx-auto leading-relaxed",
+				children: "Your uploaded songs are stored privately under your account so you can listen across sessions and devices."
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+				type: "button",
+				onClick: onGoAccount,
+				className: "min-h-[40px] px-4 py-2 text-xs font-semibold bg-white text-black rounded-lg hover:bg-neutral-200 transition-colors",
+				children: "Open Account"
+			})
+		]
+	});
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+		className: "space-y-4",
+		children: [
+			(!storageConfigured || showStorageSetupHelp) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				role: "alert",
+				className: "rounded-xl border border-amber-500/35 bg-amber-950/25 p-4 space-y-2 text-xs text-amber-100",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-2 font-semibold text-amber-200",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(TriangleAlert, { className: "w-4 h-4 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Firebase Storage Setup Required" })]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+					className: "text-amber-100/90 leading-relaxed",
+					children: [
+						"Uploaded audio files are stored in Firebase Cloud Storage (not Realtime Database). To enable persistent music uploads, open",
+						" ",
+						/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+							className: "font-semibold text-white",
+							children: "Firebase Console"
+						}),
+						" for this project, enable ",
+						/* @__PURE__ */ import_jsx_runtime.jsx("strong", {
+							className: "font-semibold text-white",
+							children: "Storage"
+						}),
+						", then publish",
+						" ",
+						/* @__PURE__ */ import_jsx_runtime.jsx("code", {
+							className: "px-1 py-0.5 rounded bg-black/50 text-amber-200",
+							children: "storage.rules"
+						}),
+						" ",
+						"and",
+						" ",
+						/* @__PURE__ */ import_jsx_runtime.jsx("code", {
+							className: "px-1 py-0.5 rounded bg-black/50 text-amber-200",
+							children: "database.rules.json"
+						}),
+						"."
+					]
+				})]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("section", {
+				className: "rounded-xl border border-neutral-900 bg-neutral-950 p-4 flex flex-wrap items-center justify-between gap-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-3 min-w-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "w-10 h-10 rounded-lg bg-black border border-neutral-800 flex items-center justify-center shrink-0",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(Music2, { className: "w-5 h-5 text-white" })
+					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "min-w-0",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
+							className: "text-sm font-semibold text-white",
+							children: "My Music Library"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs text-neutral-500",
+							children: loading ? "Loading your tracks…" : `${tracks.length} ${tracks.length === 1 ? "track" : "tracks"} · Private to your account`
+						})]
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					onClick: handleOpenUpload,
+					disabled: uploading || savingMeta,
+					className: "min-h-[40px] inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg bg-white text-black text-xs font-semibold hover:bg-neutral-200 disabled:opacity-50 transition-colors shrink-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Upload, { className: "w-3.5 h-3.5 shrink-0" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Upload Music" })]
+				})]
+			}),
+			notice && !uploadPanelOpen && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				role: "status",
+				className: "rounded-xl border border-emerald-500/35 bg-emerald-950/25 px-3.5 py-2.5 text-xs text-emerald-200 flex items-center justify-between gap-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					className: "flex items-center gap-2 min-w-0",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, { className: "w-4 h-4 shrink-0 text-emerald-300" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+						className: "break-words",
+						children: notice
+					})]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: () => setNotice(null),
+					"aria-label": "Dismiss notice",
+					className: "text-emerald-300 hover:text-white shrink-0",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-3.5 h-3.5" })
+				})]
+			}),
+			error && !uploadPanelOpen && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				role: "alert",
+				className: "rounded-xl border border-rose-500/35 bg-rose-950/25 px-3.5 py-2.5 text-xs text-rose-200 flex items-center justify-between gap-3",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+					className: "break-words",
+					children: error
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					onClick: () => setError(null),
+					"aria-label": "Dismiss error",
+					className: "text-rose-300 hover:text-white shrink-0",
+					children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-3.5 h-3.5" })
+				})]
+			}),
+			uploadPanelOpen && /* @__PURE__ */ import_jsx_runtime.jsxs("form", {
+				onSubmit: (e) => void handleUploadSubmit(e),
+				className: "rounded-xl border border-neutral-800 bg-neutral-950 p-4 sm:p-5 space-y-4",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "flex items-center justify-between gap-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+							className: "text-sm font-semibold text-white",
+							children: "Upload Music"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: handleCloseUpload,
+							disabled: uploading || savingMeta,
+							"aria-label": "Close upload form",
+							className: "p-1.5 -mr-1 text-neutral-400 hover:text-white rounded-lg disabled:opacity-40",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-4 h-4" })
+						})]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+						ref: fileInputRef,
+						type: "file",
+						accept: "audio/*,.mp3,.wav,.m4a,.aac,.ogg,.flac,.webm",
+						className: "hidden",
+						onChange: (e) => void handleFileChange(e)
+					}),
+					selectedFile ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl border border-neutral-800 bg-black p-3 flex items-center gap-3 min-w-0",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "w-9 h-9 rounded-lg bg-neutral-950 border border-neutral-800 flex items-center justify-center shrink-0",
+								children: /* @__PURE__ */ import_jsx_runtime.jsx(Music2, { className: "w-4 h-4 text-neutral-300" })
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex-1 min-w-0",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "text-xs font-medium text-white truncate",
+									children: selectedFile.name
+								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "text-[11px] text-neutral-500",
+									children: [formatBytes(selectedFile.size), detectedDuration > 0 ? ` · ${formatDuration(detectedDuration)}` : ""]
+								})]
+							}),
+							!uploading && !savingMeta && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => fileInputRef.current?.click(),
+								className: "min-h-[34px] px-2.5 py-1 rounded-lg border border-neutral-800 text-[11px] font-medium text-neutral-200 hover:bg-neutral-900 shrink-0",
+								children: "Change"
+							})
+						]
+					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => fileInputRef.current?.click(),
+						disabled: uploading || savingMeta,
+						className: "w-full min-h-[104px] rounded-xl border border-dashed border-neutral-700 bg-black/60 hover:bg-neutral-900/60 transition-colors flex flex-col items-center justify-center gap-2 text-neutral-400 hover:text-white px-4 py-5",
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx(Upload, { className: "w-5 h-5" }),
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-xs font-medium",
+								children: "Choose an audio file"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-[11px] text-neutral-600",
+								children: "MP3, WAV, M4A, AAC, OGG, FLAC, or WebM · Up to 25 MB"
+							})
+						]
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "grid sm:grid-cols-2 gap-3.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+							className: "block space-y-1.5 text-xs text-neutral-400",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Music Title ", /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "text-rose-400",
+								children: "*"
+							})] }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								value: title,
+								onChange: (e) => setTitle(e.target.value.slice(0, MAX_TITLE_LEN)),
+								placeholder: "Enter song title",
+								disabled: uploading || savingMeta,
+								required: true,
+								className: "w-full min-h-[42px] bg-black border border-neutral-800 rounded-lg px-3 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-neutral-600 disabled:opacity-50"
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("label", {
+							className: "block space-y-1.5 text-xs text-neutral-400",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Artist Name (optional)" }), /* @__PURE__ */ import_jsx_runtime.jsx("input", {
+								type: "text",
+								value: artist,
+								onChange: (e) => setArtist(e.target.value.slice(0, MAX_ARTIST_LEN)),
+								placeholder: "Enter artist name",
+								disabled: uploading || savingMeta,
+								className: "w-full min-h-[42px] bg-black border border-neutral-800 rounded-lg px-3 text-sm text-white placeholder:text-neutral-600 focus:outline-none focus:border-neutral-600 disabled:opacity-50"
+							})]
+						})]
+					}),
+					(uploading || savingMeta) && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "rounded-xl border border-neutral-800 bg-black p-3.5 space-y-2",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center justify-between gap-2 text-xs",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "text-neutral-200 font-medium flex items-center gap-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: savingMeta ? "Saving to library…" : `Uploading… ${progressPct}%` })]
+							}), totalBytes > 0 && !savingMeta && /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "text-[11px] text-neutral-500 tabular-nums",
+								children: [
+									formatBytes(bytesTransferred),
+									" / ",
+									formatBytes(totalBytes)
+								]
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "w-full h-2 rounded-full bg-neutral-900 overflow-hidden",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "h-full bg-white rounded-full transition-[width] duration-150",
+								style: { width: `${savingMeta ? 100 : progressPct}%` }
+							})
+						})]
+					}),
+					error && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						role: "alert",
+						className: "text-xs text-rose-300 bg-rose-950/30 border border-rose-500/30 rounded-lg px-3 py-2 break-words",
+						children: error
+					}),
+					notice && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						role: "status",
+						className: "text-xs text-emerald-200 bg-emerald-950/30 border border-emerald-500/30 rounded-lg px-3 py-2 break-words",
+						children: notice
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "flex flex-wrap items-center justify-end gap-2 pt-2 border-t border-neutral-900",
+						children: uploading ? /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: handleCancelUpload,
+							className: "min-h-[40px] px-4 py-2 rounded-lg border border-rose-500/40 bg-rose-950/30 text-xs font-semibold text-rose-200 hover:bg-rose-950/50 transition-colors",
+							children: "Cancel Upload"
+						}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							onClick: handleCloseUpload,
+							disabled: savingMeta,
+							className: "min-h-[40px] px-4 py-2 rounded-lg border border-neutral-800 text-xs font-medium text-neutral-300 hover:bg-neutral-900 disabled:opacity-50",
+							children: "Cancel"
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+							type: "submit",
+							disabled: !selectedFile || !title.trim() || savingMeta,
+							className: "min-h-[40px] inline-flex items-center justify-center gap-2 px-5 py-2 rounded-lg bg-white text-black text-xs font-semibold hover:bg-neutral-200 disabled:opacity-40 transition-colors",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Start Upload" })]
+						})] })
+					})
+				]
+			}),
+			loadError && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				role: "alert",
+				className: "rounded-xl border border-rose-500/30 bg-rose-950/25 p-4 text-xs text-rose-200",
+				children: loadError
+			}),
+			loading ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-xl border border-neutral-900 bg-neutral-950 p-8 flex items-center justify-center gap-2 text-xs text-neutral-400",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Loading your music library…" })]
+			}) : tracks.length === 0 ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "rounded-xl border border-neutral-900 bg-neutral-950 px-5 py-10 text-center space-y-3",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+						className: "w-11 h-11 rounded-full bg-black border border-neutral-800 flex items-center justify-center mx-auto",
+						children: /* @__PURE__ */ import_jsx_runtime.jsx(Music2, { className: "w-5 h-5 text-neutral-500" })
+					}),
+					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "space-y-1",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-sm font-medium text-white",
+							children: "No music uploaded yet"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "text-xs text-neutral-500 max-w-xs mx-auto",
+							children: "Upload MP3, WAV, M4A, or other audio files to build your personal listening library."
+						})]
+					}),
+					!uploadPanelOpen && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: handleOpenUpload,
+						className: "min-h-[40px] inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-neutral-700 bg-black text-xs font-medium text-white hover:bg-neutral-900 transition-colors",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Upload, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Upload Music" })]
+					})
+				]
+			}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "space-y-2.5",
+				children: tracks.map((track) => /* @__PURE__ */ import_jsx_runtime.jsx(LibraryTrackCard, {
+					track,
+					deleting: deletingId === track.id,
+					confirmingDelete: confirmDeleteId === track.id,
+					onRequestDelete: () => {
+						setError(null);
+						setConfirmDeleteId(track.id);
+					},
+					onCancelDelete: () => setConfirmDeleteId(null),
+					onConfirmDelete: () => void handleConfirmDelete(track)
+				}, track.id))
 			})
 		]
 	});
@@ -57626,14 +61483,36 @@ var SECTION_TITLES = {
 	change_password: "Change Password",
 	profile_photo: "Change Profile Photo",
 	cover_photo: "Change Cover Photo",
+	music: "Music",
 	music_api: "Music API Settings"
 };
-var SettingsView = ({ onOpenProfile, onGoHome }) => {
+var SettingsView = ({ initialSection, onConsumedInitialSection, onOpenProfile, onGoHome }) => {
 	const { profile, settings, authUser, isAuthConfigured, authBusy, authError, authNotice, signInWithEmail, requestPasswordReset, resendVerificationEmail, refreshAuthUser, linkPasswordToAccount, changePassword, signOut, clearAuthError, clearAuthNotice, saveProfile, saveSettings, resetAllLocalData } = useLocalApp();
 	const { currentVersion, latestVersion, isInstalled, updateAvailable, updating, checkingUpdate, updateCheckMessage, apkRelease, apkAvailable, apkUpdateAvailable, checkForUpdates, applyUpdate } = usePWA();
 	const { isSuperAdmin, getBadge, notifications, unreadNotifCount } = usePlatform();
+	const { setLocalAvatarOverride } = useUserDirectory();
+	const { user: liveSelfUser } = useLiveUser(authUser?.uid);
 	const [activeSection, setActiveSection] = import_react$1.useState("menu");
 	const [musicStatus, setMusicStatus] = import_react$1.useState(null);
+	import_react$1.useEffect(() => {
+		if (!initialSection) return;
+		if ([
+			"menu",
+			"profile_edit",
+			"account",
+			"privacy",
+			"notifications",
+			"change_password",
+			"profile_photo",
+			"cover_photo",
+			"my_posts",
+			"music",
+			"premium",
+			"music_api",
+			"super_admin"
+		].includes(initialSection)) setActiveSection(initialSection);
+		onConsumedInitialSection?.();
+	}, [initialSection, onConsumedInitialSection]);
 	import_react$1.useEffect(() => {
 		let cancelled = false;
 		fetchMusicStatus().then((s) => {
@@ -57854,11 +61733,17 @@ var SettingsView = ({ onOpenProfile, onGoHome }) => {
 		setAvatarNotice(null);
 		try {
 			const nextAvatarId = await saveMediaBlob(avatarFile, "avatar");
+			let remoteVersion;
+			if (authUser && isRealtimeDbConfigured()) remoteVersion = (await uploadUserAvatar(authUser.uid, avatarFile)).version;
 			await saveProfile({ avatarMediaId: nextAvatarId });
+			if (authUser) {
+				const localUrl = await getMediaObjectUrl(nextAvatarId).catch(() => null);
+				if (localUrl) setLocalAvatarOverride(authUser.uid, localUrl, remoteVersion);
+			}
 			if (avatarPreview) URL.revokeObjectURL(avatarPreview);
 			setAvatarFile(null);
 			setAvatarPreview("");
-			setAvatarNotice("Profile photo updated.");
+			setAvatarNotice(authUser ? "Profile photo updated across your account." : "Profile photo updated.");
 		} catch (err) {
 			setAvatarError(extractErrorMessage(err));
 		} finally {
@@ -57874,11 +61759,18 @@ var SettingsView = ({ onOpenProfile, onGoHome }) => {
 			setAvatarPreview("");
 			return;
 		}
-		if (!profile.avatarMediaId) return;
+		if (!Boolean(profile.avatarMediaId || profile.avatarRemoteUrl || liveSelfUser?.hasAvatar)) return;
 		setRemovingAvatar(true);
 		try {
-			await saveProfile({ avatarMediaId: null });
-			setAvatarNotice(profile.avatarRemoteUrl ? "Custom profile photo removed." : "Profile photo removed.");
+			if (authUser && isRealtimeDbConfigured()) {
+				await removeUserAvatar(authUser.uid);
+				setLocalAvatarOverride(authUser.uid, null, Date.now());
+			}
+			await saveProfile({
+				avatarMediaId: null,
+				avatarRemoteUrl: ""
+			});
+			setAvatarNotice("Profile photo removed.");
 		} catch (err) {
 			setAvatarError(extractErrorMessage(err));
 		} finally {
@@ -57892,11 +61784,12 @@ var SettingsView = ({ onOpenProfile, onGoHome }) => {
 		setCoverNotice(null);
 		try {
 			const nextCoverId = await saveMediaBlob(coverFile, "cover");
+			if (authUser && isRealtimeDbConfigured()) await uploadUserCover(authUser.uid, coverFile);
 			await saveProfile({ coverMediaId: nextCoverId });
 			if (coverPreview) URL.revokeObjectURL(coverPreview);
 			setCoverFile(null);
 			setCoverPreview("");
-			setCoverNotice("Cover photo updated.");
+			setCoverNotice(authUser ? "Cover photo updated across your account." : "Cover photo updated.");
 		} catch (err) {
 			setCoverError(extractErrorMessage(err));
 		} finally {
@@ -57912,9 +61805,10 @@ var SettingsView = ({ onOpenProfile, onGoHome }) => {
 			setCoverPreview("");
 			return;
 		}
-		if (!profile.coverMediaId) return;
+		if (!profile.coverMediaId && !liveSelfUser?.hasCover) return;
 		setRemovingCover(true);
 		try {
+			if (authUser && isRealtimeDbConfigured()) await removeUserCover(authUser.uid);
 			await saveProfile({ coverMediaId: null });
 			setCoverNotice("Cover photo removed.");
 		} catch (err) {
@@ -57925,6 +61819,10 @@ var SettingsView = ({ onOpenProfile, onGoHome }) => {
 	};
 	const handleSaveToggle = async (partial, message = "Settings saved.") => {
 		await saveSettings(partial);
+		if (authUser && isRealtimeDbConfigured()) {
+			if (partial.profileVisibility) await updateRealtimeUserProfileVisibility(authUser.uid, partial.profileVisibility).catch(() => {});
+			if (typeof partial.allowFriendRequests === "boolean") await updateRealtimeUserAllowFriendRequests(authUser.uid, partial.allowFriendRequests).catch(() => {});
+		}
 		setToggleNotice(message);
 	};
 	const activePostPrivacy = resolveDefaultPostPrivacy(settings);
@@ -58098,6 +61996,12 @@ var SettingsView = ({ onOpenProfile, onGoHome }) => {
 			icon: /* @__PURE__ */ import_jsx_runtime.jsx(FileText, { className: "w-4 h-4 text-neutral-300" })
 		},
 		{
+			id: "music",
+			label: "Music",
+			subtitle: "Upload and listen to your personal music library",
+			icon: /* @__PURE__ */ import_jsx_runtime.jsx(Music2, { className: "w-4 h-4 text-neutral-300" })
+		},
+		{
 			id: "premium",
 			label: "Premium",
 			subtitle: "Plans, benefits & Get Verified badge",
@@ -58147,35 +62051,45 @@ var SettingsView = ({ onOpenProfile, onGoHome }) => {
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "border border-neutral-900 rounded-xl bg-neutral-950 p-4 flex items-center gap-3.5 min-w-0",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
-							mediaId: profile.avatarMediaId,
-							remoteUrl: profile.avatarRemoteUrl,
-							name: profile.displayName,
-							size: "lg"
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "min-w-0 flex-1",
-							children: [
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "text-sm font-semibold text-white flex items-center gap-1.5 flex-wrap",
-									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-										className: "truncate",
-										children: profile.displayName
-									}), /* @__PURE__ */ import_jsx_runtime.jsx(UserBadges, {
-										badge: getBadge(authUser?.uid),
-										showLabels: true,
-										compact: true
-									})]
-								}),
-								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "text-xs text-neutral-400 truncate",
-									children: ["@", profile.username]
-								}),
-								authUser?.email && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
-									className: "text-[11px] text-neutral-500 truncate mt-0.5",
-									children: authUser.email
-								})
-							]
-						})]
+						children: [
+							/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+								userId: authUser?.uid,
+								mediaId: profile.avatarMediaId,
+								remoteUrl: profile.avatarRemoteUrl,
+								name: profile.displayName,
+								size: "lg"
+							}),
+							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0 flex-1",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-sm font-semibold text-white flex items-center gap-1.5 flex-wrap",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "truncate",
+											children: profile.displayName
+										}), /* @__PURE__ */ import_jsx_runtime.jsx(UserBadges, {
+											badge: getBadge(authUser?.uid),
+											showLabels: true,
+											compact: true
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "text-xs text-neutral-400 truncate",
+										children: ["@", profile.username]
+									}),
+									authUser?.email && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "text-[11px] text-neutral-500 truncate mt-0.5",
+										children: authUser.email
+									})
+								]
+							}),
+							onOpenProfile && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+								type: "button",
+								onClick: () => onOpenProfile(authUser?.uid || profile.id),
+								className: "min-h-[36px] px-3 py-1.5 rounded-lg border border-neutral-800 bg-black text-xs font-medium text-neutral-200 hover:bg-neutral-900 hover:text-white transition-colors shrink-0",
+								children: "View Profile"
+							})
+						]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("nav", {
 						"aria-label": "Settings menu",
@@ -58378,6 +62292,7 @@ var SettingsView = ({ onOpenProfile, onGoHome }) => {
 										children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 											className: "flex items-center gap-3 min-w-0",
 											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+												userId: authUser.uid,
 												mediaId: profile.avatarMediaId,
 												remoteUrl: authUser.photoURL || profile.avatarRemoteUrl || null,
 												name: authUser.displayName,
@@ -58875,6 +62790,10 @@ var SettingsView = ({ onOpenProfile, onGoHome }) => {
 					})
 				]
 			})] }),
+			activeSection === "music" && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [renderSubpageHeader(SECTION_TITLES.music), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "px-4 py-5 sm:px-5 pb-10",
+				children: /* @__PURE__ */ import_jsx_runtime.jsx(MusicLibraryView, { onGoAccount: () => openSection("account") })
+			})] }),
 			activeSection === "music_api" && isSuperAdmin && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [renderSubpageHeader(SECTION_TITLES.music_api), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "px-4 py-5 sm:px-5 pb-10",
 				children: /* @__PURE__ */ import_jsx_runtime.jsx(MusicApiSettingsPanel, { onStatusChanged: setMusicStatus })
@@ -59131,6 +63050,7 @@ var SettingsView = ({ onOpenProfile, onGoHome }) => {
 						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 							className: "relative",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+								userId: authUser?.uid,
 								mediaId: profile.avatarMediaId,
 								remoteUrl: profile.avatarRemoteUrl,
 								previewSrc: avatarPreview || null,
@@ -59152,7 +63072,7 @@ var SettingsView = ({ onOpenProfile, onGoHome }) => {
 								children: profile.displayName
 							}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-xs text-neutral-500 max-w-xs",
-								children: "Upload a JPEG, PNG, WebP, or GIF image up to 10 MB. Custom photos stay saved on this device."
+								children: "Upload a JPEG, PNG, WebP, or GIF image up to 10 MB. Your photo updates automatically everywhere across your account."
 							})]
 						}),
 						avatarError && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
@@ -59181,7 +63101,7 @@ var SettingsView = ({ onOpenProfile, onGoHome }) => {
 									className: "min-h-[42px] inline-flex items-center gap-2 px-5 py-2 text-xs font-semibold bg-white text-black rounded-lg hover:bg-neutral-200 disabled:opacity-50 transition-colors",
 									children: savingAvatar ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Saving…" })] }) : /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Save Photo" })
 								}),
-								(avatarPreview || profile.avatarMediaId) && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								(avatarPreview || profile.avatarMediaId || profile.avatarRemoteUrl || liveSelfUser?.hasAvatar) && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
 									disabled: removingAvatar || savingAvatar,
 									onClick: () => void handleRemoveAvatar(),
@@ -59220,7 +63140,7 @@ var SettingsView = ({ onOpenProfile, onGoHome }) => {
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-xs text-neutral-500",
-								children: "Upload a JPEG, PNG, WebP, or GIF cover image up to 10 MB. It is saved locally on this device."
+								children: "Upload a JPEG, PNG, WebP, or GIF cover image up to 10 MB. It syncs automatically with your account profile according to your profile visibility setting."
 							}),
 							coverError && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								role: "alert",
@@ -59248,7 +63168,7 @@ var SettingsView = ({ onOpenProfile, onGoHome }) => {
 										className: "min-h-[42px] inline-flex items-center gap-2 px-5 py-2 text-xs font-semibold bg-white text-black rounded-lg hover:bg-neutral-200 disabled:opacity-50 transition-colors",
 										children: savingCover ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Saving…" })] }) : /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Save Cover Photo" })
 									}),
-									(coverPreview || profile.coverMediaId) && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									(coverPreview || profile.coverMediaId || liveSelfUser?.hasCover) && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 										type: "button",
 										disabled: removingCover || savingCover,
 										onClick: () => void handleRemoveCover(),
@@ -59363,40 +63283,251 @@ var SettingsView = ({ onOpenProfile, onGoHome }) => {
 	});
 };
 // src/components/UserProfileModal.tsx
-var UserProfileModal = ({ targetId, currentProfile, onClose, onMessagePeer, onChanged }) => {
+var MutualFriendChip = ({ uid, onOpen }) => {
+	const { user } = useLiveUser(uid);
+	const displayName = user?.displayName || "Member";
+	return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+		type: "button",
+		onClick: () => onOpen(uid),
+		className: "flex items-center gap-2 pr-3 pl-1 py-1 rounded-full bg-neutral-950 border border-neutral-800 hover:border-neutral-600 transition-colors max-w-full",
+		children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+			userId: uid,
+			name: displayName,
+			size: "xs"
+		}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+			className: "text-xs text-neutral-200 truncate",
+			children: displayName
+		})]
+	});
+};
+var UserProfileModal = ({ targetId, currentProfile, onClose, onMessagePeer, onOpenProfile, onEditProfile, onChanged }) => {
 	const { authUser } = useLocalApp();
-	const { getBadge } = usePlatform();
+	const { isSuperAdmin, getBadge } = usePlatform();
+	const { ensureSubscribed } = useUserDirectory();
 	const targetBadge = getBadge(targetId);
 	const targetPremiumActive = isBadgePremiumActive(targetBadge);
 	const viewerId = authUser?.uid || currentProfile.id;
 	const isSelf = targetId === currentProfile.id || Boolean(authUser?.uid && targetId === authUser.uid);
 	const [profile, setProfile] = import_react$1.useState(isSelf ? currentProfile : null);
+	const [rtUser, setRtUser] = import_react$1.useState(null);
+	const [profileDetails, setProfileDetails] = import_react$1.useState(null);
+	const [coverUrl, setCoverUrl] = import_react$1.useState(null);
 	const [profileTheme, setProfileTheme] = import_react$1.useState("obsidian");
 	const [posts, setPosts] = import_react$1.useState([]);
-	const [friendship, setFriendship] = import_react$1.useState(null);
+	const [localFriendship, setLocalFriendship] = import_react$1.useState(null);
+	const [myFriendUids, setMyFriendUids] = import_react$1.useState([]);
+	const [hasRtIncoming, setHasRtIncoming] = import_react$1.useState(false);
+	const [hasRtSent, setHasRtSent] = import_react$1.useState(false);
+	const [mutualFriendUids, setMutualFriendUids] = import_react$1.useState([]);
 	const [loading, setLoading] = import_react$1.useState(true);
 	const [busy, setBusy] = import_react$1.useState(false);
+	const [confirmUnfriend, setConfirmUnfriend] = import_react$1.useState(false);
+	const [actionError, setActionError] = import_react$1.useState(null);
+	const [actionNotice, setActionNotice] = import_react$1.useState(null);
 	const [showReportModal, setShowReportModal] = import_react$1.useState(false);
+	const useRealtimeMode = Boolean(authUser?.uid && isRealtimeDbConfigured() && !targetId.startsWith("local_"));
+	const isRtFriend = myFriendUids.includes(targetId);
+	import_react$1.useEffect(() => {
+		if (!isRealtimeDbConfigured() || targetId.startsWith("local_")) {
+			setRtUser(null);
+			return;
+		}
+		ensureSubscribed(targetId);
+		return subscribeRealtimeUser(targetId, (next) => {
+			setRtUser(next);
+			if (next?.profileTheme) setProfileTheme(next.profileTheme);
+			if (!next) return;
+			if (isSelf) return;
+			setProfile((prev) => prev ? {
+				...prev,
+				displayName: next.displayName || prev.displayName,
+				username: next.username || prev.username,
+				bio: prev.bio,
+				location: prev.location,
+				avatarRemoteUrl: next.photoURL || void 0
+			} : {
+				id: next.uid,
+				displayName: next.displayName || "Member",
+				username: next.username || "member",
+				bio: "",
+				location: "",
+				avatarMediaId: null,
+				avatarRemoteUrl: next.photoURL || void 0,
+				coverMediaId: null,
+				isSelf: false,
+				isDemo: false,
+				createdAt: next.createdAt || next.updatedAt,
+				updatedAt: next.updatedAt
+			});
+		});
+	}, [
+		targetId,
+		isSelf,
+		ensureSubscribed
+	]);
+	import_react$1.useEffect(() => {
+		if (!useRealtimeMode || !authUser?.uid || isSelf) {
+			setMyFriendUids([]);
+			setHasRtIncoming(false);
+			setHasRtSent(false);
+			return;
+		}
+		const unsubFriends = subscribeFriends(authUser.uid, (friends) => setMyFriendUids(friends.map((f) => f.friendUid)), () => {});
+		const unsubIn = subscribeIncomingRequests(authUser.uid, (reqs) => setHasRtIncoming(reqs.some((r) => r.fromUid === targetId)), () => {});
+		const unsubOut = subscribeSentRequests(authUser.uid, (reqs) => setHasRtSent(reqs.some((r) => r.toUid === targetId)), () => {});
+		return () => {
+			unsubFriends();
+			unsubIn();
+			unsubOut();
+		};
+	}, [
+		useRealtimeMode,
+		authUser?.uid,
+		targetId,
+		isSelf
+	]);
+	const effectiveVisibility = rtUser?.profileVisibility || "public";
+	const canViewProtectedProfile = import_react$1.useMemo(() => {
+		if (isSelf || isSuperAdmin) return true;
+		if (effectiveVisibility === "public") return true;
+		if (effectiveVisibility === "friends") return isRtFriend || localFriendship?.status === "accepted";
+		return false;
+	}, [
+		isSelf,
+		isSuperAdmin,
+		effectiveVisibility,
+		isRtFriend,
+		localFriendship?.status
+	]);
+	import_react$1.useEffect(() => {
+		if (!isRealtimeDbConfigured() || targetId.startsWith("local_")) {
+			setProfileDetails(null);
+			return;
+		}
+		if (isSelf) {
+			setProfileDetails({
+				bio: currentProfile.bio || rtUser?.bio || "",
+				location: currentProfile.location || rtUser?.location || ""
+			});
+			return;
+		}
+		if (!canViewProtectedProfile) {
+			setProfileDetails(null);
+			return;
+		}
+		let active = true;
+		getRealtimeUserProfileDetails(targetId).then((details) => {
+			if (!active) return;
+			if (details) setProfileDetails({
+				bio: details.bio || "",
+				location: details.location || ""
+			});
+			else if (effectiveVisibility === "public" && rtUser) setProfileDetails({
+				bio: rtUser.bio || "",
+				location: rtUser.location || ""
+			});
+			else setProfileDetails(null);
+		});
+		return () => {
+			active = false;
+		};
+	}, [
+		targetId,
+		isSelf,
+		currentProfile.bio,
+		currentProfile.location,
+		canViewProtectedProfile,
+		effectiveVisibility,
+		rtUser?.bio,
+		rtUser?.location,
+		rtUser?.updatedAt
+	]);
+	import_react$1.useEffect(() => {
+		let active = true;
+		let createdObjUrl = null;
+		if (!canViewProtectedProfile || !isRealtimeDbConfigured() || targetId.startsWith("local_")) {
+			setCoverUrl(null);
+			return;
+		}
+		const coverVersion = Number(rtUser?.coverVersion || 0);
+		if (!rtUser?.hasCover || coverVersion <= 0) {
+			setCoverUrl(null);
+			return;
+		}
+		const cacheKey = `rt_cover_${targetId}_${coverVersion}`;
+		(async () => {
+			try {
+				const cached = await getRawMediaBlob(cacheKey);
+				if (cached?.blob) {
+					if (!active) return;
+					createdObjUrl = URL.createObjectURL(cached.blob);
+					setCoverUrl(createdObjUrl);
+					return;
+				}
+				const downloaded = await downloadUserCoverBlob(targetId);
+				if (!downloaded || !active) return;
+				await saveDeterministicMediaBlob(`rt_cover_${targetId}_${downloaded.version || coverVersion}`, downloaded.blob, "cover").catch(() => {});
+				if (!active) return;
+				createdObjUrl = URL.createObjectURL(downloaded.blob);
+				setCoverUrl(createdObjUrl);
+			} catch {
+				if (active) setCoverUrl(null);
+			}
+		})();
+		return () => {
+			active = false;
+			if (createdObjUrl) URL.revokeObjectURL(createdObjUrl);
+		};
+	}, [
+		targetId,
+		canViewProtectedProfile,
+		rtUser?.hasCover,
+		rtUser?.coverVersion
+	]);
+	import_react$1.useEffect(() => {
+		if (isSelf || !authUser?.uid || !isRealtimeDbConfigured() || effectiveVisibility === "private" || myFriendUids.length === 0) {
+			setMutualFriendUids([]);
+			return;
+		}
+		let active = true;
+		getMutualFriendUids(authUser.uid, targetId, myFriendUids).then((ids) => {
+			if (!active) return;
+			ids.forEach((id) => ensureSubscribed(id));
+			setMutualFriendUids(ids);
+		});
+		return () => {
+			active = false;
+		};
+	}, [
+		isSelf,
+		authUser?.uid,
+		targetId,
+		myFriendUids,
+		effectiveVisibility,
+		ensureSubscribed
+	]);
 	import_react$1.useEffect(() => {
 		let active = true;
 		setLoading(true);
+		setActionError(null);
+		setActionNotice(null);
+		setConfirmUnfriend(false);
 		(async () => {
 			try {
-				const [localProf, localPosts, entries, rtIsFriend] = await Promise.all([
+				const [localProf, localPosts, entries] = await Promise.all([
 					isSelf ? Promise.resolve(currentProfile) : getProfile(targetId),
 					listPosts(targetId),
-					!isSelf ? listFriendEntries() : Promise.resolve([]),
-					!isSelf && authUser && isRealtimeDbConfigured() ? isRealtimeFriend(authUser.uid, targetId) : Promise.resolve(false)
+					!isSelf ? listFriendEntries() : Promise.resolve([])
 				]);
 				if (!active) return;
 				const match = entries.find((e) => e.profile.id === targetId);
-				const isAcceptedFriend = rtIsFriend || match?.friendship.status === "accepted";
+				const isAcceptedFriend = isRtFriend || match?.friendship.status === "accepted";
 				const friendIds = new Set(isAcceptedFriend ? [targetId] : []);
-				setProfile(localProf);
-				setFriendship(match?.friendship || null);
+				if (localProf || isSelf) setProfile(localProf);
+				setLocalFriendship(match?.friendship || null);
 				const authorizedRemoteIds = /* @__PURE__ */ new Set();
 				let loadedFromRemote = false;
-				if (isRealtimeDbConfigured()) try {
+				if (isRealtimeDbConfigured() && !targetId.startsWith("local_")) try {
 					const remotePosts = await fetchAuthorizedPostsForUser(targetId, authUser?.uid || null, isAcceptedFriend);
 					loadedFromRemote = true;
 					for (const rec of remotePosts) {
@@ -59455,54 +63586,53 @@ var UserProfileModal = ({ targetId, currentProfile, onClose, onMessagePeer, onCh
 		targetId,
 		currentProfile,
 		isSelf,
-		authUser,
-		viewerId
+		authUser?.uid,
+		viewerId,
+		isRtFriend
 	]);
-	import_react$1.useEffect(() => {
-		if (!authUser || !isRealtimeDbConfigured()) return;
-		return subscribeRealtimeUser(targetId, (rtUser) => {
-			if (!rtUser) return;
-			if (rtUser.profileTheme) setProfileTheme(rtUser.profileTheme);
-			if (isSelf) return;
-			setProfile((prev) => prev ? {
-				...prev,
-				displayName: rtUser.displayName || prev.displayName,
-				username: rtUser.username || prev.username,
-				bio: rtUser.bio ?? prev.bio,
-				avatarRemoteUrl: rtUser.photoURL || prev.avatarRemoteUrl
-			} : {
-				id: rtUser.uid,
-				displayName: rtUser.displayName || "Member",
-				username: rtUser.username || "member",
-				bio: rtUser.bio || "",
-				location: "",
-				avatarMediaId: null,
-				avatarRemoteUrl: rtUser.photoURL || void 0,
-				coverMediaId: null,
-				isSelf: false,
-				isDemo: false,
-				createdAt: rtUser.createdAt || rtUser.updatedAt,
-				updatedAt: rtUser.updatedAt
-			});
-		});
-	}, [
-		isSelf,
-		authUser,
-		targetId
-	]);
-	const handleAction = async (action) => {
-		if (!friendship) return;
+	const handleRtAction = async (action) => {
+		if (!authUser?.uid) return;
+		setBusy(true);
+		setActionError(null);
+		setActionNotice(null);
+		try {
+			if (action === "send") {
+				await sendRealtimeFriendRequest(authUser.uid, targetId);
+				setActionNotice("Friend request sent.");
+			} else if (action === "cancel") {
+				await cancelRealtimeFriendRequest(authUser.uid, targetId);
+				setActionNotice("Friend request canceled.");
+			} else if (action === "accept") {
+				await acceptRealtimeFriendRequest(authUser.uid, targetId);
+				setActionNotice("You are now friends.");
+			} else if (action === "reject") {
+				await rejectRealtimeFriendRequest(authUser.uid, targetId);
+				setActionNotice("Friend request declined.");
+			} else if (action === "unfriend") {
+				await removeRealtimeFriend(authUser.uid, targetId);
+				setConfirmUnfriend(false);
+				setActionNotice("Friend removed.");
+			}
+			onChanged?.();
+		} catch (err) {
+			setActionError(friendlyRealtimeError(err));
+		} finally {
+			setBusy(false);
+		}
+	};
+	const handleLocalAction = async (action) => {
+		if (!localFriendship) return;
 		setBusy(true);
 		try {
 			if (action === "accept") {
-				const updated = await updateFriendshipStatus(friendship.id, "accepted");
-				setFriendship(updated);
+				const updated = await updateFriendshipStatus(localFriendship.id, "accepted");
+				setLocalFriendship(updated);
 			} else if (action === "reject") {
-				const updated = await updateFriendshipStatus(friendship.id, "declined");
-				setFriendship(updated);
+				const updated = await updateFriendshipStatus(localFriendship.id, "declined");
+				setLocalFriendship(updated);
 			} else {
-				await removeFriendship(friendship.id);
-				setFriendship(null);
+				await removeFriendship(localFriendship.id);
+				setLocalFriendship(null);
 			}
 			onChanged?.();
 		} finally {
@@ -59510,6 +63640,136 @@ var UserProfileModal = ({ targetId, currentProfile, onClose, onMessagePeer, onCh
 		}
 	};
 	const themeMeta = getProfileThemeMeta(targetPremiumActive ? profileTheme : "obsidian");
+	const displayName = rtUser?.displayName || profile?.displayName || "Member";
+	const username = rtUser?.username || profile?.username || "member";
+	const displayedBio = isSelf ? currentProfile.bio || rtUser?.bio || "" : canViewProtectedProfile ? profileDetails?.bio || "" : "";
+	const displayedLocation = isSelf ? currentProfile.location || rtUser?.location || "" : canViewProtectedProfile ? profileDetails?.location || "" : "";
+	const allowsRequests = rtUser?.allowFriendRequests !== false;
+	const hasProfileToRender = Boolean(profile || rtUser);
+	const renderFriendshipActions = () => {
+		if (isSelf) {
+			if (!onEditProfile) return null;
+			return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+				type: "button",
+				onClick: onEditProfile,
+				className: "min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold border border-neutral-700 bg-neutral-950 text-white rounded-lg hover:bg-neutral-900 transition-colors",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx(PenLine, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Edit Profile" })]
+			});
+		}
+		if (useRealtimeMode) {
+			if (isRtFriend) return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex flex-wrap items-center justify-end gap-2",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+						className: "min-h-[34px] inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-medium rounded-lg border border-emerald-500/30 bg-emerald-950/40 text-emerald-300",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserCheck, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Friends" })]
+					}),
+					onMessagePeer && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: () => {
+							onMessagePeer(targetId);
+							onClose();
+						},
+						className: "min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-white text-black rounded-lg hover:bg-neutral-200 transition-colors",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(MessageCircle, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Message" })]
+					}),
+					confirmUnfriend ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+						className: "inline-flex items-center gap-1.5",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							disabled: busy,
+							onClick: () => void handleRtAction("unfriend"),
+							className: "min-h-[38px] px-3 py-1.5 text-xs font-semibold rounded-lg bg-rose-600 text-white hover:bg-rose-500 disabled:opacity-50",
+							children: "Confirm"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+							type: "button",
+							disabled: busy,
+							onClick: () => setConfirmUnfriend(false),
+							className: "min-h-[38px] px-2.5 py-1.5 text-xs rounded-lg border border-neutral-800 text-neutral-300 hover:bg-neutral-900",
+							children: "Cancel"
+						})]
+					}) : /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						disabled: busy,
+						onClick: () => setConfirmUnfriend(true),
+						className: "min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs text-neutral-300 border border-neutral-800 rounded-lg hover:text-rose-400 hover:border-rose-500/40 disabled:opacity-50 transition-colors",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserMinus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Unfriend" })]
+					})
+				]
+			});
+			if (hasRtIncoming) return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex items-center gap-2",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+					type: "button",
+					disabled: busy,
+					onClick: () => void handleRtAction("accept"),
+					className: "min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-white text-black rounded-lg hover:bg-neutral-200 disabled:opacity-50",
+					children: [busy ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Accept" })]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					disabled: busy,
+					onClick: () => void handleRtAction("reject"),
+					className: "min-h-[38px] px-3.5 py-1.5 text-xs font-medium border border-neutral-800 text-neutral-300 rounded-lg hover:bg-neutral-900 disabled:opacity-50",
+					children: "Reject"
+				})]
+			});
+			if (hasRtSent) return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex items-center gap-2",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+					className: "min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-neutral-700 bg-neutral-950 text-neutral-200",
+					children: [/* @__PURE__ */ import_jsx_runtime.jsx(Clock, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Request Sent" })]
+				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+					type: "button",
+					disabled: busy,
+					onClick: () => void handleRtAction("cancel"),
+					className: "min-h-[38px] px-3 py-1.5 text-xs rounded-lg border border-neutral-800 text-neutral-400 hover:text-rose-300 hover:border-rose-500/40 disabled:opacity-50",
+					children: "Cancel"
+				})]
+			});
+			if (!allowsRequests) return /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+				className: "min-h-[36px] inline-flex items-center gap-1.5 px-3 py-1.5 text-[11px] rounded-lg border border-neutral-800 bg-neutral-950 text-neutral-400",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx(Lock, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Requests off" })]
+			});
+			return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+				type: "button",
+				disabled: busy,
+				onClick: () => void handleRtAction("send"),
+				className: "min-h-[38px] inline-flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold bg-white text-black rounded-lg hover:bg-neutral-200 disabled:opacity-50 transition-colors",
+				children: [busy ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-3.5 h-3.5 animate-spin" }) : /* @__PURE__ */ import_jsx_runtime.jsx(UserPlus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Add Friend" })]
+			});
+		}
+		if (localFriendship) return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			className: "flex items-center gap-2",
+			children: [localFriendship.status === "pending_in" && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+				type: "button",
+				disabled: busy,
+				onClick: () => void handleLocalAction("accept"),
+				className: "min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-white text-black rounded-lg hover:bg-neutral-200 disabled:opacity-50",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Accept" })]
+			}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+				type: "button",
+				disabled: busy,
+				onClick: () => void handleLocalAction("reject"),
+				className: "min-h-[38px] px-3.5 py-1.5 text-xs font-medium border border-neutral-800 text-neutral-300 rounded-lg hover:bg-neutral-900 disabled:opacity-50",
+				children: "Reject"
+			})] }), localFriendship.status === "accepted" && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [onMessagePeer && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+				type: "button",
+				onClick: () => {
+					onMessagePeer(targetId);
+					onClose();
+				},
+				className: "min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-white text-black rounded-lg hover:bg-neutral-200",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx(MessageCircle, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Message" })]
+			}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+				type: "button",
+				disabled: busy,
+				onClick: () => void handleLocalAction("remove"),
+				className: "min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs text-neutral-300 border border-neutral-800 rounded-lg hover:text-rose-400 hover:border-rose-500/40 disabled:opacity-50",
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx(UserMinus, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Remove" })]
+			})] })]
+		});
+		return null;
+	};
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 		className: "fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-0 sm:p-4",
 		onClick: onClose,
@@ -59520,7 +63780,7 @@ var UserProfileModal = ({ targetId, currentProfile, onClose, onMessagePeer, onCh
 				className: "sticky top-0 z-10 h-13 px-4 border-b border-neutral-900 bg-black/95 backdrop-blur-md flex items-center justify-between",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h2", {
 					className: "text-sm font-semibold text-white truncate",
-					children: profile?.displayName || "Profile"
+					children: displayName
 				}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 					type: "button",
 					onClick: onClose,
@@ -59528,65 +63788,50 @@ var UserProfileModal = ({ targetId, currentProfile, onClose, onMessagePeer, onCh
 					className: "p-2 text-neutral-400 hover:text-white rounded-lg",
 					children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "w-4 h-4" })
 				})]
-			}), loading ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+			}), loading && !hasProfileToRender ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "py-16 flex items-center justify-center gap-2 text-sm text-neutral-500",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin" }), "Loading profile…"]
-			}) : !profile ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				children: [/* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, { className: "w-4 h-4 animate-spin" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Loading profile…" })]
+			}) : !hasProfileToRender ? /* @__PURE__ */ import_jsx_runtime.jsx("div", {
 				className: "py-16 text-center text-sm text-neutral-500",
 				children: "This profile is no longer available."
 			}) : /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 				className: "flex-1",
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: `h-36 bg-gradient-to-b ${themeMeta.headerAccentClass} border-b border-neutral-900 overflow-hidden`,
-						children: /* @__PURE__ */ import_jsx_runtime.jsx(CachedImage, {
-							mediaId: profile.coverMediaId,
+						className: `h-36 sm:h-44 bg-gradient-to-b ${themeMeta.headerAccentClass} border-b border-neutral-900 overflow-hidden`,
+						children: canViewProtectedProfile && coverUrl ? /* @__PURE__ */ import_jsx_runtime.jsx("img", {
+							src: coverUrl,
+							alt: "Cover",
+							className: "w-full h-full object-cover opacity-90"
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx(CachedImage, {
+							mediaId: canViewProtectedProfile ? profile?.coverMediaId : null,
 							fallbackSrc: spiderman_default_cover_1797947432025_default,
 							alt: "Cover",
-							className: "w-full h-full object-cover opacity-85"
+							className: "w-full h-full object-cover opacity-80"
 						})
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "px-5 pb-5 space-y-3 border-b border-neutral-900",
 						children: [
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "-mt-10 flex items-end justify-between gap-3",
+								className: "-mt-10 flex items-end justify-between gap-3 flex-wrap",
 								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
-									mediaId: profile.avatarMediaId,
-									remoteUrl: isSelf ? currentProfile.avatarRemoteUrl : profile.avatarRemoteUrl || null,
-									name: profile.displayName,
+									userId: targetId,
+									mediaId: isSelf ? currentProfile.avatarMediaId : profile?.avatarMediaId,
+									remoteUrl: isSelf ? currentProfile.avatarRemoteUrl : profile?.avatarRemoteUrl || null,
+									name: displayName,
 									size: "xl",
 									className: `border-4 border-black ${targetPremiumActive ? `ring-2 ${themeMeta.ringClass}` : ""}`
-								}), !isSelf && friendship && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-									className: "flex items-center gap-2",
-									children: [friendship.status === "pending_in" && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-										type: "button",
-										disabled: busy,
-										onClick: () => void handleAction("accept"),
-										className: "min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-white text-black rounded-lg hover:bg-neutral-200 disabled:opacity-50",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3.5 h-3.5" }), "Accept"]
-									}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-										type: "button",
-										disabled: busy,
-										onClick: () => void handleAction("reject"),
-										className: "min-h-[38px] px-3.5 py-1.5 text-xs font-medium border border-neutral-800 text-neutral-300 rounded-lg hover:bg-neutral-900 disabled:opacity-50",
-										children: "Reject"
-									})] }), friendship.status === "accepted" && /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [onMessagePeer && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-										type: "button",
-										onClick: () => {
-											onMessagePeer(profile.id);
-											onClose();
-										},
-										className: "min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold bg-white text-black rounded-lg hover:bg-neutral-200",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(MessageCircle, { className: "w-3.5 h-3.5" }), "Message"]
-									}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-										type: "button",
-										disabled: busy,
-										onClick: () => void handleAction("remove"),
-										className: "min-h-[38px] inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs text-neutral-300 border border-neutral-800 rounded-lg hover:text-rose-400 hover:border-rose-500/40 disabled:opacity-50",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx(Trash2, { className: "w-3.5 h-3.5" }), "Remove"]
-									})] })]
-								})]
+								}), renderFriendshipActions()]
+							}),
+							actionError && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+								role: "alert",
+								className: "text-xs text-rose-300 bg-rose-950/30 border border-rose-500/30 rounded-lg px-3 py-2",
+								children: actionError
+							}),
+							actionNotice && /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+								className: "text-xs text-emerald-300 flex items-center gap-1.5",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: actionNotice })]
 							}),
 							/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex items-start justify-between gap-2",
@@ -59594,13 +63839,13 @@ var UserProfileModal = ({ targetId, currentProfile, onClose, onMessagePeer, onCh
 									className: "min-w-0",
 									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("h3", {
 										className: "text-lg font-semibold text-white flex items-center gap-2 flex-wrap",
-										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: profile.displayName }), /* @__PURE__ */ import_jsx_runtime.jsx(UserBadges, {
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: displayName }), /* @__PURE__ */ import_jsx_runtime.jsx(UserBadges, {
 											badge: targetBadge,
 											showLabels: true
 										})]
 									}), /* @__PURE__ */ import_jsx_runtime.jsxs("p", {
 										className: "text-xs text-neutral-500",
-										children: ["@", profile.username]
+										children: ["@", username]
 									})]
 								}), !isSelf && authUser && /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 									type: "button",
@@ -59609,13 +63854,38 @@ var UserProfileModal = ({ targetId, currentProfile, onClose, onMessagePeer, onCh
 									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Flag, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Report" })]
 								})]
 							}),
-							profile.bio && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							!canViewProtectedProfile ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex items-start gap-2.5 rounded-xl border border-neutral-800 bg-neutral-950 px-3.5 py-3 text-xs text-neutral-400",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Lock, { className: "w-4 h-4 text-neutral-500 shrink-0 mt-0.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "font-medium text-neutral-200",
+									children: effectiveVisibility === "friends" ? "Friends-only profile" : "Private profile"
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+									className: "mt-0.5",
+									children: effectiveVisibility === "friends" ? "Connect as friends to view this user’s cover photo, bio, and friends-only posts." : "This user keeps their profile details private. Only their public posts are visible."
+								})] })]
+							}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [displayedBio && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
 								className: "text-sm text-neutral-300 leading-relaxed whitespace-pre-wrap",
-								children: profile.bio
-							}),
-							profile.location && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								children: displayedBio
+							}), displayedLocation && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 								className: "flex items-center gap-1.5 text-xs text-neutral-500",
-								children: [/* @__PURE__ */ import_jsx_runtime.jsx(MapPin, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: profile.location })]
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(MapPin, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: displayedLocation })]
+							})] }),
+							!isSelf && mutualFriendUids.length > 0 && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "pt-2 space-y-2",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "flex items-center gap-1.5 text-[11px] font-medium text-neutral-400",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx(Users, { className: "w-3.5 h-3.5" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+										mutualFriendUids.length,
+										" ",
+										mutualFriendUids.length === 1 ? "mutual friend" : "mutual friends"
+									] })]
+								}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "flex flex-wrap gap-1.5",
+									children: mutualFriendUids.slice(0, 6).map((fUid) => /* @__PURE__ */ import_jsx_runtime.jsx(MutualFriendChip, {
+										uid: fUid,
+										onOpen: (id) => onOpenProfile?.(id)
+									}, fUid))
+								})]
 							})
 						]
 					}),
@@ -59625,6 +63895,7 @@ var UserProfileModal = ({ targetId, currentProfile, onClose, onMessagePeer, onCh
 					}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", { children: posts.map((post) => /* @__PURE__ */ import_jsx_runtime.jsx(PostCard, {
 						post,
 						currentProfile,
+						onOpenProfile: (id) => onOpenProfile?.(id),
 						onPostUpdated: (updated) => setPosts((prev) => prev.map((p) => p.id === updated.id ? updated : p)),
 						onPostDeleted: (postId) => {
 							setPosts((prev) => prev.filter((p) => p.id !== postId));
@@ -59633,11 +63904,11 @@ var UserProfileModal = ({ targetId, currentProfile, onClose, onMessagePeer, onCh
 					}, post.id)) })
 				]
 			})]
-		}), showReportModal && authUser && profile && /* @__PURE__ */ import_jsx_runtime.jsx(ReportModal, {
+		}), showReportModal && authUser && /* @__PURE__ */ import_jsx_runtime.jsx(ReportModal, {
 			reporterUid: authUser.uid,
 			targetType: "user",
-			targetId: profile.id,
-			targetLabel: `@${profile.username}`,
+			targetId,
+			targetLabel: `@${username}`,
 			onClose: () => setShowReportModal(false)
 		})]
 	});
@@ -59694,6 +63965,7 @@ var AppShell = () => {
 	const { profile, authUser, enteredApp, ready, initError, incomingCount, setIncomingCount, refreshIncomingCount, refreshLocalState, signOut } = useLocalApp();
 	const { isSuperAdmin, getBadge, mySuspension } = usePlatform();
 	const [activeTab, setActiveTab] = import_react$1.useState("home");
+	const [settingsInitialSection, setSettingsInitialSection] = import_react$1.useState(null);
 	const [viewingProfileId, setViewingProfileId] = import_react$1.useState(null);
 	const [chatPeerId, setChatPeerId] = import_react$1.useState(null);
 	if (!ready) return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -59830,6 +64102,7 @@ var AppShell = () => {
 						onClick: () => setActiveTab("settings"),
 						className: "w-full flex items-center gap-2.5 px-2.5 py-2.5 rounded-xl hover:bg-neutral-950 border-t border-neutral-900 transition-colors text-left",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx(Avatar, {
+							userId: authUser?.uid,
 							mediaId: profile.avatarMediaId,
 							remoteUrl: profile.avatarRemoteUrl,
 							name: profile.displayName,
@@ -59881,6 +64154,8 @@ var AppShell = () => {
 							onOpenProfile: (id) => setViewingProfileId(id)
 						}),
 						activeTab === "settings" && /* @__PURE__ */ import_jsx_runtime.jsx(SettingsView, {
+							initialSection: settingsInitialSection,
+							onConsumedInitialSection: () => setSettingsInitialSection(null),
 							onOpenProfile: (id) => setViewingProfileId(id),
 							onGoHome: () => setActiveTab("home")
 						})
@@ -59912,16 +64187,23 @@ var AppShell = () => {
 				currentProfile: profile,
 				onClose: () => setViewingProfileId(null),
 				onMessagePeer: openMessageWithPeer,
+				onOpenProfile: (id) => setViewingProfileId(id),
+				onEditProfile: () => {
+					setViewingProfileId(null);
+					setSettingsInitialSection("profile_edit");
+					setActiveTab("settings");
+				},
 				onChanged: () => {
 					refreshIncomingCount();
 				}
 			}),
-			/* @__PURE__ */ import_jsx_runtime.jsx(PWAUpdateBanner, {})
+			/* @__PURE__ */ import_jsx_runtime.jsx(PWAUpdateBanner, {}),
+			/* @__PURE__ */ import_jsx_runtime.jsx(AudioCallOverlay, {})
 		]
 	});
 };
 function App() {
-	return /* @__PURE__ */ import_jsx_runtime.jsx(ErrorBoundary, { children: /* @__PURE__ */ import_jsx_runtime.jsx(LocalAppProvider, { children: /* @__PURE__ */ import_jsx_runtime.jsx(PlatformProvider, { children: /* @__PURE__ */ import_jsx_runtime.jsx(AppShell, {}) }) }) });
+	return /* @__PURE__ */ import_jsx_runtime.jsx(ErrorBoundary, { children: /* @__PURE__ */ import_jsx_runtime.jsx(LocalAppProvider, { children: /* @__PURE__ */ import_jsx_runtime.jsx(PlatformProvider, { children: /* @__PURE__ */ import_jsx_runtime.jsx(UserDirectoryProvider, { children: /* @__PURE__ */ import_jsx_runtime.jsx(CallProvider, { children: /* @__PURE__ */ import_jsx_runtime.jsx(AppShell, {}) }) }) }) }) });
 }
 // src/main.tsx
 if (typeof document !== "undefined") {

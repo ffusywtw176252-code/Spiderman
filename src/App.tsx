@@ -4,7 +4,9 @@ import brandMarkImg from './assets/images/spiderman_brand_mark_1797947431196.jpg
 import { LocalAppProvider, useLocalApp } from './contexts/LocalAppContext.tsx';
 import { PlatformProvider, usePlatform } from './contexts/PlatformContext.tsx';
 import { UserDirectoryProvider } from './contexts/UserDirectoryContext.tsx';
+import { CallProvider } from './contexts/CallContext.tsx';
 import { ErrorBoundary } from './components/ErrorBoundary.tsx';
+import { AudioCallOverlay } from './components/AudioCallOverlay.tsx';
 import { SignInScreen } from './components/SignInScreen.tsx';
 import { FeedView } from './components/FeedView.tsx';
 import { FriendsView } from './components/FriendsView.tsx';
@@ -293,6 +295,7 @@ const AppShell: React.FC = () => {
         />
       )}
       <PWAUpdateBanner />
+      <AudioCallOverlay />
     </div>
   );
 };
@@ -303,7 +306,9 @@ export default function App() {
       <LocalAppProvider>
         <PlatformProvider>
           <UserDirectoryProvider>
-            <AppShell />
+            <CallProvider>
+              <AppShell />
+            </CallProvider>
           </UserDirectoryProvider>
         </PlatformProvider>
       </LocalAppProvider>

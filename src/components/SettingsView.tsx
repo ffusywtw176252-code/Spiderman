@@ -32,6 +32,7 @@ import { Avatar } from './Avatar.tsx';
 import { CachedImage } from './CachedImage.tsx';
 import { MyPostsView } from './MyPostsView.tsx';
 import { MusicApiSettingsPanel } from './MusicApiSettingsPanel.tsx';
+import { MusicLibraryView } from './MusicLibraryView.tsx';
 import { PremiumView } from './PremiumView.tsx';
 import { RealInstallModal } from './RealInstallModal.tsx';
 import { SuperAdminDashboard } from './SuperAdminDashboard.tsx';
@@ -83,6 +84,7 @@ type SettingsSection =
   | 'profile_photo'
   | 'cover_photo'
   | 'my_posts'
+  | 'music'
   | 'premium'
   | 'music_api'
   | 'super_admin';
@@ -105,6 +107,7 @@ const SECTION_TITLES: Record<
   change_password: 'Change Password',
   profile_photo: 'Change Profile Photo',
   cover_photo: 'Change Cover Photo',
+  music: 'Music',
   music_api: 'Music API Settings',
 };
 
@@ -169,6 +172,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       'profile_photo',
       'cover_photo',
       'my_posts',
+      'music',
       'premium',
       'music_api',
       'super_admin',
@@ -492,7 +496,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
         await removeUserAvatar(authUser.uid);
         setLocalAvatarOverride(authUser.uid, null, Date.now());
       }
-      await saveProfile({ avatarMediaId: null, avatarRemoteUrl: null });
+      await saveProfile({ avatarMediaId: null, avatarRemoteUrl: '' });
       setAvatarNotice('Profile photo removed.');
     } catch (err) {
       setAvatarError(extractErrorMessage(err));
@@ -795,6 +799,12 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
       label: 'My Posts',
       subtitle: 'View and manage all posts you created',
       icon: <FileText className="w-4 h-4 text-neutral-300" />,
+    },
+    {
+      id: 'music',
+      label: 'Music',
+      subtitle: 'Upload and listen to your personal music library',
+      icon: <Music2 className="w-4 h-4 text-neutral-300" />,
     },
     {
       id: 'premium',
@@ -1729,6 +1739,16 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 )}
               </section>
             )}
+          </div>
+        </>
+      )}
+
+      {/* Personal Music Library Subpage */}
+      {activeSection === 'music' && (
+        <>
+          {renderSubpageHeader(SECTION_TITLES.music)}
+          <div className="px-4 py-5 sm:px-5 pb-10">
+            <MusicLibraryView onGoAccount={() => openSection('account')} />
           </div>
         </>
       )}

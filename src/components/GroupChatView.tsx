@@ -57,6 +57,7 @@ interface GroupChatViewProps {
   onEnsureUsersLoaded: (uids: string[]) => void;
   onBack: () => void;
   onOpenForward: (payload: ForwardPayload) => void;
+  onOpenProfile?: (uid: string) => void;
 }
 
 const GroupMediaImage: React.FC<{ msg: GroupMessageRecord }> = ({ msg }) => {
@@ -154,6 +155,7 @@ export const GroupChatView: React.FC<GroupChatViewProps> = ({
   onEnsureUsersLoaded,
   onBack,
   onOpenForward,
+  onOpenProfile,
 }) => {
   const [group, setGroup] = useState<GroupRecord | null>(null);
   const [members, setMembers] = useState<GroupMemberRecord[]>([]);
@@ -658,7 +660,19 @@ export const GroupChatView: React.FC<GroupChatViewProps> = ({
                     className={`group flex items-end gap-2 ${isMine ? 'justify-end' : 'justify-start'}`}
                   >
                     {!isMine && (
-                      <Avatar remoteUrl={senderPhoto} name={senderName} size="xs" className="mb-0.5" />
+                      <button
+                        type="button"
+                        onClick={() => onOpenProfile?.(msg.senderId)}
+                        aria-label={`View ${senderName}'s profile`}
+                        className="shrink-0 rounded-full mb-0.5 focus:outline-none focus:ring-1 focus:ring-neutral-600"
+                      >
+                        <Avatar
+                          userId={msg.senderId}
+                          remoteUrl={senderPhoto}
+                          name={senderName}
+                          size="xs"
+                        />
+                      </button>
                     )}
 
                     {isMine && (
@@ -697,9 +711,13 @@ export const GroupChatView: React.FC<GroupChatViewProps> = ({
                       }`}
                     >
                       {!isMine && !isDeleted && (
-                        <div className="text-[11px] font-semibold text-neutral-400 truncate">
+                        <button
+                          type="button"
+                          onClick={() => onOpenProfile?.(msg.senderId)}
+                          className="text-[11px] font-semibold text-neutral-400 hover:text-white hover:underline truncate block text-left"
+                        >
                           {senderName}
-                        </div>
+                        </button>
                       )}
 
                       {!isDeleted && msg.forwarded && (
@@ -769,6 +787,23 @@ export const GroupChatView: React.FC<GroupChatViewProps> = ({
                         className="p-1.5 text-neutral-600 hover:text-white rounded-lg opacity-60 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 transition-opacity shrink-0"
                       >
                         <MoreVertical className="w-3.5 h-3.5" />
+                      </button>
+                    )}
+
+                    {isMine && (
+                      <button
+                        type="button"
+                        onClick={() => onOpenProfile?.(myUid)}
+                        aria-label="View your profile"
+                        className="shrink-0 rounded-full mb-0.5 focus:outline-none focus:ring-1 focus:ring-neutral-600"
+                      >
+                        <Avatar
+                          userId={myUid}
+                          mediaId={currentProfile.avatarMediaId}
+                          remoteUrl={currentProfile.avatarRemoteUrl}
+                          name={currentProfile.displayName}
+                          size="xs"
+                        />
                       </button>
                     )}
                   </div>
@@ -970,6 +1005,7 @@ export const GroupChatView: React.FC<GroupChatViewProps> = ({
           friends={friends}
           usersById={usersById}
           onClose={() => setShowInfo(false)}
+          onOpenProfile={onOpenProfile}
           onGroupDeleted={onBack}
           onLeftGroup={onBack}
         />

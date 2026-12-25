@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Globe, Image as ImageIcon, Loader2, Lock, Music2, Users, X } from 'lucide-react';
+import { Globe, Image as ImageIcon, Loader2, Lock, Users, X } from 'lucide-react';
 import { Avatar } from './Avatar.tsx';
 import { MusicPickerPanel, type SelectedMusicDraft } from './MusicPickerPanel.tsx';
 import { PostMusicPlayer } from './PostMusicPlayer.tsx';
@@ -94,6 +94,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({ profile, onPostCreat
         setContent('');
       }
       setPhotoMode(true);
+      setMusicPickerOpen(false);
     }
   };
 
@@ -123,8 +124,8 @@ export const PostComposer: React.FC<PostComposerProps> = ({ profile, onPostCreat
       ? description.trim().slice(0, MAX_POST_CONTENT_LEN)
       : content.trim().slice(0, MAX_POST_CONTENT_LEN);
 
-    if (isPhotoPost && !photoFile && !cleanTitle && !cleanDescription && !selectedMusic) {
-      setError('Select a photo, add music, or enter a title/description to publish.');
+    if (isPhotoPost && !photoFile && !cleanTitle && !cleanDescription) {
+      setError('Select a photo or enter a title/description to publish.');
       return;
     }
     if (!isPhotoPost && !cleanDescription && !selectedMusic) {
@@ -154,9 +155,11 @@ export const PostComposer: React.FC<PostComposerProps> = ({ profile, onPostCreat
       let syncedToCloud = false;
       let cloudError: string | null = null;
 
-      let finalMusic: PostMusicAttachment | null = selectedMusic?.attachment ?? null;
+      let finalMusic: PostMusicAttachment | null = isPhotoPost
+        ? null
+        : (selectedMusic?.attachment ?? null);
 
-      if (selectedMusic?.uploadFile) {
+      if (!isPhotoPost && selectedMusic?.uploadFile) {
         if (!authUser) {
           setError('Sign in to upload and publish your own audio across devices.');
           setSubmitting(false);
@@ -251,7 +254,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({ profile, onPostCreat
   };
 
   const canPublish = photoMode
-    ? Boolean((photoFile || title.trim() || description.trim() || selectedMusic) && !submitting)
+    ? Boolean((photoFile || title.trim() || description.trim()) && !submitting)
     : Boolean((content.trim() || photoFile || selectedMusic) && !submitting);
 
   return (
@@ -347,16 +350,6 @@ export const PostComposer: React.FC<PostComposerProps> = ({ profile, onPostCreat
             </label>
           </div>
 
-          {selectedMusic && (
-            <PostMusicPlayer
-              music={selectedMusic.attachment}
-              previewObjectUrl={selectedMusic.previewObjectUrl}
-              compact
-              onChange={() => setMusicPickerOpen(true)}
-              onRemove={() => setSelectedMusic(null)}
-            />
-          )}
-
           {error && (
             <p
               role="alert"
@@ -376,16 +369,6 @@ export const PostComposer: React.FC<PostComposerProps> = ({ profile, onPostCreat
               >
                 <ImageIcon className="w-4 h-4 shrink-0" />
                 <span>Select Photo</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setMusicPickerOpen(true)}
-                disabled={submitting}
-                className="min-h-[42px] inline-flex items-center justify-center gap-2 px-3.5 py-2 rounded-lg border border-neutral-800 bg-black text-xs font-medium text-neutral-200 hover:bg-neutral-900 hover:text-white disabled:opacity-50 transition-colors whitespace-nowrap"
-              >
-                <Music2 className="w-4 h-4 shrink-0" />
-                <span>{selectedMusic ? 'Change Music' : 'Add Music'}</span>
               </button>
             </div>
 
@@ -463,21 +446,13 @@ export const PostComposer: React.FC<PostComposerProps> = ({ profile, onPostCreat
                       setContent('');
                     }
                     setPhotoMode(true);
+                    setMusicPickerOpen(false);
                   }}
                   disabled={submitting}
                   className="min-h-[40px] inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium text-neutral-300 hover:text-white hover:bg-neutral-900 transition-colors whitespace-nowrap shrink-0"
                 >
                   <ImageIcon className="w-4 h-4 shrink-0" />
                   <span>Photo Upload</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setMusicPickerOpen(true)}
-                  disabled={submitting}
-                  className="min-h-[40px] inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-medium text-neutral-300 hover:text-white hover:bg-neutral-900 transition-colors whitespace-nowrap shrink-0"
-                >
-                  <Music2 className="w-4 h-4 shrink-0" />
-                  <span>{selectedMusic ? 'Change Music' : 'Add Music'}</span>
                 </button>
                 <span
                   title={`New post visibility: ${privacyLabel}`}
@@ -507,7 +482,7 @@ export const PostComposer: React.FC<PostComposerProps> = ({ profile, onPostCreat
         </div>
       )}
 
-      {musicPickerOpen && (
+      {musicPickerOpen && !photoMode && (
         <MusicPickerPanel
           onClose={() => setMusicPickerOpen(false)}
           onSelect={(draft) => {

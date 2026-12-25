@@ -31,6 +31,7 @@ import type {
   RealtimeUserMediaRecord,
   RealtimeUserProfile,
   RealtimeUserProfileDetails,
+  UserMusicTrack,
 } from './types.ts';
 
 export class MediaPayloadMissingError extends Error {
@@ -142,14 +143,17 @@ export async function upsertRealtimeUserProfile(params: {
     .trim()
     .slice(0, 80);
 
+  const effectiveVisibility: ProfileVisibility = existing?.profileVisibility || 'public';
+  const isPublicProfile = effectiveVisibility === 'public';
+
   const record: RealtimeUserProfile = {
     uid: params.uid,
     displayName: safeDisplayName,
     username: finalUsername,
     searchName: safeDisplayName.toLowerCase(),
     ...(safeEmail ? { email: safeEmail } : {}),
-    bio: nextBio,
-    ...(nextLocation ? { location: nextLocation } : {}),
+    bio: isPublicProfile ? nextBio : '',
+    ...(isPublicProfile && nextLocation ? { location: nextLocation } : {}),
     photoURL: safeHttpsPhoto(params.photoURL ?? existing?.photoURL ?? ''),
     ...(existing?.hasAvatar !== undefined ? { hasAvatar: existing.hasAvatar } : {}),
     ...(existing?.avatarVersion !== undefined ? { avatarVersion: existing.avatarVersion } : {}),
@@ -1791,10 +1795,40 @@ export async function updateRealtimeUserProfileVisibility(
 ): Promise<void> {
   const db = getRtdb();
   if (!db || !uid) return;
-  await update(ref(db, `users/${uid}`), {
-    profileVisibility,
-    updatedAt: Date.now(),
-  });
+  const now = Date.now();
+  const [userSnap, detailsSnap] = await Promise.all([
+    get(ref(db, `users/${uid}`)).catch(() => null),
+    get(ref(db, `userProfileDetails/${uid}`)).catch(() => null),
+  ]);
+  const existingUser = userSnap?.exists() ? (userSnap.val() as RealtimeUserProfile) : null;
+  const existingDetails = detailsSnap?.exists()
+    ? (detailsSnap.val() as RealtimeUserProfileDetails)
+    : null;
+
+  const savedBio = (existingDetails?.bio ?? existingUser?.bio ?? '').trim().slice(0, 320);
+  const savedLocation = (existingDetails?.location ?? existingUser?.location ?? '')
+    .trim()
+    .slice(0, 80);
+
+  const updates: Record<string, unknown> = {
+    [`users/${uid}/profileVisibility`]: profileVisibility,
+    [`users/${uid}/updatedAt`]: now,
+    [`userProfileDetails/${uid}`]: {
+      bio: savedBio,
+      location: savedLocation,
+      updatedAt: now,
+    },
+  };
+
+  if (profileVisibility === 'public') {
+    updates[`users/${uid}/bio`] = savedBio;
+    updates[`users/${uid}/location`] = savedLocation || null;
+  } else {
+    updates[`users/${uid}/bio`] = '';
+    updates[`users/${uid}/location`] = null;
+  }
+
+  await update(ref(db), updates);
 }
 
 export async function updateRealtimeUserAllowFriendRequests(
@@ -1873,3 +1907,86 @@ export async function getMutualFriendUids(
   return results.filter((id): id is string => Boolean(id));
 }
 
+// ---------------------------------------------------------------------------
+// Personal Music Library (Settings -> Music)
+// ---------------------------------------------------------------------------
+
+export function subscribeUserMusic(
+  uid: string,
+  onUpdate: (tracks: UserMusicTrack[]) => void,
+  onError?: (err: unknown) => void,
+): () => void {
+  const db = getRtdb();
+  if (!db || !uid) {
+    onUpdate([]);
+    return () => {};
+  }
+  const musicRef = ref(db, `userMusic/${uid}`);
+  return onValue(
+    musicRef,
+    (snapshot) => {
+      if (!snapshot.exists()) {
+        onUpdate([]);
+        return;
+      }
+      const raw = snapshot.val() as Record<string, Partial<UserMusicTrack>>;
+      const tracks: UserMusicTrack[] = [];
+      for (const [id, entry] of Object.entries(raw)) {
+        if (!entry || typeof entry !== 'object') continue;
+        if (!entry.downloadUrl || !entry.storagePath || !entry.title) continue;
+        tracks.push({
+          id: entry.id || id,
+          ownerUid: entry.ownerUid || uid,
+          title: String(entry.title).slice(0, 120),
+          artist: entry.artist ? String(entry.artist).slice(0, 120) : '',
+          downloadUrl: String(entry.downloadUrl),
+          storagePath: String(entry.storagePath),
+          mimeType: String(entry.mimeType || 'audio/mpeg'),
+          size: Number(entry.size || 0),
+          durationSec:
+            typeof entry.durationSec === 'number' && Number.isFinite(entry.durationSec)
+              ? Math.max(0, entry.durationSec)
+              : 0,
+          createdAt: Number(entry.createdAt || 0),
+          updatedAt: Number(entry.updatedAt || entry.createdAt || 0),
+        });
+      }
+      tracks.sort((a, b) => b.createdAt - a.createdAt);
+      onUpdate(tracks);
+    },
+    (err) => {
+      onError?.(err);
+    },
+  );
+}
+
+export async function saveUserMusicTrack(track: UserMusicTrack): Promise<void> {
+  const db = getRtdb();
+  if (!db) throw new Error('Database is not configured.');
+  if (!track.ownerUid || !track.id) {
+    throw new Error('Invalid music track data.');
+  }
+  const record: UserMusicTrack = {
+    id: track.id,
+    ownerUid: track.ownerUid,
+    title: track.title.trim().slice(0, 120),
+    artist: (track.artist || '').trim().slice(0, 120),
+    downloadUrl: track.downloadUrl,
+    storagePath: track.storagePath,
+    mimeType: track.mimeType.slice(0, 80),
+    size: track.size,
+    durationSec:
+      typeof track.durationSec === 'number' && Number.isFinite(track.durationSec)
+        ? Math.min(Math.max(0, track.durationSec), 14400)
+        : 0,
+    createdAt: track.createdAt,
+    updatedAt: track.updatedAt,
+  };
+  await set(ref(db, `userMusic/${track.ownerUid}/${track.id}`), record);
+}
+
+export async function deleteUserMusicTrack(uid: string, trackId: string): Promise<void> {
+  const db = getRtdb();
+  if (!db || !uid || !trackId) return;
+  await remove(ref(db, `userMusic/${uid}/${trackId}`));
+}

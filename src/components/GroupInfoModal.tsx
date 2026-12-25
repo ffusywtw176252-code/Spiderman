@@ -44,6 +44,7 @@ interface GroupInfoModalProps {
   friends: RealtimeFriend[];
   usersById: Record<string, RealtimeUserProfile>;
   onClose: () => void;
+  onOpenProfile?: (uid: string) => void;
   onGroupDeleted: () => void;
   onLeftGroup: () => void;
 }
@@ -58,6 +59,7 @@ export const GroupInfoModal: React.FC<GroupInfoModalProps> = ({
   friends,
   usersById,
   onClose,
+  onOpenProfile,
   onGroupDeleted,
   onLeftGroup,
 }) => {
@@ -363,12 +365,19 @@ export const GroupInfoModal: React.FC<GroupInfoModalProps> = ({
                     key={req.uid}
                     className="flex items-center justify-between gap-2 rounded-xl border border-neutral-900 bg-black px-3 py-2.5"
                   >
-                    <div className="min-w-0">
-                      <div className="text-xs font-medium text-white truncate">
-                        {req.displayName}
+                    <button
+                      type="button"
+                      onClick={() => onOpenProfile?.(req.uid)}
+                      className="flex items-center gap-2.5 min-w-0 text-left group"
+                    >
+                      <Avatar userId={req.uid} name={req.displayName} size="xs" />
+                      <div className="min-w-0">
+                        <div className="text-xs font-medium text-white truncate group-hover:underline">
+                          {req.displayName}
+                        </div>
+                        <div className="text-[11px] text-neutral-500 truncate">@{req.username}</div>
                       </div>
-                      <div className="text-[11px] text-neutral-500 truncate">@{req.username}</div>
-                    </div>
+                    </button>
                     <div className="flex items-center gap-1.5 shrink-0">
                       <button
                         type="button"
@@ -407,11 +416,15 @@ export const GroupInfoModal: React.FC<GroupInfoModalProps> = ({
                     key={m.uid}
                     className="flex items-center justify-between gap-2 rounded-xl border border-neutral-900 bg-black px-3 py-2"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <Avatar remoteUrl={u?.photoURL || null} name={label} size="xs" />
+                    <button
+                      type="button"
+                      onClick={() => onOpenProfile?.(m.uid)}
+                      className="flex items-center gap-2.5 min-w-0 text-left group"
+                    >
+                      <Avatar userId={m.uid} remoteUrl={u?.photoURL || null} name={label} size="xs" />
                       <div className="min-w-0">
                         <div className="text-xs font-medium text-white truncate flex items-center gap-1.5">
-                          <span className="truncate">{label}</span>
+                          <span className="truncate group-hover:underline">{label}</span>
                           {memberIsAdmin && (
                             <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-amber-300 shrink-0">
                               <Crown className="w-2.5 h-2.5" />
@@ -423,7 +436,7 @@ export const GroupInfoModal: React.FC<GroupInfoModalProps> = ({
                           @{u?.username || m.uid.slice(0, 8)}
                         </div>
                       </div>
-                    </div>
+                    </button>
 
                     {isAdmin && m.uid !== myUid && (
                       <div className="flex items-center gap-1 shrink-0">
@@ -466,15 +479,21 @@ export const GroupInfoModal: React.FC<GroupInfoModalProps> = ({
                       key={fr.friendUid}
                       className="flex items-center justify-between gap-2 rounded-xl border border-neutral-900 bg-black px-3 py-2"
                     >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <Avatar remoteUrl={u?.photoURL || null} name={dName} size="xs" />
+                      <button
+                        type="button"
+                        onClick={() => onOpenProfile?.(fr.friendUid)}
+                        className="flex items-center gap-2.5 min-w-0 text-left group"
+                      >
+                        <Avatar userId={fr.friendUid} remoteUrl={u?.photoURL || null} name={dName} size="xs" />
                         <div className="min-w-0">
-                          <div className="text-xs font-medium text-white truncate">{dName}</div>
+                          <div className="text-xs font-medium text-white truncate group-hover:underline">
+                            {dName}
+                          </div>
                           <div className="text-[11px] text-neutral-500 truncate">
                             @{u?.username || fr.friendUid.slice(0, 8)}
                           </div>
                         </div>
-                      </div>
+                      </button>
                       <button
                         type="button"
                         disabled={busyId === `add_${fr.friendUid}`}
